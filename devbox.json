@@ -1,6 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.23.0/.schema/devbox.schema.json",
-  "packages": ["bun@latest", "openspec@latest", "prek@latest"],
+  "packages": ["bun@latest", "openspec@latest", "prek@latest", "stdenv.cc.cc.lib"],
+  "env": {
+    "LD_LIBRARY_PATH": "$PWD/.devbox/nix/profile/default/lib"
+  },
   "shell": {
     "init_hook": ["prek install > /dev/null"],
     "scripts": {

@@ -118,6 +118,10 @@
           "store_path": "/nix/store/axixlkik2hbcy4n8xrmcpnj4aq48gxvb-prek-0.5.11"
         }
       }
+    },
+    "stdenv.cc.cc.lib": {
+      "resolved": "github:NixOS/nixpkgs/e126e9e73c335158ff8279ac14d5f4afec153716?narHash=sha256-PqJ89Z%2FqwQa2fB2C0j%2FGjiviARAtBzVPDUxnbIY6EPA%3D#stdenv.cc.cc.lib",
+      "source": "nixpkg"
     }
   }
 }
