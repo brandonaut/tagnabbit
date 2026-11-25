@@ -11,16 +11,18 @@ Search Barbershop Tags Fast — a PWA built with React, TypeScript, and Vite.
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) (used as the package manager and runtime)
+- [Devbox](https://www.jetify.com/devbox) (provides Bun, prek, and OpenSpec)
+
+Alternatively, install [Bun](https://bun.sh/) and [prek](https://github.com/j178/prek) yourself.
 
 ## Setup
 
 ```sh
+devbox shell   # installs the pre-commit hooks via prek on startup
 bun install
-
-# pre-commit hooks
-bun run prek install
 ```
+
+Without Devbox, run `prek install` once to set up the pre-commit hooks.
 
 ## Development
 

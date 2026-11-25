@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
+Tooling (Bun, prek, OpenSpec) is provided by Devbox. Entering `devbox shell` runs `prek install` to set up the pre-commit hooks (configured in `prek.toml`).
+
 ```sh
 bun install        # install dependencies
 bun run dev        # start dev server at http://localhost:5173
