@@ -84,7 +84,7 @@ export default function SettingsDrawer({
           )}
           <button
             type="button"
-            style={{ backgroundColor: "var(--accent)", color: "#10141e" }}
+            style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
             onClick={onRefreshCache}
             disabled={isDownloading || isBackgroundRefreshing}
           >
@@ -109,7 +109,7 @@ export default function SettingsDrawer({
             rel="noopener noreferrer"
             className="flex items-center gap-1.5"
           >
-            <img src={githubLogo} alt="GitHub" className="size-4 invert" />
+            <img src={githubLogo} alt="GitHub" className="size-4 dark:invert" />
             brandonaut/tagnabbit
           </a>
           <p className="text-sm text-[var(--text-muted)] m-0 leading-relaxed">

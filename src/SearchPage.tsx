@@ -2,6 +2,7 @@ import Fuse, { type FuseResult, type IFuseOptions } from "fuse.js"
 import { Dices, Menu, Search } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useSearchParams } from "wouter"
+import AppTitle from "./AppTitle"
 import { fetchAllTags, getTagCount, type SearchResult, type Tag } from "./api/tags"
 import {
   getCachedAllTags,
@@ -392,7 +393,7 @@ export default function SearchPage({ favorites }: Props) {
 
   return (
     <div className="max-w-2xl mx-auto py-4 px-4 flex flex-col gap-4">
-      <h1 className="m-0 text-2xl font-bold shrink-0">Tagnabbit</h1>
+      <AppTitle />
       <button
         type="button"
         className="fixed top-3 right-3 z-50 py-1 px-2 bg-transparent border-transparent leading-none"
@@ -467,7 +468,7 @@ export default function SearchPage({ favorites }: Props) {
           <button
             type="button"
             className="ml-auto flex items-center gap-1 text-sm"
-            style={{ backgroundColor: "var(--accent)", color: "#10141e" }}
+            style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
             onClick={handleSurpriseMe}
           >
             <Dices size={16} />

@@ -12,12 +12,14 @@
     -moz-osx-font-smoothing: grayscale;
 
     /* Dark mode tokens (default) */
-    --bg: #10141e;
-    --bg-surface: #1c2333;
-    --text: #dce4f0;
-    --text-muted: #6e7e96;
-    --accent: #4db8ff;
-    --border: rgba(110, 126, 150, 0.2);
+    --bg: #0d1a33;
+    --bg-surface: #14284b;
+    --text: #e6ebf5;
+    --text-muted: #9aa8c4;
+    --accent: #c9a15a;
+    --on-accent: #0d1a33;
+    --border: rgba(154, 168, 196, 0.2);
+    --highlight: rgba(201, 161, 90, 0.35);
 
     /* Per-note wedge color tiers (Tuner pitch wheel). Hue is computed
        per-note in noteColors.ts; these tokens control saturation/lightness
@@ -30,7 +32,7 @@
     --note-c-active: 0.17;
     --note-l-selectable: 0.5;
     --note-c-selectable: 0.11;
-    --note-text-on-active: #10141e;
+    --note-text-on-active: #0d1a33;
 
     color: var(--text);
     background-color: var(--bg);
@@ -38,12 +40,14 @@
 
   @media (prefers-color-scheme: light) {
     :root {
-      --bg: #f0f4fa;
+      --bg: #f5f3ee;
       --bg-surface: #ffffff;
-      --text: #10141e;
-      --text-muted: #5a6a80;
-      --accent: #0077cc;
-      --border: rgba(16, 20, 30, 0.12);
+      --text: #14284b;
+      --text-muted: #56627a;
+      --accent: #14284b;
+      --on-accent: #ffffff;
+      --border: rgba(20, 40, 75, 0.12);
+      --highlight: rgba(201, 161, 90, 0.35);
 
       --note-l-idle: 0.93;
       --note-c-idle: 0.035;
@@ -80,7 +84,7 @@
   a {
     font-weight: 500;
     color: var(--accent);
-    text-decoration: inherit;
+    text-decoration: underline;
   }
 
   a:hover {
@@ -112,7 +116,7 @@
   }
 
   mark {
-    background: rgba(77, 184, 255, 0.25);
+    background: var(--highlight);
     color: inherit;
     border-radius: 2px;
     padding: 0 1px;

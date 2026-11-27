@@ -120,7 +120,7 @@ export default function TagPage({
         <button
           type="button"
           className="shrink-0 flex items-center gap-1 text-[0.9rem]"
-          style={{ backgroundColor: "var(--accent)", color: "#10141e" }}
+          style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
           onClick={() => history.back()}
         >
           <ArrowLeft size={16} /> Back
@@ -235,7 +235,7 @@ export default function TagPage({
             <button
               type="button"
               className="shrink-0 flex items-center gap-1 text-[0.9rem]"
-              style={{ backgroundColor: "var(--accent)", color: "#10141e" }}
+              style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
               onClick={() => history.back()}
             >
               <ArrowLeft size={16} />

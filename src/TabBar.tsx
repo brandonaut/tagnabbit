@@ -35,8 +35,10 @@ export default function TabBar({ tunerOpen, onToggleTuner, hidden = false }: Pro
             onClick={() => navigate(path)}
             aria-current={active ? "page" : undefined}
           >
-            <Icon size={20} />
-            <span className="text-[0.65rem] font-medium">{label}</span>
+            <Icon size={20} strokeWidth={active ? 2.75 : 2} />
+            <span className={`text-[0.65rem] ${active ? "font-bold" : "font-medium"}`}>
+              {label}
+            </span>
           </button>
         )
       })}
@@ -48,14 +50,14 @@ export default function TabBar({ tunerOpen, onToggleTuner, hidden = false }: Pro
         aria-pressed={tunerOpen}
       >
         <span className="relative flex items-center">
-          <CircleGauge size={20} />
+          <CircleGauge size={20} strokeWidth={tunerOpen ? 2.75 : 2} />
           {tunerOpen ? (
             <ChevronDown size={11} strokeWidth={3} className="absolute -top-1.5 -right-2.5" />
           ) : (
             <ChevronUp size={11} strokeWidth={3} className="absolute -top-1.5 -right-2.5" />
           )}
         </span>
-        <span className="text-[0.65rem] font-medium">Tuner</span>
+        <span className={`text-[0.65rem] ${tunerOpen ? "font-bold" : "font-medium"}`}>Tuner</span>
       </button>
     </nav>
   )

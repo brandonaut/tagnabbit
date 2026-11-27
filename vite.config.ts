@@ -41,8 +41,8 @@ export default defineConfig(() => ({
         name: "tagnabbit",
         short_name: "tagnabbit",
         description: "Search Barbershop Tags Fast",
-        theme_color: "#ffffff",
-        background_color: "#ffffff",
+        theme_color: "#0d1a33",
+        background_color: "#14284b",
         display: "standalone",
         screenshots: [
           {

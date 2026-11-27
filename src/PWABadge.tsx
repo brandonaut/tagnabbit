@@ -44,7 +44,7 @@ function PWABadge() {
               <button
                 type="button"
                 className="border border-[var(--border)] outline-none mr-[5px] rounded-sm py-[3px] px-[10px]"
-                style={{ backgroundColor: "var(--accent)", color: "#10141e" }}
+                style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
                 onClick={() => updateServiceWorker(true)}
               >
                 Reload
@@ -55,7 +55,7 @@ function PWABadge() {
                 href={RELEASE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-[var(--border)] outline-none mr-[5px] rounded-sm py-[3px] px-[10px] inline-block"
+                className="border border-[var(--border)] outline-none mr-[5px] rounded-sm py-[3px] px-[10px] inline-block no-underline"
               >
                 What's new
               </a>
@@ -63,7 +63,7 @@ function PWABadge() {
             <button
               type="button"
               className="border border-[var(--border)] outline-none mr-[5px] rounded-sm py-[3px] px-[10px]"
-              style={{ backgroundColor: "var(--accent)", color: "#10141e" }}
+              style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
               onClick={() => close()}
             >
               Close
