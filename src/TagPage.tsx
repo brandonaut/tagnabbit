@@ -1,9 +1,11 @@
-import { ArrowLeft, Heart, Info, Loader2, X } from "lucide-react"
+import { ArrowLeft, Heart, Info, Loader2, Share2, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import type { Tag } from "./api/tags"
 import { getSheetMusic } from "./cache/sheetMusic"
+import { goBack } from "./hashLocation"
 import PdfViewer from "./PdfViewer"
 import { resolveTag } from "./resolveTag"
+import { shareTag } from "./shareTag"
 import TabBar from "./TabBar"
 import { useWakeLock } from "./useWakeLock"
 
@@ -33,6 +35,20 @@ export default function TagPage({
   const [infoOpen, setInfoOpen] = useState(false)
   const [uiVisible, setUiVisible] = useState(true)
   const [contentReady, setContentReady] = useState(false)
+  // An object, so repeating the same message restarts its timer
+  const [shareMessage, setShareMessage] = useState<{ text: string } | null>(null)
+
+  useEffect(() => {
+    if (!shareMessage) return
+    const timer = setTimeout(() => setShareMessage(null), 2000)
+    return () => clearTimeout(timer)
+  }, [shareMessage])
+
+  async function handleShare(shared: Tag) {
+    const outcome = await shareTag(shared)
+    if (outcome === "copied") setShareMessage({ text: "Link copied" })
+    if (outcome === "failed") setShareMessage({ text: "Couldn't copy link" })
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -121,7 +137,7 @@ export default function TagPage({
           type="button"
           className="shrink-0 flex items-center gap-1 text-[0.9rem]"
           style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-          onClick={() => history.back()}
+          onClick={goBack}
         >
           <ArrowLeft size={16} /> Back
         </button>
@@ -236,7 +252,7 @@ export default function TagPage({
               type="button"
               className="shrink-0 flex items-center gap-1 text-[0.9rem]"
               style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-              onClick={() => history.back()}
+              onClick={goBack}
             >
               <ArrowLeft size={16} />
             </button>
@@ -269,6 +285,14 @@ export default function TagPage({
             <button
               type="button"
               className="py-[0.3em] px-[0.5em] bg-transparent border-transparent shrink-0 leading-none"
+              onClick={() => handleShare(tag)}
+              aria-label="Share tag"
+            >
+              <Share2 size={18} color="var(--text-muted)" />
+            </button>
+            <button
+              type="button"
+              className="py-[0.3em] px-[0.5em] bg-transparent border-transparent shrink-0 leading-none"
               onClick={() => setInfoOpen(true)}
               aria-label="Tag information"
             >
@@ -277,6 +301,15 @@ export default function TagPage({
           </div>
         </div>
       </div>
+
+      {/* Always mounted so screen readers announce the message when it appears */}
+      <output className="fixed left-0 right-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none">
+        {shareMessage && (
+          <span className="py-2 px-3 rounded border border-[var(--border)] bg-[var(--bg-surface)] text-[0.9rem] shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
+            {shareMessage.text}
+          </span>
+        )}
+      </output>
 
       {showSpinner && (
         <div className="fixed inset-0 flex items-center justify-center z-40">

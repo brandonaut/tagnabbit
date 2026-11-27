@@ -34,18 +34,35 @@ function currentSearch(): string {
   return search ? `?${search}` : ""
 }
 
-function navigate(
+// `inApp` marks a history entry that has an earlier screen of this app behind it,
+// which `history.length` can't tell us.
+function hasInAppHistory(): boolean {
+  return !!history.state?.inApp
+}
+
+export function navigate(
   to: string,
   { replace = false, state = null }: { replace?: boolean; state?: unknown } = {},
 ) {
   const url = new URL(location.href)
   url.hash = to.startsWith("/") ? to : `/${to}`
   if (replace) {
-    history.replaceState(state, "", url)
+    // The entry keeps its mark, whatever state replaces the old one
+    const next = hasInAppHistory() ? { ...(state as object | null), inApp: true } : state
+    history.replaceState(next, "", url)
   } else {
-    history.pushState(state, "", url)
+    history.pushState({ ...(state as object | null), inApp: true }, "", url)
   }
   dispatchEvent(new HashChangeEvent("hashchange"))
+}
+
+// Back to the previous screen, or to the tags screen if the app was opened here
+export function goBack() {
+  if (hasInAppHistory()) {
+    history.back()
+  } else {
+    navigate("/tags", { replace: true })
+  }
 }
 
 function useHashSearch(): string {

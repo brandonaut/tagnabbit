@@ -34,7 +34,7 @@ Search is local: `TagsPage` runs `Fuse.js` (via `searchTags()`) over the selecte
 
 ### Navigation
 
-Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner is an overlay, not a route. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered.
+Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner is an overlay, not a route. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
 
 ### Key files
 
@@ -50,6 +50,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
 | `src/cache/playerFile.ts`  | IndexedDB storage for the audio player's playlist                                 |
 | `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
+| `src/shareTag.ts`          | Shares a tag link via the system share sheet, else copies it (with tests)         |
 | `src/proxyUrl.ts`          | Currently returns URLs unchanged (dev proxy disabled)                             |
 | `src/formatKey.ts`         | Strips the mode prefix from `WritKey` values like `"Major:G"` → `"G"`             |
 
