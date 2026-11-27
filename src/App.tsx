@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react"
-import { Redirect, Route, Router, Switch } from "wouter"
+import { Redirect, Route, Router, Switch, useSearch } from "wouter"
 import type { Tag } from "./api/tags.ts"
 import { getFavorites, toggleFavorite } from "./cache/favorites.ts"
-import FavoritesPage from "./FavoritesPage.tsx"
+import type { TagsView } from "./cache/tagsView.ts"
 import { useHashLocation } from "./hashLocation.ts"
 import Layout from "./Layout.tsx"
 import PlayerPage from "./PlayerPage.tsx"
 import PWABadge from "./PWABadge.tsx"
-import SearchPage from "./SearchPage.tsx"
 import TagPage from "./TagPage.tsx"
+import TagsPage from "./TagsPage.tsx"
 import Tuner from "./Tuner.tsx"
+
+// Keeps old search and favorites links working, including their query and filters
+function LegacyRedirect({ view }: { view: TagsView }) {
+  const params = new URLSearchParams(useSearch())
+  params.set("view", view)
+  return <Redirect to={`/tags?${params}`} replace />
+}
 
 export default function App() {
   const [favorites, setFavorites] = useState<Record<string, Tag>>(getFavorites)
@@ -48,17 +55,20 @@ export default function App() {
         <Route>
           <Layout tunerOpen={tunerOpen} onToggleTuner={toggleTuner}>
             <Switch>
-              <Route path="/favorites">
-                <FavoritesPage favorites={favorites} />
+              <Route path="/tags">
+                <TagsPage favorites={favorites} />
               </Route>
               <Route path="/player">
                 <PlayerPage />
               </Route>
               <Route path="/search">
-                <SearchPage favorites={favorites} />
+                <LegacyRedirect view="all" />
+              </Route>
+              <Route path="/favorites">
+                <LegacyRedirect view="favorites" />
               </Route>
               <Route>
-                <Redirect to="/search" />
+                <Redirect to="/tags" replace />
               </Route>
             </Switch>
           </Layout>

@@ -25,7 +25,7 @@ Tagnabbit is a PWA (React + TypeScript + Vite) for searching barbershop tags fro
 
 ### Data flow
 
-Search is local: `SearchPage` runs `Fuse.js` over the tag list cached in IndexedDB, updating as the user types, with highlighted match indices. Submitting the form does not search.
+Search is local: `TagsPage` runs `Fuse.js` (via `searchTags()`) over the selected view — the tag list cached in IndexedDB (All) or the saved favorites (Favorites) — updating as the user types, with highlighted match indices. Submitting the form does not search.
 
 - **Seeding:** with no cache, the app loads the bundled `public/tags-snapshot.json` into IndexedDB automatically.
 - **Refresh:** a cache older than about 7 days is checked in the background against the live tag count and re-downloaded if it changed. Settings can also force a re-download.
@@ -34,17 +34,20 @@ Search is local: `SearchPage` runs `Fuse.js` over the tag list cached in Indexed
 
 ### Navigation
 
-Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/search?q=heart`. Routes are `/search`, `/favorites`, `/player` and `/tag/:id`. The tuner is an overlay, not a route. Search query and filters live in the URL, and results are stashed in history state so the back button restores them.
+Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner is an overlay, not a route. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered.
 
 ### Key files
 
 | File                       | Purpose                                                                           |
 | -------------------------- | --------------------------------------------------------------------------------- |
 | `src/App.tsx`              | Routes, favorites state and tuner overlay                                         |
+| `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
+| `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |
 | `src/api/tags.ts`          | Fetch and parse XML from the API; defines the `Tag` and `SearchResult` types      |
 | `src/cache/tagDatabase.ts` | IndexedDB wrapper for the tag list, metadata and individually fetched tags        |
 | `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music (LRU, 50MB, never evicts favorites)             |
 | `src/cache/favorites.ts`   | Favorites in `localStorage`                                                       |
+| `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
 | `src/cache/playerFile.ts`  | IndexedDB storage for the audio player's playlist                                 |
 | `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
 | `src/proxyUrl.ts`          | Currently returns URLs unchanged (dev proxy disabled)                             |

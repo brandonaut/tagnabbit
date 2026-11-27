@@ -1,18 +1,18 @@
 ## Purpose
 
-Defines the single app-owned tuner overlay: one instance available on every screen, how it is opened and closed from the tab bar, its non-persistent open state, its microphone lifecycle, the fixed small bottom-right corner it opens at every time, its semi-transparent rendering, its viewport clamping that keeps it clear of the tab bar, and how it is repositioned by dragging without disturbing the pitch wheel's own gestures.
+Defines the single app-owned tuner overlay: one instance available on every screen, how it is opened and closed from the tab bar, its non-persistent open state, its microphone lifecycle, the fixed bottom-right corner it opens in every time at the screen's default size, its semi-transparent rendering, its viewport clamping that keeps it clear of the tab bar, and how it is repositioned by dragging without disturbing the pitch wheel's own gestures.
 
 ## Requirements
 
 ### Requirement: One tuner overlay, available on every screen
 
 The app SHALL render exactly one tuner instance, as an overlay that floats above the current screen's content.
-The overlay SHALL be openable from the search, favorites, player, and tag detail screens.
+The overlay SHALL be openable from the tags, player, and tag detail screens.
 There SHALL NOT be more than one tuner mounted at a time, and the tuner SHALL NOT occupy a screen or route of its own.
 
 #### Scenario: Opening the overlay from any screen
 
-- **WHEN** a user opens the tuner while on the search, favorites, player, or tag detail screen
+- **WHEN** a user opens the tuner while on the tags, player, or tag detail screen
 - **THEN** the tuner overlay appears above that screen's content, and the underlying screen stays where it was
 
 #### Scenario: Only one tuner exists
@@ -50,18 +50,19 @@ Any navigation between screens SHALL close the overlay; it does not carry over f
 - **WHEN** the overlay is open on one screen and the user navigates to a different screen (including opening a tag from a list)
 - **THEN** the overlay is closed on arrival at the new screen
 
-### Requirement: Overlay opens small in the bottom-right corner every time
-
-Each time the overlay opens it SHALL start at the small size and positioned in the bottom-right corner of the viewport, clear of the bottom tab bar.
+### Requirement: Overlay opens in the bottom-right corner every time
+Each time the overlay opens it SHALL start at the current screen's default size (see `tuner-panel-size`), positioned in the bottom-right corner of the viewport with a margin, clear of the bottom tab bar.
 Any size change or drag the user makes SHALL last only until the overlay is next closed; it SHALL NOT be remembered between opens or across reloads, and nothing about the overlay's placement is written to storage.
 
-#### Scenario: Reopening resets placement
+#### Scenario: Large panel starts in the corner
+- **WHEN** the overlay opens at the large size
+- **THEN** it is fully visible in the bottom-right corner, with the same margin as the small panel
 
-- **WHEN** a user drags the overlay elsewhere and/or toggles it to the large size, then closes it and opens it again
-- **THEN** the overlay reappears small, in the bottom-right corner
+#### Scenario: Reopening resets placement
+- **WHEN** a user drags or resizes the overlay, then closes it and opens it again
+- **THEN** the overlay reappears at the screen's default size in the bottom-right corner
 
 #### Scenario: Placement is not written to storage
-
 - **WHEN** a user moves or resizes the overlay
 - **THEN** no size or position value is saved to local storage or any other persistent store
 

@@ -1,7 +1,7 @@
 ## Purpose
 
 The `Tuner` panel supports two overall sizes, small and large, toggled via a corner button.
-This spec defines the two size states, how the panel scales in place, and the single small default the overlay opens at every time (it is a drag-positioned, non-persistent overlay — see `tuner-overlay`).
+This spec defines the two size states, how the panel scales in place, and the per-screen default the overlay opens at every time (it is a drag-positioned, non-persistent overlay — see `tuner-overlay`).
 
 ## Requirements
 
@@ -17,21 +17,21 @@ The whole panel — pitch wheel, key picker, and the corner button itself — SH
 - **WHEN** the user activates the panel's corner size button while the panel is in the large state
 - **THEN** the panel returns to the small state
 
-### Requirement: Page-level default panel size
-The tuner overlay SHALL have a single size default, small, applied every time the overlay opens, independent of which screen it is opened from.
+### Requirement: Default panel size by screen
+The tuner overlay SHALL open large on the tags screen and small on the player and tag detail screens.
 A size change SHALL last only for the current open session; it SHALL NOT be remembered between opens or across reloads, and SHALL NOT be written to storage.
 
-#### Scenario: Overlay opens small every time
-- **WHEN** a user opens the tuner overlay
+#### Scenario: Opening on the tags screen
+- **WHEN** a user opens the tuner on the tags screen, in either view
+- **THEN** the panel renders at the large size
+
+#### Scenario: Opening on the player or tag detail screen
+- **WHEN** a user opens the tuner on the player or tag detail screen
 - **THEN** the panel renders at the small size
 
 #### Scenario: Size change does not carry to the next open
-- **WHEN** a user toggles the panel to large, then closes the overlay and opens it again
-- **THEN** the panel renders small
-
-#### Scenario: Size is not restored after a reload
-- **WHEN** a user toggles the panel to large, then reloads the app and opens the overlay
-- **THEN** the panel renders small
+- **WHEN** a user changes the size, then closes the overlay and opens it again, with or without a reload in between
+- **THEN** the panel renders at that screen's default size
 
 ### Requirement: Panel keeps its screen position when resized
 When the panel's size state changes, its on-screen position SHALL remain stable rather than snapping to a screen edge.

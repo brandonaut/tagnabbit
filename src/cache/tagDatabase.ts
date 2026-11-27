@@ -52,7 +52,7 @@ export async function getCachedTagById(id: string): Promise<Tag | null> {
 
 // Tags fetched individually via a deep link, kept separate from the
 // full-catalog "tags" key so a single ad-hoc tag never looks like a
-// downloaded catalog to SearchPage's bootstrap/staleness logic.
+// downloaded catalog to TagsPage's bootstrap/staleness logic.
 export async function getAdhocTag(id: string): Promise<Tag | null> {
   const db = await openDB()
   const adhocTags = await dbGet<Record<string, Tag>>(db, "adhocTags")

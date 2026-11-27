@@ -89,8 +89,8 @@ The pitch wheel SHALL render at a size determined by the enclosing panel's size 
 - **THEN** the pitch wheel renders visibly larger than it does when the panel's size state is small
 
 #### Scenario: Wheel size can differ between search and tag pages
-- **WHEN** the tuner is opened on the search page (defaulting to large) and, separately, on a tag page (defaulting to small)
-- **THEN** the pitch wheel renders at different sizes in each place, reflecting each page's default panel size
+- **WHEN** the tuner is opened on the tags screen (defaulting to large) and, separately, on a tag detail screen (defaulting to small)
+- **THEN** the pitch wheel renders at different sizes in each place, reflecting each screen's default panel size
 
 ### Requirement: Accidental wedges show a secondary enharmonic name
 Each of the 5 accidental note wedges (`C#/Db`, `D#/Eb`, `F#/Gb`, `Ab/G#`, `Bb/A#`) SHALL render both names as a stacked two-line label, with the first-listed name as primary (top line) and the second-listed name as secondary (bottom line).
@@ -169,4 +169,3 @@ The resulting mapping SHALL be continuous and monotonic across wedge boundaries.
 #### Scenario: Arc motion is continuous and monotonic
 - **WHEN** a detected pitch rises steadily through any part of the wheel
 - **THEN** the arc rotates steadily in one direction, never backward, and moves continuously across each note boundary
-

@@ -1,5 +1,6 @@
 import { GripHorizontal, Maximize2, Minimize2 } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useLocation } from "wouter"
 import { wedgeColor } from "./noteColors"
 import { NOTE_DISPLAY, NOTE_FREQUENCIES, NOTE_NAMES } from "./notes"
 import {
@@ -303,13 +304,21 @@ const SILENCE_HOLD_MS = 300
 // Rough small-panel footprint, only used to place the overlay before it has mounted and
 // measured itself; the mount-time clamp corrects it against the real size.
 const EST_PANEL = { w: 256, h: 284 }
+const LARGE_SCALE = 1.4
 
 export default function Tuner() {
   const [active, setActive] = useState(false)
   const [pitch, setPitch] = useState<PitchInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [size, setSize] = useState<"small" | "large">("small")
-  const [pos, setPos] = useState(() => defaultTunerPosition(EST_PANEL.w, EST_PANEL.h, TAB_BAR_PX))
+  // Read once on open: leaving the screen closes the overlay
+  const [location] = useLocation()
+  const [size, setSize] = useState<"small" | "large">(() =>
+    location === "/tags" ? "large" : "small",
+  )
+  const [pos, setPos] = useState(() => {
+    const initialScale = size === "large" ? LARGE_SCALE : 1
+    return defaultTunerPosition(EST_PANEL.w * initialScale, EST_PANEL.h * initialScale, TAB_BAR_PX)
+  })
   const panelRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null)
 
@@ -566,7 +575,7 @@ export default function Tuner() {
   const centsColor = pitch ? (absC <= 10 ? "#4ade80" : absC <= 25 ? "#facc15" : "#f87171") : "#888"
   const detectedNoteIdx = active && pitch ? NOTE_NAMES.indexOf(pitch.note) : null
 
-  const scale = size === "large" ? 1.4 : 1
+  const scale = size === "large" ? LARGE_SCALE : 1
 
   useEffect(() => {
     function clampNow() {

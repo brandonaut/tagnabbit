@@ -1,9 +1,8 @@
-import { ChevronDown, ChevronUp, CircleGauge, Heart, Music, Search } from "lucide-react"
+import { ChevronDown, ChevronUp, CircleGauge, Music, Search } from "lucide-react"
 import { useLocation } from "wouter"
 
 const TABS = [
-  { path: "/search", label: "Search", Icon: Search },
-  { path: "/favorites", label: "Favorites", Icon: Heart },
+  { path: "/tags", label: "Tags", Icon: Search },
   { path: "/player", label: "Player", Icon: Music },
 ] as const
 
@@ -32,7 +31,8 @@ export default function TabBar({ tunerOpen, onToggleTuner, hidden = false }: Pro
             type="button"
             className="flex-1 flex flex-col items-center gap-0.5 py-2 bg-transparent border-transparent rounded-none"
             style={{ color: active ? "var(--accent)" : "var(--text-muted)" }}
-            onClick={() => navigate(path)}
+            // Re-navigating to the current screen would strip its search from the URL
+            onClick={() => !active && navigate(path)}
             aria-current={active ? "page" : undefined}
           >
             <Icon size={20} strokeWidth={active ? 2.75 : 2} />
