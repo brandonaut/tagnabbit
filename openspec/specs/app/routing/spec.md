@@ -6,7 +6,7 @@ Gives every screen in Tagnabbit (tags, player, an individual tag) its own URL, s
 
 ### Requirement: Navigable screens have distinct URLs
 The system SHALL expose the tags screen, the player screen, and an individual tag's screen at distinct, directly-loadable URLs.
-The tuner is an overlay rather than a screen (see `tuner-overlay`) and SHALL NOT have its own URL.
+The tuner is an overlay rather than a screen (see `tuner/overlay`) and SHALL NOT have its own URL.
 
 #### Scenario: Loading the app with no path
 - **WHEN** a user opens the app's base URL with no route segment

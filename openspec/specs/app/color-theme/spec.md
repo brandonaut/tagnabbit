@@ -1,4 +1,4 @@
-# color-theme Specification
+# app/color-theme Specification
 
 ## Purpose
 

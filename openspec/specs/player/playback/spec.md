@@ -1,0 +1,181 @@
+## Purpose
+
+Lets a user play the active track with transport controls, speed, mono and left/right balance adjustments, so they can practice singing along with it. Also covers the Player screen's layout, tuner access and wake lock.
+
+## Requirements
+
+### Requirement: Playback transport controls
+Once a file is loaded, the player SHALL provide play/pause, skip back 10 seconds, skip forward 10 seconds, and a scrubbable position control showing playback position and total duration.
+The scrubbable position control SHALL be the full-track minimap scrubber (see the "Full-track minimap scrubber" requirement in `player/waveform`); the player SHALL NOT also present a separate plain range-slider timeline for the same purpose.
+Skipping SHALL clamp to the start and end of the track rather than erroring or wrapping.
+
+#### Scenario: Play and pause
+- **WHEN** a user taps play on a loaded, paused file
+- **THEN** playback starts from the current position, and tapping again pauses it at that position
+
+#### Scenario: Skip forward near the end of the track
+- **WHEN** a user taps skip-forward-10-seconds with less than 10 seconds remaining in the track
+- **THEN** playback position moves to the end of the track rather than past it
+
+#### Scenario: Skip back near the start of the track
+- **WHEN** a user taps skip-back-10-seconds with less than 10 seconds elapsed
+- **THEN** playback position moves to the start of the track rather than before it
+
+#### Scenario: Scrubbing to a new position
+- **WHEN** a user scrubs the minimap scrubber to a new position
+- **THEN** playback position updates to that point, and playback continues from there if it was already playing
+
+### Requirement: Left/right balance adjustment
+The player SHALL provide a slider that adjusts the relative volume of the currently active track's own left and right channels during playback.
+At the centered position, both channels play at their original volume.
+Moving the slider toward one side SHALL fade down the opposite channel's volume, so that at a full-left or full-right position only that channel's content is audible.
+The slider SHALL NOT move or swap which output speaker each channel plays through.
+The slider SHALL default to centered whenever a track is selected, including switching between playlist tracks — balance is not remembered per track.
+The player SHALL display the current balance as a percentage next to the slider, indicating which side it favors (or that it is centered), updating as the slider moves.
+Double-tapping (touch) or double-clicking (mouse) the slider SHALL reset the balance to centered.
+
+#### Scenario: Adjusting balance during playback
+- **WHEN** a user moves the balance slider while a track is playing
+- **THEN** the volume of each channel changes immediately to match the slider position
+
+#### Scenario: Isolating a single channel at a balance extreme
+- **WHEN** a user moves the balance slider to its full-left or full-right position
+- **THEN** only that side's channel content is audible, with the opposite channel faded to silent
+
+#### Scenario: Balance persists across pause and resume
+- **WHEN** a user sets a non-centered balance, pauses, then resumes playback
+- **THEN** playback resumes at the previously set balance
+
+#### Scenario: Percentage readout reflects slider position
+- **WHEN** a user moves the balance slider to a non-centered position
+- **THEN** the displayed percentage updates to show how far left or right the balance is set, and shows the balance as centered when the slider is at its midpoint
+
+#### Scenario: Resetting balance with a double-tap
+- **WHEN** a user double-taps or double-clicks the balance slider while it is set away from center
+- **THEN** the balance immediately returns to centered, and the percentage readout updates to reflect that
+
+#### Scenario: Switching tracks resets balance to centered
+- **WHEN** a user selects a different track in the playlist
+- **THEN** the balance slider resets to centered, regardless of what it was set to for the previously active track
+
+### Requirement: Mono output switch
+The player SHALL provide a switch that, when enabled, combines the balance-adjusted left and right channels of the currently active track into a single signal and plays that same signal on both output channels.
+The switch SHALL apply on top of whatever mix the balance slider currently produces, not the track's raw unweighted channels.
+The switch SHALL be a single setting shared across the whole player, independent of which playlist track is currently active: it SHALL NOT reset or change when switching tracks, and SHALL default to off only the first time the player is used.
+
+#### Scenario: Enabling mono during playback
+- **WHEN** a user enables the mono switch while a track is playing
+- **THEN** both output channels immediately carry the same combined signal
+
+#### Scenario: Mono combines with the current balance setting
+- **WHEN** the mono switch is enabled and the balance slider is set toward one side
+- **THEN** the combined output reflects that balance-weighted mix, not an equal blend of both channels
+
+#### Scenario: Disabling mono restores stereo output
+- **WHEN** a user disables the mono switch
+- **THEN** the left and right output channels separate again according to the current balance slider position
+
+#### Scenario: Switching tracks does not change the mono setting
+- **WHEN** a user switches from one playlist track to another
+- **THEN** the mono switch stays exactly as it was, regardless of which track is now active
+
+### Requirement: Playback speed control
+Once a track is loaded, the player SHALL provide "decrease speed" and "increase speed" buttons that step between the fixed values 0.5, 0.75, 0.9, 1, 1.25, 1.5, and 2 (each a multiple of the track's normal speed), moving to the adjacent value in that list.
+The player SHALL display the current speed value next to those buttons.
+The player SHALL NOT provide a dropdown or other picker for selecting the speed; the stepper buttons are the only speed control.
+The decrease-speed button SHALL have no effect when the speed is already at the lowest offered value (0.5), and the increase-speed button SHALL have no effect when the speed is already at the highest offered value (2) — neither button SHALL wrap around to the opposite end of the list.
+Stepping to a value SHALL apply it to playback immediately, whether the track is currently playing or paused, and SHALL NOT change the current playback position.
+The system SHALL preserve the pitch of the audio at every speed, so slowing down or speeding up does not raise or lower the pitch of the recording.
+The speed control SHALL default to 1 (normal speed) whenever a track is selected, including switching between playlist tracks — speed is not remembered per track.
+
+#### Scenario: Changing speed during playback
+- **WHEN** a user steps the speed to a different value while a track is playing
+- **THEN** playback continues from the same position at the newly selected speed
+
+#### Scenario: Changing speed while paused
+- **WHEN** a user steps the speed to a different value while a track is paused
+- **THEN** the paused position is unchanged, and playback uses the newly selected speed once resumed
+
+#### Scenario: Pitch stays constant across speeds
+- **WHEN** a user sets a speed other than 1
+- **THEN** the audio plays faster or slower without shifting the pitch of the recording
+
+#### Scenario: Speed persists across pause and resume
+- **WHEN** a user sets a non-default speed, pauses, then resumes playback
+- **THEN** playback resumes at the previously selected speed
+
+#### Scenario: Switching tracks resets speed to normal
+- **WHEN** a user selects a different track in the playlist
+- **THEN** the speed control resets to 1x, regardless of what it was set to for the previously active track
+
+#### Scenario: Stepping speed down
+- **WHEN** a user activates the decrease-speed button while the current speed is not already the lowest offered value
+- **THEN** the speed moves to the next lower value in the fixed list and applies immediately, and the displayed speed value updates
+
+#### Scenario: Stepping speed up
+- **WHEN** a user activates the increase-speed button while the current speed is not already the highest offered value
+- **THEN** the speed moves to the next higher value in the fixed list and applies immediately, and the displayed speed value updates
+
+#### Scenario: Decrease button at the lowest speed
+- **WHEN** a user activates the decrease-speed button while the speed is already at the lowest offered value
+- **THEN** the speed is unchanged
+
+#### Scenario: Increase button at the highest speed
+- **WHEN** a user activates the increase-speed button while the speed is already at the highest offered value
+- **THEN** the speed is unchanged
+
+### Requirement: In-page tuner access
+The player screen SHALL offer the tuner via the same floating, collapsible popup used on the tag detail screen, so a user can check pitch without leaving the player.
+The floating tuner MAY visually overlap the player's transport controls in the current layout; keeping them clear of each other is deferred to a later change and is not guaranteed here.
+
+#### Scenario: Opening the floating tuner on the player screen
+- **WHEN** a user taps the floating tuner's toggle on the player screen
+- **THEN** the tuner expands, the same way it does on the tag detail screen
+
+### Requirement: Screen wake lock during playback
+While the loaded file is playing, the system SHALL request a screen wake lock to prevent the device display from dimming or locking.
+The wake lock SHALL be released when playback is paused or stopped, when the player screen is left, or when the platform revokes it while backgrounded — re-requesting it if the user returns to the foreground with playback still active.
+Failure to acquire the wake lock (including lack of platform support) SHALL be handled silently, with no error shown and no other functionality affected.
+
+#### Scenario: Wake lock acquired on play
+- **WHEN** a user starts playback
+- **THEN** the system requests a screen wake lock
+
+#### Scenario: Wake lock released on pause
+- **WHEN** a user pauses playback
+- **THEN** the held wake lock is released
+
+#### Scenario: Wake lock released when leaving the player screen
+- **WHEN** the user navigates away from the player screen while a file is playing
+- **THEN** the held wake lock is released
+
+#### Scenario: Unsupported browser is unaffected
+- **WHEN** the Screen Wake Lock API is not available in the current browser
+- **THEN** playback works normally with no error or change in behavior other than the screen following its normal timeout
+
+### Requirement: Player screen layout
+The player screen SHALL present the playlist inline, always visible, without requiring the user to open a separate view, dialog, or panel to see or manage it.
+The screen SHALL be laid out as a fixed vertical stack sized to the visible viewport (minus the app's bottom tab bar), with three regions top to bottom: a playlist header showing the track count and an add-files control; the scrollable list of tracks; and the player block containing the track name, waveform, minimap scrubber, transport controls, and playback adjustments.
+Only the track list SHALL scroll. The playlist header and the player block SHALL keep their positions as the list scrolls, and the screen as a whole SHALL NOT scroll.
+The player block SHALL sit at the bottom of the screen, directly above the tab bar, so the transport controls fall within comfortable thumb reach.
+When the playlist is empty, the list region SHALL show the "playlist is empty" prompt and the player block SHALL be hidden.
+
+#### Scenario: Playlist is visible without opening anything
+- **WHEN** the user opens the player screen with a non-empty playlist
+- **THEN** the list of tracks is shown inline with the player controls, with no button to press or panel to open first
+
+#### Scenario: Only the track list scrolls
+- **WHEN** the playlist has more tracks than fit in the list region
+- **THEN** the list region scrolls to reveal them while the playlist header stays at the top and the player block stays pinned at the bottom, and the screen itself does not scroll
+
+#### Scenario: Transport controls are at the bottom
+- **WHEN** a track is active on the player screen
+- **THEN** the transport controls are rendered in the player block at the bottom of the screen, directly above the tab bar
+
+#### Scenario: Empty playlist hides the player block
+- **WHEN** the playlist has no tracks
+- **THEN** the list region shows the "playlist is empty" prompt and the player block (track name, waveform, transport, adjustments) is not shown
+
+#### Scenario: Adding the first track shows the player block
+- **WHEN** the user adds one or more files to a previously empty playlist
+- **THEN** the empty prompt is replaced by the track list and the player block appears with the first added track active and paused

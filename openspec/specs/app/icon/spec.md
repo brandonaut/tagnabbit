@@ -1,4 +1,4 @@
-# app-icon Specification
+# app/icon Specification
 
 ## Purpose
 

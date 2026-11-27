@@ -1,4 +1,4 @@
-# tag-browsing Specification
+# tags/browsing Specification
 
 ## Purpose
 

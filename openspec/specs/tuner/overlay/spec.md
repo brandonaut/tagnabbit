@@ -22,7 +22,7 @@ There SHALL NOT be more than one tuner mounted at a time, and the tuner SHALL NO
 
 ### Requirement: Overlay is opened and closed only from the tab bar
 
-The overlay SHALL be opened and closed by a single control in the bottom tab bar's fourth slot (see `primary-navigation`), which toggles it: open when closed, closed when open, without navigating away from the current screen.
+The overlay SHALL be opened and closed by a single control in the bottom tab bar's third slot (see `menu/tab-bar`), which toggles it: open when closed, closed when open, without navigating away from the current screen.
 The overlay SHALL NOT carry any close, minimize, or dismiss control of its own.
 
 #### Scenario: Tab bar toggle opens and closes the overlay
@@ -51,7 +51,7 @@ Any navigation between screens SHALL close the overlay; it does not carry over f
 - **THEN** the overlay is closed on arrival at the new screen
 
 ### Requirement: Overlay opens in the bottom-right corner every time
-Each time the overlay opens it SHALL start at the current screen's default size (see `tuner-panel-size`), positioned in the bottom-right corner of the viewport with a margin, clear of the bottom tab bar.
+Each time the overlay opens it SHALL start at the current screen's default size (see `tuner/panel-size`), positioned in the bottom-right corner of the viewport with a margin, clear of the bottom tab bar.
 Any size change or drag the user makes SHALL last only until the overlay is next closed; it SHALL NOT be remembered between opens or across reloads, and nothing about the overlay's placement is written to storage.
 
 #### Scenario: Large panel starts in the corner
@@ -83,7 +83,7 @@ The tuner SHALL begin microphone capture when the overlay opens and SHALL stop c
 ### Requirement: Overlay is repositioned by dragging a handle
 
 The overlay SHALL provide a dedicated drag handle strip, visually distinct from the pitch wheel, and dragging that strip SHALL move the overlay (for the current open session only — see the placement-reset requirement).
-Pointer gestures on the pitch wheel SHALL continue to play notes (see `tuner-glide-play`) and SHALL NOT move the overlay.
+Pointer gestures on the pitch wheel SHALL continue to play notes (see `tuner/glide-play`) and SHALL NOT move the overlay.
 
 #### Scenario: Dragging the handle moves the overlay
 

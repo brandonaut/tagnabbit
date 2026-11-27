@@ -1,4 +1,4 @@
-# sheet-music-viewer Specification
+# tags/sheet-music Specification
 
 ## Purpose
 Defines how sheet music content (image, PDF, or generic file fallback) is displayed on the tag detail page, including layout, loading behavior, and the loading indicator.

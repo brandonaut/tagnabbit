@@ -5,7 +5,7 @@ Gives the user a persistent, always-reachable way to move between the app's main
 ## Requirements
 
 ### Requirement: Tab bar destinations
-The system SHALL show a bottom tab bar with two navigation destinations — Tags and Player — each represented by an icon and a text label, plus a third slot that toggles the tuner overlay (see `tuner-overlay`) rather than navigating.
+The system SHALL show a bottom tab bar with two navigation destinations — Tags and Player — each represented by an icon and a text label, plus a third slot that toggles the tuner overlay (see `tuner/overlay`) rather than navigating.
 The tab bar SHALL appear on the tags, player, and tag detail screens.
 
 #### Scenario: Two destinations and a tuner toggle are present
@@ -58,7 +58,7 @@ On a device with a system gesture area or home indicator at the bottom of the sc
 ### Requirement: Tab bar is not shown outside its screens
 The tab bar SHALL be shown on the tags, player, and tag detail screens, and SHALL NOT be shown on any other screen.
 On the tag detail screen the tab bar SHALL slide out of view together with the rest of the immersive chrome when the user hides it (for example by tapping the sheet music), and slide back when the chrome is restored.
-An open tuner overlay's visibility SHALL NOT be affected by that chrome toggle (see `tuner-overlay`).
+An open tuner overlay's visibility SHALL NOT be affected by that chrome toggle (see `tuner/overlay`).
 
 #### Scenario: Tag detail screen shows the tab bar
 - **WHEN** a user opens a tag's detail screen

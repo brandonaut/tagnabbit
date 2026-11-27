@@ -1,5 +1,15 @@
 schema: spec-driven
 
+context: |
+  Specs are grouped by app area in openspec/specs/<area>/<capability>/spec.md:
+    tags/    the Tags screen and tag detail
+    player/  the practice audio player
+    tuner/   the tuner overlay
+    menu/    the tab bar and Settings drawer
+    app/     concerns that span every area (routing, theme, icon)
+  Name capabilities as <area>/<capability> (e.g. tuner/pitch-wheel), and use the
+  same path for delta specs under openspec/changes/<change>/specs/.
+
 # Project context (optional)
 # This is shown to AI when creating artifacts.
 # Add your tech stack, conventions, style guides, domain knowledge, etc.

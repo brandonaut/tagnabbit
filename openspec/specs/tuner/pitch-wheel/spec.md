@@ -82,7 +82,7 @@ The arc SHALL be non-interactive, so it never captures a pointer event that woul
 - **THEN** the arc does not intercept the event, and wedge gesture handling behaves as if the arc were not there
 
 ### Requirement: Wheel size follows the panel's size state
-The pitch wheel SHALL render at a size determined by the enclosing panel's size state (small or large, per `tuner-panel-size`), rather than at one fixed size everywhere the `Tuner` component appears.
+The pitch wheel SHALL render at a size determined by the enclosing panel's size state (small or large, per `tuner/panel-size`), rather than at one fixed size everywhere the `Tuner` component appears.
 
 #### Scenario: Wheel is larger when the panel is in the large state
 - **WHEN** the tuner panel's size state is large

@@ -2,7 +2,7 @@
 
 The barbershop tuner in `Tuner.tsx` listens to the microphone and reports the pitch being sung.
 This spec defines that signal path: how the microphone is captured, how the fundamental frequency is estimated, how raw estimates are smoothed into a stable display value, how a note name is selected from that value, and how silence is handled.
-It covers detection behavior only; the visual presentation of the result belongs to `tuner-pitch-wheel`.
+It covers detection behavior only; the visual presentation of the result belongs to `tuner/pitch-wheel`.
 ## Requirements
 ### Requirement: Microphone capture bypasses speech processing
 

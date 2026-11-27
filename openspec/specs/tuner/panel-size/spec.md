@@ -1,7 +1,7 @@
 ## Purpose
 
 The `Tuner` panel supports two overall sizes, small and large, toggled via a corner button.
-This spec defines the two size states, how the panel scales in place, and the per-screen default the overlay opens at every time (it is a drag-positioned, non-persistent overlay — see `tuner-overlay`).
+This spec defines the two size states, how the panel scales in place, and the per-screen default the overlay opens at every time (it is a drag-positioned, non-persistent overlay — see `tuner/overlay`).
 
 ## Requirements
 
@@ -35,7 +35,7 @@ A size change SHALL last only for the current open session; it SHALL NOT be reme
 
 ### Requirement: Panel keeps its screen position when resized
 When the panel's size state changes, its on-screen position SHALL remain stable rather than snapping to a screen edge.
-If the new size would extend past the viewport or over the bottom tab bar, the panel SHALL be nudged back so it stays fully visible and clear of the tab bar (consistent with the clamping in `tuner-overlay`).
+If the new size would extend past the viewport or over the bottom tab bar, the panel SHALL be nudged back so it stays fully visible and clear of the tab bar (consistent with the clamping in `tuner/overlay`).
 
 #### Scenario: Enlarging in place
 - **WHEN** the user enlarges the panel while it sits away from the screen edges
