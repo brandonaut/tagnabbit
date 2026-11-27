@@ -8,13 +8,16 @@ Tooling (Bun, prek, OpenSpec) is provided by Devbox. Entering `devbox shell` run
 
 ```sh
 bun install        # install dependencies
-bun run dev        # start dev server at http://localhost:5173
+bun run dev        # start dev server at http://localhost:5173/tagnabbit/
 bun run build      # tsc -b && vite build (output to dist/)
 bun run preview    # serve dist/ locally to verify production build
-bun run lint       # eslint
+bun run lint       # biome check
+bun run test       # vitest run
+bun run fetch-tags # refresh public/tags-snapshot.json
+bun run release    # bump version, commit and tag (patch by default)
 ```
 
-There are no tests in this project.
+CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.
 
 ## Architecture
 
@@ -22,42 +25,53 @@ Tagnabbit is a PWA (React + TypeScript + Vite) for searching barbershop tags fro
 
 ### Data flow
 
-The app has two search modes that switch automatically based on whether a local cache exists:
+Search is local: `SearchPage` runs `Fuse.js` over the tag list cached in IndexedDB, updating as the user types, with highlighted match indices. Submitting the form does not search.
 
-- **API mode** (no local cache): submits a form → calls `searchTags()` → fetches `barbershoptags.com/api.php?q=...` → parses XML response
-- **Local mode** (cache present): as the user types → queries a `Fuse.js` index built from the cached tags → instant fuzzy search with highlighted match indices
-
-The local database is populated via "Download all tags" which calls `fetchAllTags()`, paginating through the API in batches of 500 and persisting to IndexedDB via `src/cache/tagDatabase.ts`.
+- **Seeding:** with no cache, the app loads the bundled `public/tags-snapshot.json` into IndexedDB automatically.
+- **Refresh:** a cache older than about 7 days is checked in the background against the live tag count and re-downloaded if it changed. Settings can also force a re-download.
+- **Downloading:** `fetchAllTags()` pages through `barbershoptags.com/api.php` in batches of 500 and parses the XML.
+- **Deep links:** `resolveTag()` looks up the cached catalog, then previously fetched individual tags, then the live API.
 
 ### Navigation
 
-There is no router. `App.tsx` holds two state values (`searchState` and `selectedTag`) and conditionally renders either `SearchPage` or `TagPage`. When a tag is selected, search state (query + results) is preserved so the back button restores it.
+Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/search?q=heart`. Routes are `/search`, `/favorites`, `/player` and `/tag/:id`. The tuner is an overlay, not a route. Search query and filters live in the URL, and results are stashed in history state so the back button restores them.
 
 ### Key files
 
-| File                       | Purpose                                                                                             |
-| -------------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/api/tags.ts`          | Fetch and parse XML from the barbershoptags.com API; defines the `Tag` and `SearchResult` types     |
-| `src/cache/tagDatabase.ts` | IndexedDB wrapper — store and retrieve the full tag list + metadata                                 |
-| `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music files (LRU, max 15 entries, tracked in `localStorage`)            |
-| `src/proxyUrl.ts`          | In dev, rewrites `barbershoptags.com` URLs to `/bst-proxy` to avoid CORS; passthrough in production |
-| `src/formatKey.ts`         | Strips the mode prefix from `WritKey` values like `"Major:G"` → `"G"`                               |
+| File                       | Purpose                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `src/App.tsx`              | Routes, favorites state and tuner overlay                                         |
+| `src/api/tags.ts`          | Fetch and parse XML from the API; defines the `Tag` and `SearchResult` types      |
+| `src/cache/tagDatabase.ts` | IndexedDB wrapper for the tag list, metadata and individually fetched tags        |
+| `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music (LRU, 50MB, never evicts favorites)             |
+| `src/cache/favorites.ts`   | Favorites in `localStorage`                                                       |
+| `src/cache/playerFile.ts`  | IndexedDB storage for the audio player's playlist                                 |
+| `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
+| `src/proxyUrl.ts`          | Currently returns URLs unchanged (dev proxy disabled)                             |
+| `src/formatKey.ts`         | Strips the mode prefix from `WritKey` values like `"Major:G"` → `"G"`             |
 
-### CORS proxy
+### CORS
 
-The Vite dev server proxies `/bst-proxy/*` → `https://www.barbershoptags.com/*` (configured in `vite.config.ts`). In production, the app relies on the server/CDN to handle CORS, so `proxyUrl()` returns the original URL unchanged.
+The app requests `barbershoptags.com` directly in dev and production. The `/bst-proxy` dev proxy is commented out in `vite.config.ts` and `src/proxyUrl.ts`.
 
 ### PWA
 
-`vite-plugin-pwa` with Workbox precaches all built assets. Service worker registration is `'prompt'` (the user must approve updates). The `PWABadge` component handles showing the update prompt. PWA dev options are disabled (`devOptions.enabled: false`).
+`vite-plugin-pwa` with Workbox precaches the built assets and the tag snapshot. Service worker registration is `'prompt'` (the user must approve updates). The `PWABadge` component handles showing the update prompt. PWA dev options are disabled (`devOptions.enabled: false`).
 
 ### API response format
 
-The barbershoptags.com API returns XML. See `TODO.md` for a full example response. Relevant fields mapped to `Tag`: `id`, `Title`, `AltTitle`, `Version`, `WritKey` (→ `key`), `Parts`, `Type`, `Arranger`, `Downloaded`, `Rating`, `RatingCount`, `SheetMusic`, `SheetMusicAlt`.
+The barbershoptags.com API returns XML. See `src/api/example.md` for an example response. `parseTagsXml()` in `src/api/tags.ts` maps the fields to `Tag`.
 
 ## Development
 
-Don't start the dev server automatically after making changes.
-The user will do that manually.
-
 Don't commit anything without user consent.
+
+### UI verification
+
+For UI changes, verify them in the browser with the Playwright MCP server at http://localhost:5173/tagnabbit/.
+If the dev server is already running, use it. Otherwise start it in the background and stop it when done.
+Don't start it for changes that don't need UI verification.
+
+- Check both a phone viewport (390x844) and a desktop viewport, and check the console for errors.
+- A fresh test browser seeds the tag database from the bundled snapshot; wait for "Loading tag database…" to disappear before searching.
+- The service worker is disabled in dev, so verify PWA behavior (e.g. the update prompt) with `bun run build && bun run preview`.

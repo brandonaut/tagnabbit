@@ -403,7 +403,14 @@ export default function SearchPage({ favorites }: Props) {
         <Menu size={22} color="var(--text-muted)" />
       </button>
 
-      <form className="flex gap-2">
+      {/* Search runs as you type, so submitting only needs to dismiss the mobile keyboard */}
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          e.currentTarget.querySelector("input")?.blur()
+        }}
+      >
         <div className="relative flex-1">
           <Search
             size={16}
