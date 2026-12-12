@@ -5,7 +5,7 @@ context: |
     tags/    the Tags screen and tag detail
     player/  the practice audio player
     tuner/   the tuner overlay
-    menu/    the tab bar and Settings drawer
+    menu/    the tab bar and app menu
     app/     concerns that span every area (routing, theme, icon)
   Name capabilities as <area>/<capability> (e.g. tuner/pitch-wheel), and use the
   same path for delta specs under openspec/changes/<change>/specs/.

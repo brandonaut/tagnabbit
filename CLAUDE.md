@@ -27,21 +27,25 @@ Tagnabbit is a PWA (React + TypeScript + Vite) for searching barbershop tags fro
 
 Search is local: `TagsPage` runs `Fuse.js` (via `searchTags()`) over the selected view — the tag list cached in IndexedDB (All) or the saved favorites (Favorites) — updating as the user types, with highlighted match indices. Submitting the form does not search.
 
+The tag list and its cache state live in `useTagCatalog()`, called once in `App`, so loading starts on any screen and a refresh continues across screens.
+
 - **Seeding:** with no cache, the app loads the bundled `public/tags-snapshot.json` into IndexedDB automatically.
-- **Refresh:** a cache older than about 7 days is checked in the background against the live tag count and re-downloaded if it changed. Settings can also force a re-download.
+- **Refresh:** a cache older than about 7 days is checked in the background against the live tag count and re-downloaded if it changed. The menu can also force a re-download.
 - **Downloading:** `fetchAllTags()` pages through `barbershoptags.com/api.php` in batches of 500 and parses the XML.
 - **Deep links:** `resolveTag()` looks up the cached catalog, then previously fetched individual tags, then the live API.
 
 ### Navigation
 
-Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner is an overlay, not a route. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
+Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner and the app menu are overlays, not routes; `App` renders one of each and the tab bar opens them. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
 
 ### Key files
 
 | File                       | Purpose                                                                           |
 | -------------------------- | --------------------------------------------------------------------------------- |
-| `src/App.tsx`              | Routes, favorites state and tuner overlay                                         |
+| `src/App.tsx`              | Routes, favorites state, tuner overlay and app menu                               |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
+| `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
+| `src/MenuDrawer.tsx`       | App menu: refresh tags, favorites import/export, release notes and links          |
 | `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |
 | `src/api/tags.ts`          | Fetch and parse XML from the API; defines the `Tag` and `SearchResult` types      |
 | `src/cache/tagDatabase.ts` | IndexedDB wrapper for the tag list, metadata and individually fetched tags        |

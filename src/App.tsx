@@ -1,15 +1,17 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Redirect, Route, Router, Switch, useSearch } from "wouter"
 import type { Tag } from "./api/tags.ts"
 import { getFavorites, toggleFavorite } from "./cache/favorites.ts"
 import type { TagsView } from "./cache/tagsView.ts"
 import { useHashLocation } from "./hashLocation.ts"
 import Layout from "./Layout.tsx"
+import MenuDrawer from "./MenuDrawer.tsx"
 import PlayerPage from "./PlayerPage.tsx"
 import PWABadge from "./PWABadge.tsx"
 import TagPage from "./TagPage.tsx"
 import TagsPage from "./TagsPage.tsx"
 import Tuner from "./Tuner.tsx"
+import { useTagCatalog } from "./useTagCatalog.ts"
 
 // Keeps old search and favorites links working, including their query and filters
 function LegacyRedirect({ view }: { view: TagsView }) {
@@ -21,13 +23,24 @@ function LegacyRedirect({ view }: { view: TagsView }) {
 export default function App() {
   const [favorites, setFavorites] = useState<Record<string, Tag>>(getFavorites)
   const [tunerOpen, setTunerOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLElement | null>(null)
+  const catalog = useTagCatalog()
 
   const [location] = useHashLocation()
-  // Close the overlay on every screen change; `location` is the trigger, not a value read.
+  // Close the overlays on every screen change; `location` is the trigger, not a value read.
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger-only dependency
   useEffect(() => {
     setTunerOpen(false)
+    setMenuOpen(false)
+    menuButtonRef.current = null
   }, [location])
+
+  // Runs once the page is no longer inert, so the button can take focus again
+  useEffect(() => {
+    if (!menuOpen) return
+    return () => menuButtonRef.current?.focus()
+  }, [menuOpen])
 
   function handleToggleFavorite(tag: Tag) {
     toggleFavorite(tag)
@@ -38,48 +51,62 @@ export default function App() {
     setFavorites(getFavorites())
   }
 
-  const toggleTuner = () => {
-    setTunerOpen((v) => !v)
+  const tabBar = {
+    tunerOpen,
+    onToggleTuner: () => setTunerOpen((v) => !v),
+    menuOpen,
+    onOpenMenu: (button: HTMLElement) => {
+      menuButtonRef.current = button
+      setMenuOpen(true)
+    },
   }
 
   return (
     <Router hook={useHashLocation}>
-      <Switch>
-        <Route path="/tag/:id">
-          {(params) => (
-            <TagPage
-              id={params.id}
-              favorites={favorites}
-              onToggleFavorite={handleToggleFavorite}
-              tunerOpen={tunerOpen}
-              onToggleTuner={toggleTuner}
-            />
-          )}
-        </Route>
-        <Route>
-          <Layout tunerOpen={tunerOpen} onToggleTuner={toggleTuner}>
-            <Switch>
-              <Route path="/tags">
-                <TagsPage favorites={favorites} onFavoritesChanged={refreshFavorites} />
-              </Route>
-              <Route path="/player">
-                <PlayerPage />
-              </Route>
-              <Route path="/search">
-                <LegacyRedirect view="all" />
-              </Route>
-              <Route path="/favorites">
-                <LegacyRedirect view="favorites" />
-              </Route>
-              <Route>
-                <Redirect to="/tags" replace />
-              </Route>
-            </Switch>
-          </Layout>
-        </Route>
-      </Switch>
-      {tunerOpen && <Tuner />}
-      <PWABadge />
+      {/* inert keeps focus inside the menu while it is open */}
+      <div inert={menuOpen}>
+        <Switch>
+          <Route path="/tag/:id">
+            {(params) => (
+              <TagPage
+                id={params.id}
+                favorites={favorites}
+                onToggleFavorite={handleToggleFavorite}
+                tabBar={tabBar}
+              />
+            )}
+          </Route>
+          <Route>
+            <Layout tabBar={tabBar}>
+              <Switch>
+                <Route path="/tags">
+                  <TagsPage favorites={favorites} catalog={catalog} />
+                </Route>
+                <Route path="/player">
+                  <PlayerPage />
+                </Route>
+                <Route path="/search">
+                  <LegacyRedirect view="all" />
+                </Route>
+                <Route path="/favorites">
+                  <LegacyRedirect view="favorites" />
+                </Route>
+                <Route>
+                  <Redirect to="/tags" replace />
+                </Route>
+              </Switch>
+            </Layout>
+          </Route>
+        </Switch>
+        {tunerOpen && <Tuner />}
+        <PWABadge />
+      </div>
+      <MenuDrawer
+        isOpen={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        catalog={catalog}
+        onFavoritesChanged={refreshFavorites}
+      />
     </Router>
   )
 }

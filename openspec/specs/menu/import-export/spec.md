@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Lets a user move their favorites between installs by saving the favorited tag IDs to a file and merging them back in from such a file, from the Settings drawer.
+Lets a user move their favorites between installs by saving the favorited tag IDs to a file and merging them back in from such a file, from the app menu.
 
 ## Requirements
 
-### Requirement: Import / Export section in Settings
-The Settings drawer SHALL include an "Import / Export" section with an Export control and an Import control.
+### Requirement: Import and export rows in the menu
+The app menu (see `menu/drawer`) SHALL include an "Export favorites" row and an "Import favorites" row.
 
 #### Scenario: Drawer is opened
-- **WHEN** the user opens the Settings drawer
-- **THEN** an "Import / Export" section with Export and Import controls is shown
+- **WHEN** the user opens the menu on any screen
+- **THEN** the Export favorites and Import favorites rows are shown
 
 ### Requirement: Export favorites to a file
 Activating Export SHALL download a JSON file containing a format version and the IDs of all current favorites, and no other tag data.
@@ -76,7 +76,7 @@ After an import finishes, the app SHALL show a brief toast stating how many tags
 - **THEN** a toast reads "Imported 3 favorites (1 already present, 2 not found)"
 
 #### Scenario: Toast outlives the drawer
-- **WHEN** the user closes the Settings drawer while a toast is showing
+- **WHEN** the user closes the menu while a toast is showing
 - **THEN** the toast stays until it times out
 
 ### Requirement: Favorites update immediately
@@ -92,3 +92,18 @@ Import SHALL NOT fetch sheet music for imported tags. Sheet music SHALL be cache
 #### Scenario: Import many tags
 - **WHEN** the user imports a file listing many tags
 - **THEN** no sheet music is downloaded during the import
+
+### Requirement: Import progress and errors are shown with the Import row
+While an import runs, the Import favorites row SHALL be disabled and SHALL show how many tags have been processed. The import SHALL continue if the user closes the menu or changes screens. An error for a rejected file SHALL appear with the row and stay until the next import attempt.
+
+#### Scenario: Import in progress
+- **WHEN** an import has processed 12 of 40 tags
+- **THEN** the row is disabled and its detail line reads "Importing… 12 / 40"
+
+#### Scenario: Leaving during an import
+- **WHEN** the user closes the menu and goes to another screen during an import
+- **THEN** the import finishes and its result toast is shown on that screen
+
+#### Scenario: Error remains visible
+- **WHEN** the user selects an invalid file, closes the menu and reopens it
+- **THEN** the error is still shown with the Import favorites row

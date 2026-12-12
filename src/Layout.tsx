@@ -1,17 +1,16 @@
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 import TabBar from "./TabBar"
 
 interface Props {
   children: ReactNode
-  tunerOpen: boolean
-  onToggleTuner: () => void
+  tabBar: ComponentProps<typeof TabBar>
 }
 
-export default function Layout({ children, tunerOpen, onToggleTuner }: Props) {
+export default function Layout({ children, tabBar }: Props) {
   return (
     <div style={{ paddingBottom: "calc(3.75rem + env(safe-area-inset-bottom))" }}>
       {children}
-      <TabBar tunerOpen={tunerOpen} onToggleTuner={onToggleTuner} />
+      <TabBar {...tabBar} />
     </div>
   )
 }

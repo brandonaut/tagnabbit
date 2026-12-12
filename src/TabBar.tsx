@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, CircleGauge, Music, Search } from "lucide-react"
+import { ChevronDown, ChevronUp, CircleGauge, Menu, Music, Search } from "lucide-react"
 import { useLocation } from "wouter"
 
 const TABS = [
@@ -9,10 +9,19 @@ const TABS = [
 interface Props {
   tunerOpen: boolean
   onToggleTuner: () => void
+  menuOpen: boolean
+  // Receives the Menu button so focus can return to it when the menu closes
+  onOpenMenu: (button: HTMLElement) => void
   hidden?: boolean
 }
 
-export default function TabBar({ tunerOpen, onToggleTuner, hidden = false }: Props) {
+export default function TabBar({
+  tunerOpen,
+  onToggleTuner,
+  menuOpen,
+  onOpenMenu,
+  hidden = false,
+}: Props) {
   const [location, navigate] = useLocation()
 
   return (
@@ -58,6 +67,17 @@ export default function TabBar({ tunerOpen, onToggleTuner, hidden = false }: Pro
           )}
         </span>
         <span className={`text-[0.65rem] ${tunerOpen ? "font-bold" : "font-medium"}`}>Tuner</span>
+      </button>
+      <button
+        type="button"
+        className="flex-1 flex flex-col items-center gap-0.5 py-2 bg-transparent border-transparent rounded-none"
+        style={{ color: "var(--text-muted)" }}
+        onClick={(e) => onOpenMenu(e.currentTarget)}
+        aria-haspopup="dialog"
+        aria-expanded={menuOpen}
+      >
+        <Menu size={20} />
+        <span className="text-[0.65rem] font-medium">Menu</span>
       </button>
     </nav>
   )

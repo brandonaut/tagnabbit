@@ -1,5 +1,5 @@
 import { ArrowLeft, Heart, Info, Loader2, Share2, X } from "lucide-react"
-import { useEffect, useState } from "react"
+import { type ComponentProps, useEffect, useState } from "react"
 import type { Tag } from "./api/tags"
 import { getSheetMusic } from "./cache/sheetMusic"
 import { goBack } from "./hashLocation"
@@ -13,17 +13,10 @@ interface Props {
   id: string
   favorites: Record<string, Tag>
   onToggleFavorite: (tag: Tag) => void
-  tunerOpen: boolean
-  onToggleTuner: () => void
+  tabBar: ComponentProps<typeof TabBar>
 }
 
-export default function TagPage({
-  id,
-  favorites,
-  onToggleFavorite,
-  tunerOpen,
-  onToggleTuner,
-}: Props) {
+export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Props) {
   const [tag, setTag] = useState<Tag | null>(null)
   const [tagState, setTagState] = useState<"loading" | "found" | "not-found">("loading")
   const favorited = tag ? !!favorites[tag.id] : false
@@ -373,11 +366,7 @@ export default function TagPage({
         </>
       )}
 
-      <TabBar
-        hidden={!!objectUrl && !uiVisible}
-        tunerOpen={tunerOpen}
-        onToggleTuner={onToggleTuner}
-      />
+      <TabBar {...tabBar} hidden={!!objectUrl && !uiVisible} />
     </div>
   )
 }

@@ -1,30 +1,16 @@
-import { Dices, Menu, Search } from "lucide-react"
+import { Dices, Search } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useSearchParams } from "wouter"
 import AppTitle from "./AppTitle"
-import { fetchAllTags, getTagCount, type Tag } from "./api/tags"
-import {
-  getCachedAllTags,
-  getTagCacheMeta,
-  storeAllTags,
-  type TagCacheMeta,
-  touchTagCache,
-} from "./cache/tagDatabase"
+import type { Tag } from "./api/tags"
 import { getTagsView, isTagsView, saveTagsView, type TagsView } from "./cache/tagsView"
-import SettingsDrawer from "./SettingsDrawer"
 import { buildTagIndexes, passesFilters, searchTags } from "./searchTags"
 import { TagListItem } from "./TagListItem"
+import type { TagCatalog } from "./useTagCatalog"
 
 const FUSE_LIMIT = 100
 const ID_PREFIX_LIMIT = 20
 const SURPRISE_COUNT = 7
-
-const STALE_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
-const JITTER_MS = Math.random() * 24 * 60 * 60 * 1000 // 0–24h spread per session
-
-function isCacheStale(cachedAt: string): boolean {
-  return Date.now() - new Date(cachedAt).getTime() > STALE_MS + JITTER_MS
-}
 
 const VIEWS = [
   { view: "all", label: "All" },
@@ -60,10 +46,11 @@ function isSampleSnapshot(value: unknown): value is SampleSnapshot {
 
 interface Props {
   favorites: Record<string, Tag>
-  onFavoritesChanged: () => void
+  catalog: TagCatalog
 }
 
-export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
+export default function TagsPage({ favorites, catalog }: Props) {
+  const { tags: localTags, isSeeding, isDownloading, downloadProgress } = catalog
   const [, navigate] = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const [view, setView] = useState<TagsView>(() => {
@@ -71,19 +58,7 @@ export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
     return isTagsView(param) ? param : getTagsView()
   })
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "")
-  const [error, setError] = useState<string | null>(null)
-
-  const [localTags, setLocalTags] = useState<Tag[] | null>(null)
-  const [cacheMeta, setCacheMeta] = useState<TagCacheMeta | null>(null)
-  const [isDownloading, setIsDownloading] = useState(false)
-  const [downloadProgress, setDownloadProgress] = useState<{
-    fetched: number
-    total: number
-  } | null>(null)
-  const [isSeeding, setIsSeeding] = useState(false)
-  const [isBackgroundRefreshing, setIsBackgroundRefreshing] = useState(false)
   const [debouncedQuery, setDebouncedQuery] = useState(query)
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const [filters, setFilters] = useState(() => ({
     type: searchParams.get("type") ?? "",
     parts: searchParams.get("parts") ?? "",
@@ -137,78 +112,6 @@ export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
 
   const catalogIndexes = useMemo(() => (localTags ? buildTagIndexes(localTags) : null), [localTags])
   const favoriteIndexes = useMemo(() => buildTagIndexes(favoriteTags), [favoriteTags])
-
-  // Load local tag database on mount, then check staleness in background
-  useEffect(() => {
-    let cancelled = false
-
-    async function refreshIfStale(meta: TagCacheMeta | null) {
-      if (!meta || !isCacheStale(meta.cachedAt) || isDownloading) return
-      setIsBackgroundRefreshing(true)
-      try {
-        const liveCount = await getTagCount()
-        if (cancelled) return
-        if (liveCount === meta.count) {
-          // Catalog unchanged — just reset the staleness timer
-          const newMeta = await touchTagCache()
-          if (!cancelled) setCacheMeta(newMeta)
-        } else {
-          // New tags available — re-download silently
-          const newTags = await fetchAllTags(() => {})
-          if (cancelled) return
-          await storeAllTags(newTags)
-          const newMeta = await getTagCacheMeta()
-          if (cancelled) return
-          setLocalTags(newTags)
-          setCacheMeta(newMeta)
-        }
-      } catch {
-        // Best-effort; user can always refresh manually
-      } finally {
-        if (!cancelled) setIsBackgroundRefreshing(false)
-      }
-    }
-
-    ;(async () => {
-      const [tags, meta] = await Promise.all([getCachedAllTags(), getTagCacheMeta()])
-      if (cancelled) return
-
-      if (!tags || tags.length === 0) {
-        // No local cache — seed from the bundled snapshot so local mode is
-        // available immediately without the user pressing "Download all tags".
-        setIsSeeding(true)
-        try {
-          const resp = await fetch(`${import.meta.env.BASE_URL}tags-snapshot.json`)
-          if (!resp.ok || cancelled) return
-          const snapshot = (await resp.json()) as { cachedAt: string; tags: Tag[] }
-          if (cancelled) return
-          await storeAllTags(snapshot.tags, snapshot.cachedAt)
-          const [seededTags, seededMeta] = await Promise.all([
-            getCachedAllTags(),
-            getTagCacheMeta(),
-          ])
-          if (cancelled || !seededTags || seededTags.length === 0) return
-          setLocalTags(seededTags)
-          setCacheMeta(seededMeta)
-          // Kick off a background refresh if the bundled snapshot is already stale.
-          await refreshIfStale(seededMeta)
-        } catch {
-          // Snapshot unavailable — fall back to API / manual-download mode.
-        } finally {
-          if (!cancelled) setIsSeeding(false)
-        }
-        return
-      }
-
-      setLocalTags(tags)
-      setCacheMeta(meta)
-      await refreshIfStale(meta)
-    })()
-
-    return () => {
-      cancelled = true
-    }
-  }, [isDownloading])
 
   // Debounce the query so Fuse doesn't run on every keystroke
   useEffect(() => {
@@ -282,26 +185,6 @@ export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
     setSample(null)
   }
 
-  async function handleDownloadAll() {
-    setIsDownloading(true)
-    setError(null)
-    setDownloadProgress({ fetched: 0, total: 0 })
-    try {
-      const tags = await fetchAllTags((fetched, total) => {
-        setDownloadProgress({ fetched, total })
-      })
-      await storeAllTags(tags)
-      const meta = await getTagCacheMeta()
-      setLocalTags(tags)
-      setCacheMeta(meta)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Download failed")
-    } finally {
-      setIsDownloading(false)
-      setDownloadProgress(null)
-    }
-  }
-
   function handleSurpriseMe() {
     if (!source) return
     const pool = source.filter((tag) => passesFilters(tag, filters))
@@ -317,14 +200,6 @@ export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
   return (
     <div className="max-w-2xl mx-auto py-4 px-4 flex flex-col gap-4">
       <AppTitle />
-      <button
-        type="button"
-        className="fixed top-3 right-3 z-50 py-1 px-2 bg-transparent border-transparent leading-none"
-        onClick={() => setSettingsOpen(true)}
-        aria-label="Open settings"
-      >
-        <Menu size={22} color="var(--text-muted)" />
-      </button>
 
       {/* Search runs as you type, so submitting only needs to dismiss the mobile keyboard */}
       <form
@@ -434,12 +309,6 @@ export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
         </div>
       )}
 
-      {error && (
-        <p className="text-[#f87171] m-0" role="alert">
-          {error}
-        </p>
-      )}
-
       {result && result.tags.length > 0 && (
         <>
           {!isPlainList && (
@@ -487,17 +356,6 @@ export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
           )}
         </div>
       )}
-
-      <SettingsDrawer
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        cacheMeta={cacheMeta}
-        isDownloading={isDownloading}
-        downloadProgress={downloadProgress}
-        isBackgroundRefreshing={isBackgroundRefreshing}
-        onRefreshCache={handleDownloadAll}
-        onFavoritesChanged={onFavoritesChanged}
-      />
     </div>
   )
 }

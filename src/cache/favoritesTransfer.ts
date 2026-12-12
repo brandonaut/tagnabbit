@@ -1,4 +1,5 @@
 import type { Tag } from "../api/tags"
+import { formatDate } from "../formatDate"
 import { resolveTag } from "../resolveTag"
 import { addFavorites, getFavorites } from "./favorites"
 
@@ -21,8 +22,7 @@ export type ParseResult = { ok: true; ids: string[] } | { ok: false; error: stri
 
 // e.g. tagnabbit-backup-2026-12-12.json, using the local date
 export function exportFilename(date: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0")
-  return `tagnabbit-backup-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`
+  return `tagnabbit-backup-${formatDate(date)}.json`
 }
 
 export function buildExport(favorites: Record<string, Tag>): FavoritesExport {

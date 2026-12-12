@@ -101,7 +101,7 @@ bun run release minor    # bump minor (0.0.1 → 0.1.0)
 bun run release major    # bump major (0.0.1 → 1.0.0)
 ```
 
-This updates the version in `package.json` and `src/SettingsDrawer.tsx`, commits the change, and creates a git tag.
+This updates the version in `package.json` and `src/version.ts`, commits the change, and creates a git tag.
 Push the tag to trigger deployment:
 
 ```sh

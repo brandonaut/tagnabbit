@@ -1,7 +1,7 @@
 # menu/release-notes Specification
 
 ## Purpose
-Defines how release notes are generated and published for each tagged release, and how the app links to them from the Settings drawer and the PWA update toast.
+Defines how release notes are generated and published for each tagged release, and how the app links to them from the app menu and the PWA update toast.
 
 ## Requirements
 
@@ -16,13 +16,6 @@ When a `v*` tag is pushed, CI SHALL create a GitHub Release for that tag whose n
 - **WHEN** a tag is pushed and no earlier `v*` tag exists
 - **THEN** CI creates a GitHub Release whose notes are the full commit log up to that tag
 
-### Requirement: In-app link to the current release
-The app SHALL be able to link to the GitHub Release matching its own running version without making a network request to determine the URL.
-
-#### Scenario: Settings drawer links to current release
-- **WHEN** the Settings drawer is open
-- **THEN** it shows a "What's new" link pointing to `https://github.com/brandonaut/tagnabbit/releases/tag/v{APP_VERSION}` for the app's current `APP_VERSION`
-
 ### Requirement: PWA update toast links to the pending release
 The PWA update toast SHALL offer a link to the release notes only when an update is actually pending, and SHALL NOT make this claim when there is nothing new to report.
 
@@ -33,3 +26,10 @@ The PWA update toast SHALL offer a link to the release notes only when an update
 #### Scenario: First offline-ready install
 - **WHEN** the service worker reports `offlineReady` (first install, not an update)
 - **THEN** the toast does not show a "What's new" link
+
+### Requirement: Menu links to the current release
+The app menu (see `menu/drawer`) SHALL link to the GitHub Release matching the app's own running version, without making a network request to determine the URL.
+
+#### Scenario: What's new row
+- **WHEN** the app menu is open
+- **THEN** it shows a "What's new" row with the current version and release date, linking to `https://github.com/brandonaut/tagnabbit/releases/tag/v{APP_VERSION}` for the app's current `APP_VERSION`
