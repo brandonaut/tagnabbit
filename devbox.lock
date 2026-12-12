@@ -44,40 +44,40 @@
       "resolved": "github:NixOS/nixpkgs/e126e9e73c335158ff8279ac14d5f4afec153716?lastModified=1794554816&narHash=sha256-PqJ89Z%2FqwQa2fB2C0j%2FGjiviARAtBzVPDUxnbIY6EPA%3D"
     },
     "openspec@latest": {
-      "last_modified": "2026-11-22T18:15:35Z",
-      "resolved": "github:NixOS/nixpkgs/619c39f6eac5d1ed6b8f073a9414baf7034b2356#openspec",
+      "last_modified": "2026-12-10T05:00:50Z",
+      "resolved": "github:NixOS/nixpkgs/aa994752b26810444f71141fd14eb427c0748824#openspec",
       "source": "devbox-search",
-      "version": "2.0.0",
+      "version": "2.3.0",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/vhghjl7q5fdfda6vai4ysnv7yq879nl3-openspec-2.0.0",
+              "path": "/nix/store/4rwih10kzbdm1nwv39wc3vaxpxbdpaqy-openspec-2.3.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/vhghjl7q5fdfda6vai4ysnv7yq879nl3-openspec-2.0.0"
+          "store_path": "/nix/store/4rwih10kzbdm1nwv39wc3vaxpxbdpaqy-openspec-2.3.0"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/8rv01pq4592fpsqv5abikcldlk9c1hxd-openspec-2.0.0",
+              "path": "/nix/store/36h0zxq2al6hq4mwykg7m193jm7pn5qh-openspec-2.3.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/8rv01pq4592fpsqv5abikcldlk9c1hxd-openspec-2.0.0"
+          "store_path": "/nix/store/36h0zxq2al6hq4mwykg7m193jm7pn5qh-openspec-2.3.0"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/6xd1bmzj1lwgfkmxqymplccsa4yn0w6f-openspec-2.0.0",
+              "path": "/nix/store/8rs6irqdkp2l7iriz04mqayxa22hdaq0-openspec-2.3.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/6xd1bmzj1lwgfkmxqymplccsa4yn0w6f-openspec-2.0.0"
+          "store_path": "/nix/store/8rs6irqdkp2l7iriz04mqayxa22hdaq0-openspec-2.3.0"
         }
       }
     },
@@ -121,7 +121,18 @@
     },
     "stdenv.cc.cc.lib": {
       "resolved": "github:NixOS/nixpkgs/e126e9e73c335158ff8279ac14d5f4afec153716?narHash=sha256-PqJ89Z%2FqwQa2fB2C0j%2FGjiviARAtBzVPDUxnbIY6EPA%3D#stdenv.cc.cc.lib",
-      "source": "nixpkg"
+      "source": "nixpkg",
+      "systems": {
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "lib",
+              "path": "/nix/store/myhwfdgqm39yms5clinafii9i1nmq43h-gcc-16.2.0-lib",
+              "default": true
+            }
+          ]
+        }
+      }
     }
   }
 }
