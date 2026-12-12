@@ -45,3 +45,10 @@ export function getFavoriteSheetUrls(): Set<string> {
   }
   return urls
 }
+
+// Adds several tags with a single write
+export function addFavorites(tags: Tag[]): void {
+  const favs = getFavorites()
+  for (const tag of tags) favs[tag.id] = tag
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs))
+}

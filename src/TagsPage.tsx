@@ -60,9 +60,10 @@ function isSampleSnapshot(value: unknown): value is SampleSnapshot {
 
 interface Props {
   favorites: Record<string, Tag>
+  onFavoritesChanged: () => void
 }
 
-export default function TagsPage({ favorites }: Props) {
+export default function TagsPage({ favorites, onFavoritesChanged }: Props) {
   const [, navigate] = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const [view, setView] = useState<TagsView>(() => {
@@ -495,6 +496,7 @@ export default function TagsPage({ favorites }: Props) {
         downloadProgress={downloadProgress}
         isBackgroundRefreshing={isBackgroundRefreshing}
         onRefreshCache={handleDownloadAll}
+        onFavoritesChanged={onFavoritesChanged}
       />
     </div>
   )

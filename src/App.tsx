@@ -34,6 +34,10 @@ export default function App() {
     setFavorites(getFavorites())
   }
 
+  function refreshFavorites() {
+    setFavorites(getFavorites())
+  }
+
   const toggleTuner = () => {
     setTunerOpen((v) => !v)
   }
@@ -56,7 +60,7 @@ export default function App() {
           <Layout tunerOpen={tunerOpen} onToggleTuner={toggleTuner}>
             <Switch>
               <Route path="/tags">
-                <TagsPage favorites={favorites} />
+                <TagsPage favorites={favorites} onFavoritesChanged={refreshFavorites} />
               </Route>
               <Route path="/player">
                 <PlayerPage />

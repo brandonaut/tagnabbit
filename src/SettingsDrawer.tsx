@@ -1,7 +1,17 @@
 import { X } from "lucide-react"
-import { useEffect } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import githubLogo from "./assets/github.svg"
+import { getFavorites } from "./cache/favorites"
+import {
+  buildExport,
+  exportFilename,
+  exportMessage,
+  importFavorites,
+  importMessage,
+  parseImport,
+} from "./cache/favoritesTransfer"
 import type { TagCacheMeta } from "./cache/tagDatabase"
+import Toast from "./Toast"
 import { APP_VERSION, RELEASE_DATE, RELEASE_URL } from "./version"
 
 interface Props {
@@ -12,6 +22,7 @@ interface Props {
   downloadProgress: { fetched: number; total: number } | null
   isBackgroundRefreshing: boolean
   onRefreshCache: () => void
+  onFavoritesChanged: () => void
 }
 
 export default function SettingsDrawer({
@@ -22,7 +33,49 @@ export default function SettingsDrawer({
   downloadProgress,
   isBackgroundRefreshing,
   onRefreshCache,
+  onFavoritesChanged,
 }: Props) {
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [importing, setImporting] = useState<{ done: number; total: number } | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ key: number; text: string } | null>(null)
+  const dismissToast = useCallback(() => setToast(null), [])
+  const showToast = (text: string) => setToast((prev) => ({ key: (prev?.key ?? 0) + 1, text }))
+
+  function handleExport() {
+    const data = buildExport(getFavorites())
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = exportFilename()
+    // Attached while clicked (Firefox needs it), and revoked later so the browser can start the download
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    showToast(exportMessage(data.favorites.length))
+  }
+
+  async function handleImportFile(file: File) {
+    setImportError(null)
+    const parsed = parseImport(await file.text())
+    if (!parsed.ok) {
+      setImportError(parsed.error)
+      return
+    }
+    setImporting({ done: 0, total: parsed.ids.length })
+    try {
+      const r = await importFavorites(parsed.ids, (done, total) => setImporting({ done, total }))
+      onFavoritesChanged()
+      showToast(importMessage(r))
+    } finally {
+      setImporting(null)
+    }
+  }
+
   useEffect(() => {
     if (!isOpen) return
     const handler = (e: KeyboardEvent) => {
@@ -32,7 +85,12 @@ export default function SettingsDrawer({
     return () => document.removeEventListener("keydown", handler)
   }, [isOpen, onClose])
 
-  if (!isOpen) return null
+  // Rendered whether or not the drawer is open, so it survives closing the drawer
+  const toastElement = toast && (
+    <Toast message={toast.text} toastKey={toast.key} onDismiss={dismissToast} />
+  )
+
+  if (!isOpen) return toastElement || null
 
   return (
     <>
@@ -94,6 +152,37 @@ export default function SettingsDrawer({
 
         <section className="flex flex-col gap-2">
           <h3 className="m-0 text-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            Import / Export
+          </h3>
+          <p className="text-sm text-[var(--text-muted)] m-0 leading-relaxed">
+            Save your favorites to a file, or add favorites from a saved file.
+          </p>
+          <button type="button" onClick={handleExport}>
+            Export favorites
+          </button>
+          <button type="button" onClick={() => fileInput.current?.click()} disabled={!!importing}>
+            {importing ? `Importing… ${importing.done} / ${importing.total}` : "Import favorites"}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ""
+              if (file) void handleImportFile(file)
+            }}
+          />
+          {importError && (
+            <p role="alert" className="text-sm m-0 leading-relaxed text-red-500">
+              {importError}
+            </p>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h3 className="m-0 text-xs uppercase tracking-[0.08em] text-[var(--text-muted)]">
             About
           </h3>
           <p className="text-sm text-[var(--text-muted)] m-0 leading-relaxed">
@@ -120,6 +209,7 @@ export default function SettingsDrawer({
           </p>
         </section>
       </div>
+      {toastElement}
     </>
   )
 }
