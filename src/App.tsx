@@ -69,6 +69,8 @@ export default function App() {
           <Route path="/tag/:id">
             {(params) => (
               <TagPage
+                // A new page per tag, so nothing from the previous tag's sheet carries over
+                key={params.id}
                 id={params.id}
                 favorites={favorites}
                 onToggleFavorite={handleToggleFavorite}
