@@ -45,9 +45,14 @@ export default function TagHeader({
     if (dots) setMenuTop(dots.offsetTop + dots.offsetHeight)
   }
 
+  // The header scrolls with the page, so focusing normally could jump back to the top
+  function focusDots() {
+    dotsRef.current?.focus({ preventScroll: true })
+  }
+
   function closeMenu() {
     setMenuTop(null)
-    dotsRef.current?.focus()
+    focusDots()
   }
 
   function handleMenuKeyDown(e: KeyboardEvent) {
@@ -157,7 +162,7 @@ export default function TagHeader({
           tag={tag}
           onClose={() => {
             setDetailsOpen(false)
-            dotsRef.current?.focus()
+            focusDots()
           }}
         />
       )}
