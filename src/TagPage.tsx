@@ -206,6 +206,8 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
                 />
               ) : (
                 <iframe
+                  // Blob URLs share the app's origin, so keep the file from running scripts in it
+                  sandbox=""
                   src={objectUrl}
                   title={`Sheet music for ${tag.title}`}
                   className="w-full h-[80vh]"
