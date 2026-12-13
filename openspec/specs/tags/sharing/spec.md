@@ -7,11 +7,11 @@ Lets a user send a link to an individual tag to someone else from the tag's deta
 ## Requirements
 
 ### Requirement: Share control on the tag page
-The tag detail page SHALL provide a share control in its header whenever a tag is displayed.
+The tag detail page SHALL provide a share control in its header's actions menu whenever a tag is displayed.
 
 #### Scenario: Tag is displayed
-- **WHEN** a tag's detail screen shows a tag, with or without sheet music
-- **THEN** the header includes a share control with an accessible name
+- **WHEN** a tag's detail screen shows a tag, with or without sheet music, and the user opens the header's actions menu
+- **THEN** the menu includes a share control with an accessible name
 
 #### Scenario: Tag is not found
 - **WHEN** the detail screen shows the not-found state

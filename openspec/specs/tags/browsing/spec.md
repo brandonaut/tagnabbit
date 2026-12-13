@@ -93,3 +93,14 @@ The system SHALL remember across reloads the view the user last chose with the t
 #### Scenario: Opening a link
 - **WHEN** a user whose remembered view is Favorites opens a link naming the All view
 - **THEN** the All view is shown and the remembered view stays Favorites
+
+### Requirement: Tag number badge in lists
+Each listed tag SHALL show its number, prefixed with `#`, as a badge in the same style as on the tag page. Digits that match the search query SHALL be highlighted and SHALL stay readable in both light and dark themes, with a contrast ratio of at least 4.5:1.
+
+#### Scenario: Listed tag
+- **WHEN** a tag is listed in either view
+- **THEN** its number appears as a tinted badge at the end of its title row
+
+#### Scenario: Searching by number
+- **WHEN** a user searches for "18" in dark mode and tag 1809 is listed with its number matched
+- **THEN** the digits "18" are highlighted within the badge and are easy to tell apart from the highlight behind them
