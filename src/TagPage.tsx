@@ -45,8 +45,6 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
 
   useEffect(() => {
     let cancelled = false
-    setTagState("loading")
-    setTag(null)
 
     resolveTag(id).then((resolved) => {
       if (cancelled) return
@@ -70,9 +68,6 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
     let createdUrl: string | null = null
 
     setLoading(true)
-    setError(null)
-    setObjectUrl(null)
-    setContentReady(false)
 
     getSheetMusic(sheetUrl)
       .then(({ objectUrl: url, mimeType: mime }) => {
@@ -147,7 +142,7 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
         onToggleFavorite={() => onToggleFavorite(tag)}
         onShare={() => handleShare(tag)}
         overlay={!!objectUrl}
-        hidden={!!objectUrl && !uiVisible}
+        hidden={!uiVisible}
       />
 
       {/* Always mounted so screen readers announce the message when it appears */}
@@ -221,7 +216,7 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
         </>
       )}
 
-      <TabBar {...tabBar} hidden={!!objectUrl && !uiVisible} />
+      <TabBar {...tabBar} hidden={!uiVisible} />
     </div>
   )
 }
