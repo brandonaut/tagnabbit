@@ -172,6 +172,7 @@ export default function TagHeader({
 
 function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const pressedOutside = useRef(false)
 
   // A modal dialog closes on Escape and keeps focus inside by itself. Every way of
   // closing goes through its close event, as nothing outside can take focus before that.
@@ -197,8 +198,14 @@ function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
       className="m-auto p-0 w-[min(360px,90vw)] rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text)] shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop:bg-transparent"
       aria-label="Tag information"
       onClose={onClose}
-      // The content fills the dialog, so only clicks on the backdrop target the dialog itself
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      // The content fills the dialog, so only the backdrop targets the dialog itself. Selecting
+      // text and releasing outside also clicks the dialog, so the press has to start there too.
+      onPointerDown={(e) => {
+        pressedOutside.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        if (pressedOutside.current && e.target === e.currentTarget) e.currentTarget.close()
+      }}
     >
       <div className="p-5 flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
