@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, Info, Loader2, Share2, X } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import { type ComponentProps, useEffect, useState } from "react"
 import type { Tag } from "./api/tags"
 import { getSheetMusic } from "./cache/sheetMusic"
@@ -7,6 +7,7 @@ import PdfViewer from "./PdfViewer"
 import { resolveTag } from "./resolveTag"
 import { shareTag } from "./shareTag"
 import TabBar from "./TabBar"
+import TagHeader from "./TagHeader"
 import { useWakeLock } from "./useWakeLock"
 
 interface Props {
@@ -25,7 +26,6 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
   const [mimeType, setMimeType] = useState<string>("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [infoOpen, setInfoOpen] = useState(false)
   const [uiVisible, setUiVisible] = useState(true)
   const [contentReady, setContentReady] = useState(false)
   // An object, so repeating the same message restarts its timer
@@ -141,159 +141,14 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
 
   return (
     <div className="relative pb-20">
-      {infoOpen && (
-        <>
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop overlay, dialog has Escape key via focus */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay */}
-          <div className="fixed inset-0 z-[100]" onClick={() => setInfoOpen(false)} />
-          <div
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] bg-[var(--bg-surface)] border border-[var(--border)] rounded-[10px] p-5 w-[min(360px,90vw)] flex flex-col gap-4 shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
-            role="dialog"
-            aria-label="Tag information"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <strong className="text-base leading-[1.3]">{tag.title}</strong>
-              <button
-                type="button"
-                className="py-[0.2em] px-[0.45em] bg-transparent border-transparent leading-none shrink-0"
-                onClick={() => setInfoOpen(false)}
-                aria-label="Close"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-[0.4rem] m-0 text-[0.9rem]">
-              {tag.altTitle && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Alt title
-                  </dt>
-                  <dd className="m-0">{tag.altTitle}</dd>
-                </>
-              )}
-              {tag.version && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Version
-                  </dt>
-                  <dd className="m-0">{tag.version}</dd>
-                </>
-              )}
-              {tag.arranger && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Arranger
-                  </dt>
-                  <dd className="m-0">{tag.arranger}</dd>
-                </>
-              )}
-              {tag.key && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Key
-                  </dt>
-                  <dd className="m-0">{tag.key}</dd>
-                </>
-              )}
-              {tag.parts && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Parts
-                  </dt>
-                  <dd className="m-0">{tag.parts}</dd>
-                </>
-              )}
-              {tag.type && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Type
-                  </dt>
-                  <dd className="m-0">{tag.type}</dd>
-                </>
-              )}
-              {!!tag.downloaded && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Downloads
-                  </dt>
-                  <dd className="m-0">{tag.downloaded.toLocaleString()}</dd>
-                </>
-              )}
-              {tag.posted && (
-                <>
-                  <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                    Posted
-                  </dt>
-                  <dd className="m-0">{tag.posted}</dd>
-                </>
-              )}
-            </dl>
-          </div>
-        </>
-      )}
-
-      {/* Header — overlaid at top, slides away when sheet music is tapped */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: stopPropagation only */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: stopPropagation only */}
-      <div
-        className={`absolute top-0 left-0 right-0 z-50 bg-[var(--bg-surface)] shadow-[0_1px_0_var(--border)] transition-transform duration-300 ${objectUrl && !uiVisible ? "-translate-y-full" : "translate-y-0"}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-4 pt-3 pb-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="shrink-0 flex items-center gap-1 text-[0.9rem]"
-              style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-              onClick={goBack}
-            >
-              <ArrowLeft size={16} />
-            </button>
-            <div className="flex-1 min-w-0">
-              <div className="text-[0.95rem] font-semibold overflow-hidden whitespace-nowrap text-ellipsis">
-                {tag.title}
-                {tag.altTitle && <span className="font-normal"> – {tag.altTitle}</span>}
-              </div>
-              {tag.arranger && (
-                <div className="text-[0.75rem] text-[var(--text-muted)] overflow-hidden whitespace-nowrap text-ellipsis">
-                  {tag.arranger}
-                </div>
-              )}
-            </div>
-            <span className="text-[0.8rem] text-[var(--text-muted)] whitespace-nowrap shrink-0">
-              #{tag.id}
-            </span>
-            <button
-              type="button"
-              className="py-[0.3em] px-[0.5em] bg-transparent border-transparent shrink-0 leading-none"
-              onClick={() => onToggleFavorite(tag)}
-              aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
-            >
-              <Heart
-                size={18}
-                fill={favorited ? "var(--accent)" : "none"}
-                color={favorited ? "var(--accent)" : "var(--text-muted)"}
-              />
-            </button>
-            <button
-              type="button"
-              className="py-[0.3em] px-[0.5em] bg-transparent border-transparent shrink-0 leading-none"
-              onClick={() => handleShare(tag)}
-              aria-label="Share tag"
-            >
-              <Share2 size={18} color="var(--text-muted)" />
-            </button>
-            <button
-              type="button"
-              className="py-[0.3em] px-[0.5em] bg-transparent border-transparent shrink-0 leading-none"
-              onClick={() => setInfoOpen(true)}
-              aria-label="Tag information"
-            >
-              <Info size={18} color="var(--text-muted)" />
-            </button>
-          </div>
-        </div>
-      </div>
+      <TagHeader
+        tag={tag}
+        favorited={favorited}
+        onToggleFavorite={() => onToggleFavorite(tag)}
+        onShare={() => handleShare(tag)}
+        overlay={!!objectUrl}
+        hidden={!!objectUrl && !uiVisible}
+      />
 
       {/* Always mounted so screen readers announce the message when it appears */}
       <output className="fixed left-0 right-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none">
@@ -314,9 +169,9 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
         </div>
       )}
 
-      {/* Non-sheet-music states — padded below the header */}
+      {/* Non-sheet-music states — the header is in normal flow above these */}
       {!objectUrl && (
-        <div className="pt-14 px-4 flex flex-col gap-3">
+        <div className="pt-4 px-4 flex flex-col gap-3">
           {!sheetUrl && <p className="text-[var(--text-muted)]">No sheet music available.</p>}
           {sheetUrl && error && (
             <div>

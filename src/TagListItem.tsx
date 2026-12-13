@@ -1,6 +1,7 @@
 import { Download, Heart } from "lucide-react"
 import type { Tag } from "./api/tags"
 import { formatKey } from "./formatKey"
+import TagNumber from "./TagNumber"
 
 // Character ranges [start, end] (inclusive) from Fuse match indices
 export type MatchRanges = ReadonlyArray<readonly [number, number]>
@@ -82,9 +83,9 @@ export function TagListItem({
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {isFavorited && <Heart size={12} fill="var(--accent)" color="var(--accent)" />}
-          <span className="text-[0.8rem] text-[var(--text-muted)] whitespace-nowrap">
-            #{fieldMatches?.id ? highlightWithIndices(tag.id, fieldMatches.id) : tag.id}
-          </span>
+          <TagNumber className="text-[13px]">
+            {fieldMatches?.id ? highlightWithIndices(tag.id, fieldMatches.id) : tag.id}
+          </TagNumber>
         </div>
       </div>
       {tag.version && (
