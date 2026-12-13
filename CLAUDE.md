@@ -14,7 +14,7 @@ bun run preview    # serve dist/ locally to verify production build
 bun run lint       # biome check
 bun run test       # vitest run
 bun run fetch-tags # refresh public/tags-snapshot.json
-bun run release    # bump version, commit and tag (patch by default)
+bun run release    # bump version, commit, tag and push (patch by default)
 ```
 
 CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.

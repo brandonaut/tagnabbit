@@ -42,6 +42,8 @@ git add package.json src/version.ts
 git commit -m "Release v$VERSION"
 git tag "v$VERSION"
 
+# Push right away: with fetch.pruneTags, any fetch would delete an unpushed tag.
+git push origin main "v$VERSION"
+
 echo ""
-echo "Tagged v$VERSION. To deploy:"
-echo "  git push origin main v$VERSION"
+echo "Pushed v$VERSION. The Deploy workflow will publish it."
