@@ -51,7 +51,16 @@ cp "$(mkcert -CAROOT)/rootCA.pem" .
 The `.certs/` directory is gitignored.
 
 Your phone also needs to trust the mkcert root CA, since it's a locally-generated CA it doesn't know about yet.
-Get `.certs/rootCA.pem` onto the phone (AirDrop, or a quick `python3 -m http.server` from `.certs/`), then trust it:
+Get `.certs/rootCA.pem` onto the phone with AirDrop, or serve a copy of it over your LAN (press Ctrl-C when done):
+
+```sh
+d=$(mktemp -d) && cp .certs/rootCA.pem "$d/rootCA.crt" && python3 -m http.server 8000 --directory "$d"
+```
+
+Run that from the project root, then open `http://<your-lan-ip>:8000/rootCA.crt` on the phone.
+Don't serve `.certs/` itself: it also holds `key.pem`, the dev server's private key, which anyone on your network could then download.
+
+Then trust it:
 
 - **iOS**: opening the file installs a profile (Settings → prompt to install), then go to Settings → General → About → Certificate Trust Settings and toggle it on.
 - **Android**: Settings → Security → Encryption & credentials → Install a certificate → CA certificate.
