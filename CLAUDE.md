@@ -49,15 +49,20 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/Tuner.tsx`            | Pitch pipe overlay: the note wheel, plus tuning when its mic button is on         |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
 | `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
-| `src/MenuDrawer.tsx`       | App menu: refresh tags, favorites import/export, theme, release notes and links   |
+| `src/install.ts`           | Whether and how the app can be installed; opens the install prompt (with tests)   |
+| `src/InstallBanner.tsx`    | Install banner above the tab bar on Tags and Player, until dismissed              |
+| `src/InstallSteps.tsx`     | iPhone and iPad install steps, with a favorites export if there are any           |
+| `src/MenuDrawer.tsx`       | App menu: install, refresh tags, favorites transfer, theme, release notes, links  |
 | `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |
 | `src/theme.ts`             | Saves and applies the System / Light / Dark theme choice (with tests)             |
+| `src/exportFavorites.ts`   | Downloads the favorites file; shared by the menu and the install steps            |
 | `src/api/tags.ts`          | Fetch and parse XML from the API; defines the `Tag` and `SearchResult` types      |
 | `src/cache/tagDatabase.ts` | IndexedDB wrapper for the tag list, metadata and individually fetched tags        |
 | `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music (LRU, 50MB, never evicts favorites)             |
 | `src/cache/favorites.ts`   | Favorites in `localStorage`                                                       |
 | `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
 | `src/cache/tunerMic.ts`    | Remembered tuner mic on/off choice in `localStorage`                              |
+| `src/cache/installHint.ts` | Remembered dismissal of the install banner in `localStorage`                      |
 | `src/cache/playerFile.ts`  | IndexedDB storage for the audio player's playlist                                 |
 | `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
 | `src/tuner/tone.ts`        | Plays a tone; shared by the tuner wheel and the starting pitch button             |

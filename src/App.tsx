@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from "react"
 import { Redirect, Route, Router, Switch, useSearch } from "wouter"
 import type { Tag } from "./api/tags.ts"
 import { getFavorites, toggleFavorite } from "./cache/favorites.ts"
+import { getInstallHintDismissed, saveInstallHintDismissed } from "./cache/installHint.ts"
 import type { TagsView } from "./cache/tagsView.ts"
 import { useHashLocation } from "./hashLocation.ts"
+import InstallBanner from "./InstallBanner.tsx"
+import InstallSteps from "./InstallSteps.tsx"
+import { promptInstall, useInstallKind } from "./install.ts"
 import Layout from "./Layout.tsx"
 import MenuDrawer from "./MenuDrawer.tsx"
 import PlayerPage from "./PlayerPage.tsx"
@@ -24,6 +28,9 @@ export default function App() {
   const [favorites, setFavorites] = useState<Record<string, Tag>>(getFavorites)
   const [tunerOpen, setTunerOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [installStepsOpen, setInstallStepsOpen] = useState(false)
+  const [installHintDismissed, setInstallHintDismissed] = useState(getInstallHintDismissed)
+  const installKind = useInstallKind()
   const menuButtonRef = useRef<HTMLElement | null>(null)
   const catalog = useTagCatalog()
 
@@ -33,6 +40,7 @@ export default function App() {
   useEffect(() => {
     setTunerOpen(false)
     setMenuOpen(false)
+    setInstallStepsOpen(false)
     menuButtonRef.current = null
   }, [location])
 
@@ -50,6 +58,24 @@ export default function App() {
   function refreshFavorites() {
     setFavorites(getFavorites())
   }
+
+  function dismissInstallHint() {
+    setInstallHintDismissed(true)
+    saveInstallHintDismissed()
+  }
+
+  async function startInstall() {
+    setMenuOpen(false)
+    if (installKind === "ios") {
+      setInstallStepsOpen(true)
+    } else if (await promptInstall()) {
+      dismissInstallHint()
+    }
+  }
+
+  // Tag pages keep the space for the sheet music, and the tuner opens in the same spot
+  const showInstallBanner =
+    installKind && !installHintDismissed && !tunerOpen && !location.startsWith("/tag/")
 
   const tabBar = {
     tunerOpen,
@@ -101,14 +127,31 @@ export default function App() {
           </Route>
         </Switch>
         {tunerOpen && <Tuner />}
-        <PWABadge />
+        <PWABadge
+          installBanner={
+            showInstallBanner ? (
+              <InstallBanner
+                kind={installKind}
+                onInstall={startInstall}
+                onDismiss={dismissInstallHint}
+              />
+            ) : null
+          }
+        />
       </div>
       <MenuDrawer
         isOpen={menuOpen}
         onClose={() => setMenuOpen(false)}
         catalog={catalog}
         onFavoritesChanged={refreshFavorites}
+        onInstall={installKind ? startInstall : undefined}
       />
+      {installStepsOpen && (
+        <InstallSteps
+          hasFavorites={Object.keys(favorites).length > 0}
+          onClose={() => setInstallStepsOpen(false)}
+        />
+      )}
     </Router>
   )
 }

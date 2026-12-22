@@ -1,4 +1,6 @@
 import "./polyfills"
+// Before App, so an early install event isn't missed
+import "./install"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "./index.css"

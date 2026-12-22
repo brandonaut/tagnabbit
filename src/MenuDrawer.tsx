@@ -1,16 +1,11 @@
 import { Download, Globe, RefreshCw, Sparkles, SunMoon, Upload, X } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import githubLogo from "./assets/github.svg"
-import { getFavorites } from "./cache/favorites"
-import {
-  buildExport,
-  exportFilename,
-  exportMessage,
-  importFavorites,
-  importMessage,
-  parseImport,
-} from "./cache/favoritesTransfer"
+import { importFavorites, importMessage, parseImport } from "./cache/favoritesTransfer"
+import { exportFavorites } from "./exportFavorites"
 import { formatDate } from "./formatDate"
+import InstallIcon from "./InstallIcon"
+import { hasHomeScreen } from "./install"
 import Toast from "./Toast"
 import {
   applyTheme,
@@ -150,10 +145,18 @@ interface Props {
   onClose: () => void
   catalog: TagCatalog
   onFavoritesChanged: () => void
+  // Missing while the app can't be installed
+  onInstall?: () => void
 }
 
 // Always mounted, so a running import and its toast survive closing the menu
-export default function MenuDrawer({ isOpen, onClose, catalog, onFavoritesChanged }: Props) {
+export default function MenuDrawer({
+  isOpen,
+  onClose,
+  catalog,
+  onFavoritesChanged,
+  onInstall,
+}: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [importing, setImporting] = useState<{ done: number; total: number } | null>(null)
@@ -161,23 +164,6 @@ export default function MenuDrawer({ isOpen, onClose, catalog, onFavoritesChange
   const [toast, setToast] = useState<{ key: number; text: string } | null>(null)
   const dismissToast = useCallback(() => setToast(null), [])
   const showToast = (text: string) => setToast((prev) => ({ key: (prev?.key ?? 0) + 1, text }))
-
-  function handleExport() {
-    const data = buildExport(getFavorites())
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: "application/json",
-    })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = exportFilename()
-    // Attached while clicked (Firefox needs it), and revoked later so the browser can start the download
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
-    showToast(exportMessage(data.favorites.length))
-  }
 
   async function handleImportFile(file: File) {
     setImportError(null)
@@ -253,6 +239,14 @@ export default function MenuDrawer({ isOpen, onClose, catalog, onFavoritesChange
           </button>
         </div>
 
+        {onInstall && (
+          <ActionRow
+            icon={<InstallIcon size={18} className="text-[var(--accent)]" />}
+            label="Install app"
+            detail={hasHomeScreen() ? "Add it to your home screen" : "Open it in its own window"}
+            onClick={onInstall}
+          />
+        )}
         <ActionRow
           icon={<RefreshCw size={18} />}
           label={catalog.meta || isRefreshing ? "Refresh tags" : "Download all tags"}
@@ -267,7 +261,7 @@ export default function MenuDrawer({ isOpen, onClose, catalog, onFavoritesChange
           icon={<Upload size={18} />}
           label="Export favorites"
           detail="Save them to a file"
-          onClick={handleExport}
+          onClick={() => showToast(exportFavorites())}
         />
         <ActionRow
           icon={<Download size={18} />}

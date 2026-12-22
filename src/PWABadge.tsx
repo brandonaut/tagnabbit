@@ -1,7 +1,13 @@
 import { useRegisterSW } from "virtual:pwa-register/react"
+import { type ReactNode, useEffect } from "react"
 import { RELEASE_URL } from "./version"
 
-function PWABadge() {
+interface Props {
+  // Shares the spot above the tab bar with the messages here; null when not wanted
+  installBanner: ReactNode
+}
+
+function PWABadge({ installBanner }: Props) {
   // check for updates every hour
   const period = 60 * 60 * 1000
 
@@ -27,6 +33,16 @@ function PWABadge() {
     setOfflineReady(false)
     setNeedRefresh(false)
   }
+
+  // An update matters more than the banner, and the banner more than being ready offline
+  const showBanner = !!installBanner && !needRefresh
+
+  // Cleared, not just hidden, so the message doesn't pop up once the banner goes away
+  useEffect(() => {
+    if (showBanner && offlineReady) setOfflineReady(false)
+  }, [showBanner, offlineReady, setOfflineReady])
+
+  if (showBanner) return installBanner
 
   return (
     <div role="alert" aria-labelledby="toast-message">
