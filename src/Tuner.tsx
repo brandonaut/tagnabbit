@@ -24,6 +24,7 @@ import {
   FFT_SIZE,
   REFINE_HALF_WIDTH,
 } from "./tuner/pitchDetection"
+import { startTone, type Tone } from "./tuner/tone"
 import {
   centsToAngle,
   etTarget,
@@ -350,11 +351,8 @@ export default function Tuner() {
   const historyRef = useRef<[number, number, number]>([0, 0, 0])
   const historyCountRef = useRef(0)
   const smoothedCentsRef = useRef<number | null>(null)
-  // Shared across all concurrent wheel gestures; created lazily on the first
-  // press and closed once every gesture has released.
-  const sharedAudioCtxRef = useRef<AudioContext | null>(null)
-  // One oscillator/gain pair per active pointer, keyed by pointerId.
-  const gesturesAudioRef = useRef<Map<number, { osc: OscillatorNode; gain: GainNode }>>(new Map())
+  // One tone per active pointer, keyed by pointerId.
+  const gesturesAudioRef = useRef<Map<number, Tone>>(new Map())
 
   const resetSmoothing = useCallback(() => {
     historyCountRef.current = 0
@@ -384,13 +382,9 @@ export default function Tuner() {
   useEffect(() => {
     return () => {
       for (const audio of gesturesAudioRef.current.values()) {
-        audio.osc.stop()
+        audio.stop()
       }
       gesturesAudioRef.current.clear()
-      if (sharedAudioCtxRef.current) {
-        sharedAudioCtxRef.current.close()
-        sharedAudioCtxRef.current = null
-      }
     }
   }, [])
 
@@ -536,39 +530,21 @@ export default function Tuner() {
       clearTimeout(silenceTimerRef.current)
       silenceTimerRef.current = null
     }
-    if (!sharedAudioCtxRef.current) {
-      sharedAudioCtxRef.current = new AudioContext()
-    }
-    const ctx = sharedAudioCtxRef.current
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = "square"
-    osc.frequency.value = freq
-    gain.gain.value = 0.15
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start()
-    gesturesAudioRef.current.set(pointerId, { osc, gain })
+    gesturesAudioRef.current.set(pointerId, startTone(freq))
   }
 
   function handleNoteChange(pointerId: number, noteIdx: number) {
     const freq = NOTE_FREQUENCIES[NOTE_NAMES[noteIdx]]
     const audio = gesturesAudioRef.current.get(pointerId)
     if (!freq || !audio) return
-    audio.osc.frequency.value = freq
+    audio.setFrequency(freq)
   }
 
   function handlePlayStop(pointerId: number) {
     const audio = gesturesAudioRef.current.get(pointerId)
     if (!audio) return
-    audio.osc.stop()
-    audio.osc.disconnect()
-    audio.gain.disconnect()
+    audio.stop()
     gesturesAudioRef.current.delete(pointerId)
-    if (gesturesAudioRef.current.size === 0 && sharedAudioCtxRef.current) {
-      sharedAudioCtxRef.current.close()
-      sharedAudioCtxRef.current = null
-    }
   }
 
   const absC = pitch ? Math.abs(pitch.cents) : 0

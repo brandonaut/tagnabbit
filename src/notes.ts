@@ -38,4 +38,5 @@ export const NOTE_FREQUENCIES: Record<string, number> = {
   "A#": 466.16,
   Bb: 466.16,
   B: 493.88,
+  Cb: 493.88,
 }

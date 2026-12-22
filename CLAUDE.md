@@ -45,6 +45,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/App.tsx`              | Routes, favorites state, tuner overlay and app menu                               |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
+| `src/StartingPitch.tsx`    | Floating tag page button that sounds the key note while held                      |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
 | `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
 | `src/MenuDrawer.tsx`       | App menu: refresh tags, favorites import/export, release notes and links          |
@@ -56,6 +57,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
 | `src/cache/playerFile.ts`  | IndexedDB storage for the audio player's playlist                                 |
 | `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
+| `src/tuner/tone.ts`        | Plays a tone; shared by the tuner wheel and the starting pitch button             |
 | `src/shareTag.ts`          | Shares a tag link via the system share sheet, else copies it (with tests)         |
 | `src/proxyUrl.ts`          | Currently returns URLs unchanged (dev proxy disabled)                             |
 | `src/formatKey.ts`         | Formats `WritKey` values like `"Major:G"` as `"G"` or, with the mode, `"G major"` |

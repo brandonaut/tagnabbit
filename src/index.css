@@ -123,6 +123,16 @@
   }
 }
 
+/* Ring that spreads from the starting pitch button while it sounds */
+@keyframes pitch-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--pulse-color);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
 /* Scrolls text in a slow loop when it's wider than its container — see
    src/PlayerPage.tsx's file name display. The container holds two back-to-back
    copies of the text; sliding by exactly one copy's width (-50%) loops

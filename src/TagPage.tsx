@@ -5,6 +5,7 @@ import { getSheetMusic } from "./cache/sheetMusic"
 import { goBack } from "./hashLocation"
 import PdfViewer from "./PdfViewer"
 import { resolveTag } from "./resolveTag"
+import StartingPitch from "./StartingPitch"
 import { shareTag } from "./shareTag"
 import TabBar from "./TabBar"
 import TagHeader from "./TagHeader"
@@ -217,6 +218,9 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
           </div>
         </>
       )}
+
+      {/* The tuner opens in the same corner, and its wheel can play the note too */}
+      {!tabBar.tunerOpen && <StartingPitch tagKey={tag.key} aboveTabBar={uiVisible} />}
 
       <TabBar {...tabBar} hidden={!uiVisible} />
     </div>
