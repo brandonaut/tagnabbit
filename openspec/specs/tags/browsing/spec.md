@@ -99,7 +99,11 @@ Each listed tag SHALL show its number, prefixed with `#`, as a badge in the same
 
 #### Scenario: Listed tag
 - **WHEN** a tag is listed in either view
-- **THEN** its number appears as a tinted badge at the end of its title row
+- **THEN** its number appears as a tinted badge directly after the last word of its title
+
+#### Scenario: Listed favorite
+- **WHEN** a listed tag is a favorite
+- **THEN** a heart appears at the right edge of its row, whatever the length of its title
 
 #### Scenario: Searching by number
 - **WHEN** a user searches for "18" in dark mode and tag 1809 is listed with its number matched

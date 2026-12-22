@@ -1,6 +1,6 @@
 import { Download, Heart } from "lucide-react"
 import type { Tag } from "./api/tags"
-import { formatKey } from "./formatKey"
+import { formatKeyWithMode } from "./formatKey"
 import TagNumber from "./TagNumber"
 
 // Character ranges [start, end] (inclusive) from Fuse match indices
@@ -71,22 +71,28 @@ export function TagListItem({
       onClick={onClick}
       onKeyDown={(e) => e.key === "Enter" && onClick()}
     >
-      <div className="flex justify-between items-baseline gap-2">
-        <div className="min-w-0">
-          <span className="font-semibold">{hlField(tag.title, "title")}</span>
+      <div className="flex items-start gap-2">
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold wrap-anywhere">
+            {hlField(tag.title, "title")}{" "}
+            <TagNumber className="text-[13px]">
+              {fieldMatches?.id ? highlightWithIndices(tag.id, fieldMatches.id) : tag.id}
+            </TagNumber>
+          </div>
           {tag.altTitle && (
-            <span className="text-[var(--text-muted)] text-[0.9em]">
-              {" "}
-              — {hlField(tag.altTitle, "altTitle")}
-            </span>
+            <div className="text-sm leading-[1.3]">{hlField(tag.altTitle, "altTitle")}</div>
           )}
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {isFavorited && <Heart size={12} fill="var(--accent)" color="var(--accent)" />}
-          <TagNumber className="text-[13px]">
-            {fieldMatches?.id ? highlightWithIndices(tag.id, fieldMatches.id) : tag.id}
-          </TagNumber>
-        </div>
+        {isFavorited && (
+          <Heart
+            size={16}
+            className="shrink-0 mt-1"
+            fill="var(--accent)"
+            color="var(--accent)"
+            role="img"
+            aria-label="Favorite"
+          />
+        )}
       </div>
       {tag.version && (
         <div className="text-[0.85em] text-[var(--text-muted)] italic">
@@ -95,7 +101,7 @@ export function TagListItem({
       )}
       <div className="flex flex-wrap gap-3 text-[0.8rem] text-[var(--text-muted)]">
         {tag.arranger && <span>{hlField(tag.arranger, "arranger")}</span>}
-        {tag.key && <span>{formatKey(tag.key)}</span>}
+        {tag.key && <span>{formatKeyWithMode(tag.key)}</span>}
         {tag.parts && <span>{tag.parts} parts</span>}
         <span className="inline-flex items-center gap-1">
           <Download size={11} />
