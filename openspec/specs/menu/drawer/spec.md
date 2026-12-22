@@ -51,11 +51,11 @@ The menu SHALL slide in and out, and SHALL appear and disappear without motion w
 - **THEN** the menu appears without sliding
 
 ### Requirement: Menu lists app-wide items
-The menu SHALL list, in order: Refresh tags, Export favorites, Import favorites, What's new, GitHub source and BarbershopTags.com. Each row SHALL have an icon, a label and a second line of detail. The list SHALL be the same on every screen.
+The menu SHALL list, in order: Refresh tags, Export favorites, Import favorites, Theme, What's new, GitHub source and BarbershopTags.com. Each row SHALL have an icon, a label and a second line of detail, except that the Theme row's second line SHALL hold its choices. The list SHALL be the same on every screen.
 
 #### Scenario: Menu contents
 - **WHEN** the menu is open on any screen
-- **THEN** the six rows are shown in that order, with no actions specific to that screen
+- **THEN** the seven rows are shown in that order, with no actions specific to that screen
 
 #### Scenario: Project links
 - **WHEN** a user activates GitHub source or BarbershopTags.com
@@ -90,3 +90,14 @@ While tags are downloading, or being checked in the background, the Refresh tags
 #### Scenario: Refresh fails
 - **WHEN** a refresh fails, for example because the device is offline
 - **THEN** an error appears with the Refresh tags row, the row can be activated again, and the cached tags are unchanged
+
+### Requirement: Menu switches the theme
+The Theme row SHALL show System, Light and Dark side by side, with the current choice marked both visually and for screen readers. Activating a choice SHALL apply it at once and keep the menu open. What each choice does is defined in `app/color-theme`.
+
+#### Scenario: Choosing a theme
+- **WHEN** a user activates Dark while the app is light
+- **THEN** the app and the open menu turn dark, Dark is marked as the current choice, and focus stays on it
+
+#### Scenario: Narrow phone
+- **WHEN** the menu is open on a 320px wide screen
+- **THEN** all three choices fit on one line without being cut off

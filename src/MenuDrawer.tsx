@@ -1,4 +1,4 @@
-import { Download, Globe, RefreshCw, Sparkles, Upload, X } from "lucide-react"
+import { Download, Globe, RefreshCw, Sparkles, SunMoon, Upload, X } from "lucide-react"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import githubLogo from "./assets/github.svg"
 import { getFavorites } from "./cache/favorites"
@@ -12,10 +12,23 @@ import {
 } from "./cache/favoritesTransfer"
 import { formatDate } from "./formatDate"
 import Toast from "./Toast"
+import {
+  applyTheme,
+  getThemeChoice,
+  onDeviceThemeChange,
+  saveThemeChoice,
+  type ThemeChoice,
+} from "./theme"
 import type { TagCatalog } from "./useTagCatalog"
 import { APP_VERSION, RELEASE_DATE, RELEASE_URL } from "./version"
 
 const REPO_URL = "https://github.com/brandonaut/tagnabbit"
+
+const THEMES: { choice: ThemeChoice; label: string }[] = [
+  { choice: "system", label: "System" },
+  { choice: "light", label: "Light" },
+  { choice: "dark", label: "Dark" },
+]
 
 function cacheDetail({
   meta,
@@ -79,6 +92,48 @@ function LinkRow({ href, ...content }: RowProps & { href: string }) {
     >
       <RowContent {...content} />
     </a>
+  )
+}
+
+function ThemeRow() {
+  const [theme, setTheme] = useState(getThemeChoice)
+
+  useEffect(() => {
+    applyTheme(theme)
+    if (theme === "system") return onDeviceThemeChange(() => applyTheme("system"))
+  }, [theme])
+
+  return (
+    <div className="flex items-start gap-3.5 py-1.5 px-2 border border-transparent">
+      <SunMoon size={18} className="shrink-0 mt-[3px] text-[var(--text-muted)]" />
+      <div className="flex-1 min-w-0">
+        <span className="block leading-snug font-medium">Theme</span>
+        <fieldset
+          aria-label="Theme"
+          className="flex m-0 mt-1.5 p-1 gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)]"
+        >
+          {THEMES.map(({ choice, label }) => {
+            const selected = choice === theme
+            return (
+              <button
+                key={choice}
+                type="button"
+                className={`flex-1 min-h-11 px-1 py-0 text-sm ${
+                  selected ? "bg-[var(--accent)] text-[var(--on-accent)]" : ""
+                }`}
+                onClick={() => {
+                  setTheme(choice)
+                  saveThemeChoice(choice)
+                }}
+                aria-pressed={selected}
+              >
+                {label}
+              </button>
+            )
+          })}
+        </fieldset>
+      </div>
+    </div>
   )
 }
 
@@ -235,6 +290,7 @@ export default function MenuDrawer({ isOpen, onClose, catalog, onFavoritesChange
           }}
         />
         {importError && <RowError>{importError}</RowError>}
+        <ThemeRow />
         <LinkRow
           icon={<Sparkles size={18} />}
           label="What's new"

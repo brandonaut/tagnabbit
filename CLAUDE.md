@@ -49,8 +49,9 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/Tuner.tsx`            | Pitch pipe overlay: the note wheel, plus tuning when its mic button is on         |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
 | `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
-| `src/MenuDrawer.tsx`       | App menu: refresh tags, favorites import/export, release notes and links          |
+| `src/MenuDrawer.tsx`       | App menu: refresh tags, favorites import/export, theme, release notes and links   |
 | `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |
+| `src/theme.ts`             | Saves and applies the System / Light / Dark theme choice (with tests)             |
 | `src/api/tags.ts`          | Fetch and parse XML from the API; defines the `Tag` and `SearchResult` types      |
 | `src/cache/tagDatabase.ts` | IndexedDB wrapper for the tag list, metadata and individually fetched tags        |
 | `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music (LRU, 50MB, never evicts favorites)             |

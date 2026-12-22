@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
+/* data-theme is set by src/theme.ts, and before the first paint by index.html */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
   :root {
     font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
     line-height: 1.5;
     font-weight: 400;
-    color-scheme: light dark;
+    color-scheme: dark;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -38,29 +41,26 @@
     background-color: var(--bg);
   }
 
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #f5f3ee;
-      --bg-surface: #ffffff;
-      --text: #14284b;
-      --text-muted: #56627a;
-      --accent: #14284b;
-      --on-accent: #ffffff;
-      --border: rgba(20, 40, 75, 0.12);
-      --highlight: rgba(201, 161, 90, 0.35);
+  :root[data-theme="light"] {
+    color-scheme: light;
 
-      --note-l-idle: 0.93;
-      --note-c-idle: 0.035;
-      --note-l-reference: 0.68;
-      --note-c-reference: 0.13;
-      --note-l-active: 0.58;
-      --note-c-active: 0.18;
-      --note-l-selectable: 0.75;
-      --note-c-selectable: 0.11;
+    --bg: #f5f3ee;
+    --bg-surface: #ffffff;
+    --text: #14284b;
+    --text-muted: #56627a;
+    --accent: #14284b;
+    --on-accent: #ffffff;
+    --border: rgba(20, 40, 75, 0.12);
+    --highlight: rgba(201, 161, 90, 0.35);
 
-      color: var(--text);
-      background-color: var(--bg);
-    }
+    --note-l-idle: 0.93;
+    --note-c-idle: 0.035;
+    --note-l-reference: 0.68;
+    --note-c-reference: 0.13;
+    --note-l-active: 0.58;
+    --note-c-active: 0.18;
+    --note-l-selectable: 0.75;
+    --note-c-selectable: 0.11;
   }
 
   body {

@@ -5,6 +5,19 @@
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>tagnabbit</title>
+    <script>
+      // Sets the saved theme before the first paint. Keep in step with src/theme.ts.
+      {
+        let saved = null
+        try {
+          saved = localStorage.getItem("theme")
+        } catch {}
+        const light =
+          saved === "light" ||
+          (saved !== "dark" && matchMedia("(prefers-color-scheme: light)").matches)
+        document.documentElement.dataset.theme = light ? "light" : "dark"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
