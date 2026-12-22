@@ -397,8 +397,10 @@ export default function PlayerPage() {
     loadTrack(track, { autoplay: true })
   }
 
-  async function removeTrackFromPlaylist(id: string) {
-    await removeTrack(id)
+  function removeTrackFromPlaylist(id: string) {
+    // Updates the list without waiting for storage: by then, `playlist` could be
+    // out of date and bring back a track that was removed in the meantime
+    removeTrack(id)
     const remaining = playlist.filter((t) => t.id !== id)
     setPlaylist(remaining)
     if (activeTrackIdRef.current !== id) return
