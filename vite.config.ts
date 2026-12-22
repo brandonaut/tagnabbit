@@ -47,14 +47,14 @@ export default defineConfig(() => ({
         screenshots: [
           {
             src: "screenshots/narrow.png",
-            sizes: "322x716",
+            sizes: "780x1688",
             type: "image/png",
             form_factor: "narrow",
             label: "Search barbershop tags",
           },
           {
             src: "screenshots/wide.png",
-            sizes: "852x546",
+            sizes: "2560x1600",
             type: "image/png",
             form_factor: "wide",
             label: "Search barbershop tags",

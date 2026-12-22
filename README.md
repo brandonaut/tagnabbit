@@ -2,6 +2,8 @@
 
 Search Barbershop Tags Fast — a PWA built with React, TypeScript, and Vite.
 
+<img src="public/screenshots/narrow.png" alt="Searching for &quot;cornbread&quot; in Tagnabbit on a phone" width="300">
+
 ## Features
 
 - Instant search as you type, with fuzzy matching
