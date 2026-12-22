@@ -11,6 +11,11 @@ export const NOTE_DISPLAY: Record<number, [primary: string, secondary: string]> 
   10: ["Bb", "A#"],
 }
 
+// The name a note goes by on its own, matching the top line of its wedge
+export function primaryNoteName(noteIdx: number): string {
+  return NOTE_DISPLAY[noteIdx]?.[0] ?? NOTE_NAMES[noteIdx]
+}
+
 export const ENHARMONIC: Record<string, string> = {
   Cb: "B",
   Db: "C#",

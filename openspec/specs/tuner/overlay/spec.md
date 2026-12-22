@@ -33,7 +33,7 @@ The overlay SHALL NOT carry any close, minimize, or dismiss control of its own.
 #### Scenario: Overlay has no close control
 
 - **WHEN** the tuner overlay is open
-- **THEN** its chrome offers only the drag handle and the size toggle — no button that closes it
+- **THEN** besides the wheel, it offers only the drag handle, the size toggle and the mic button (see `tuner/microphone`) — no button that closes it
 
 ### Requirement: Open state does not persist
 
@@ -68,7 +68,13 @@ Any size change or drag the user makes SHALL last only until the overlay is next
 
 ### Requirement: Microphone runs only while the overlay is open
 
-The tuner SHALL begin microphone capture when the overlay opens and SHALL stop capture, releasing the microphone, when the overlay closes — whether it is closed by the tab bar toggle or by a navigation.
+The tuner SHALL capture from the microphone only while the overlay is open and the mic is turned on (see `tuner/microphone`).
+It SHALL stop capture, releasing the microphone, when the mic is turned off or the overlay closes — whether it is closed by the tab bar toggle or by a navigation.
+
+#### Scenario: Opening with the mic off
+
+- **WHEN** a user opens the overlay while the mic is turned off
+- **THEN** the microphone is neither requested nor used
 
 #### Scenario: Closing the overlay releases the microphone
 

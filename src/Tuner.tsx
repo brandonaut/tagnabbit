@@ -1,8 +1,9 @@
-import { GripHorizontal, Maximize2, Minimize2 } from "lucide-react"
+import { GripHorizontal, Maximize2, Mic, MicOff, Minimize2 } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useLocation } from "wouter"
+import { getTunerMic, saveTunerMic } from "./cache/tunerMic"
 import { wedgeColor } from "./noteColors"
-import { NOTE_DISPLAY, NOTE_FREQUENCIES, NOTE_NAMES } from "./notes"
+import { NOTE_DISPLAY, NOTE_FREQUENCIES, NOTE_NAMES, primaryNoteName } from "./notes"
 import {
   ARC_INNER_R,
   ARC_OUTER_R,
@@ -34,6 +35,19 @@ import {
   type Target,
 } from "./tuner/tuning"
 import { clampToViewport, defaultTunerPosition, TAB_BAR_PX } from "./tunerPlacement"
+
+// Names of the held notes, in rows small enough to fit the wheel's center
+function heldNoteRows(noteIdxs: Set<number>): { rows: string[]; fontSize: number } {
+  const names = Array.from(noteIdxs)
+    .sort((a, b) => a - b)
+    .map(primaryNoteName)
+  if (names.length <= 2) {
+    return { rows: [names.join(" ")], fontSize: names.length === 1 ? 20 : 14 }
+  }
+  const rows: string[] = []
+  for (let i = 0; i < names.length; i += 3) rows.push(names.slice(i, i + 3).join(" "))
+  return { rows, fontSize: 10 }
+}
 
 interface WheelProps {
   detectedNoteIdx: number | null
@@ -85,6 +99,8 @@ function PitchWheel({
   const gesturesRef = useRef<Map<number, number>>(new Map())
   const [activeNoteIdxs, setActiveNoteIdxs] = useState<Set<number>>(new Set())
 
+  const held = heldNoteRows(activeNoteIdxs)
+
   function toSvgPoint(e: React.PointerEvent): { x: number; y: number } {
     const svg = svgRef.current
     if (!svg) return { x: 0, y: 0 }
@@ -124,7 +140,7 @@ function PitchWheel({
       viewBox="0 0 160 160"
       width={240}
       height={240}
-      aria-label="Pitch wheel tuner"
+      aria-label="Pitch wheel"
       onContextMenu={(e) => e.preventDefault()}
       style={{
         userSelect: "none",
@@ -233,8 +249,25 @@ function PitchWheel({
         )
       })}
 
-      {/* Center: blank while any note is playing, otherwise detected note + octave + cents */}
-      {activeNoteIdxs.size > 0 ? null : hasNote && noteName ? (
+      {/* Center: held notes while any are playing, otherwise detected note + octave + cents */}
+      {activeNoteIdxs.size > 0 ? (
+        held.rows.map((row, i) => (
+          <text
+            key={row}
+            x={CX}
+            y={CY + (i - (held.rows.length - 1) / 2) * 11}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={held.fontSize}
+            fontWeight="700"
+            fill="var(--text)"
+            fontFamily="system-ui, sans-serif"
+            style={{ pointerEvents: "none" }}
+          >
+            {row}
+          </text>
+        ))
+      ) : hasNote && noteName ? (
         <>
           <text
             x={CX}
@@ -304,11 +337,16 @@ const SILENCE_HOLD_MS = 300
 
 // Rough small-panel footprint, only used to place the overlay before it has mounted and
 // measured itself; the mount-time clamp corrects it against the real size.
-const EST_PANEL = { w: 256, h: 284 }
+const EST_PANEL = { w: 258, h: 284 }
 const LARGE_SCALE = 1.4
 
+// The large panel shrinks on phones too narrow to show all of it
+function panelScale(size: "small" | "large", viewportW: number): number {
+  return size === "large" ? Math.max(1, Math.min(LARGE_SCALE, viewportW / EST_PANEL.w)) : 1
+}
+
 export default function Tuner() {
-  const [active, setActive] = useState(false)
+  const [micOn, setMicOn] = useState(getTunerMic)
   const [pitch, setPitch] = useState<PitchInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Read once on open: leaving the screen closes the overlay
@@ -316,8 +354,9 @@ export default function Tuner() {
   const [size, setSize] = useState<"small" | "large">(() =>
     location === "/tags" ? "large" : "small",
   )
+  const [viewportW, setViewportW] = useState(window.innerWidth)
   const [pos, setPos] = useState(() => {
-    const initialScale = size === "large" ? LARGE_SCALE : 1
+    const initialScale = panelScale(size, viewportW)
     return defaultTunerPosition(EST_PANEL.w * initialScale, EST_PANEL.h * initialScale, TAB_BAR_PX)
   })
   const panelRef = useRef<HTMLDivElement>(null)
@@ -376,6 +415,7 @@ export default function Tuner() {
       audioRef.current.ctx.close()
       audioRef.current = null
     }
+    setPitch(null)
     resetSmoothing()
   }, [resetSmoothing])
 
@@ -393,6 +433,7 @@ export default function Tuner() {
       setError(null)
       if (!navigator.mediaDevices?.getUserMedia) {
         setError("Microphone not supported")
+        setMicOn(false)
         return
       }
 
@@ -426,7 +467,8 @@ export default function Tuner() {
           scratch: new Float32Array(REFINE_HALF_WIDTH * 2 + 1),
         }
         audioRef.current = { ctx, analyser, stream, buffer, buffers }
-        setActive(true)
+        // Only once listening works, so a denied prompt isn't repeated on every open
+        saveTunerMic(true)
 
         function tick(timestamp: number) {
           if (timestamp - lastTickRef.current < TICK_INTERVAL_MS) {
@@ -503,24 +545,33 @@ export default function Tuner() {
         }
         animRef.current = requestAnimationFrame(tick)
       } catch (e) {
+        // The prompt was answered after the mic was turned off or the overlay closed
+        if (isCancelled()) return
         const msg =
           e instanceof Error && e.name === "NotAllowedError"
-            ? "Microphone access denied"
+            ? "Microphone blocked. To show tuning, allow it in your browser settings."
             : "Could not access microphone"
         setError(msg)
+        setMicOn(false)
       }
     },
     [resetSmoothing],
   )
 
   useEffect(() => {
+    if (!micOn) return
     let cancelled = false
     start(() => cancelled)
     return () => {
       cancelled = true
       stop()
     }
-  }, [start, stop])
+  }, [micOn, start, stop])
+
+  function toggleMic() {
+    if (micOn) saveTunerMic(false)
+    setMicOn(!micOn)
+  }
 
   function handlePlayStart(pointerId: number, noteIdx: number) {
     if (gesturesAudioRef.current.has(pointerId)) return
@@ -549,10 +600,18 @@ export default function Tuner() {
 
   const absC = pitch ? Math.abs(pitch.cents) : 0
   const centsColor = pitch ? (absC <= 10 ? "#4ade80" : absC <= 25 ? "#facc15" : "#f87171") : "#888"
-  const detectedNoteIdx = active && pitch ? NOTE_NAMES.indexOf(pitch.note) : null
+  const detectedNoteIdx = pitch ? NOTE_NAMES.indexOf(pitch.note) : null
 
-  const scale = size === "large" ? LARGE_SCALE : 1
+  const scale = panelScale(size, viewportW)
 
+  useEffect(() => {
+    const update = () => setViewportW(window.innerWidth)
+    window.addEventListener("resize", update)
+    return () => window.removeEventListener("resize", update)
+  }, [])
+
+  // `error` is a trigger, not a value read: its message makes the panel taller
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger-only dependency
   useEffect(() => {
     function clampNow() {
       const el = panelRef.current
@@ -576,7 +635,7 @@ export default function Tuner() {
       window.removeEventListener("resize", clampNow)
       io?.disconnect()
     }
-  }, [pos.x, pos.y, scale, bottomReserve])
+  }, [pos.x, pos.y, scale, bottomReserve, error])
 
   function handleDragStart(e: React.PointerEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest("button")) return
@@ -639,8 +698,8 @@ export default function Tuner() {
           className="p-1 bg-transparent border-transparent"
           style={{ color: "var(--text-muted)" }}
           onClick={() => setSize((v) => (v === "large" ? "small" : "large"))}
-          aria-label={size === "large" ? "Shrink tuner" : "Enlarge tuner"}
-          title={size === "large" ? "Shrink tuner" : "Enlarge tuner"}
+          aria-label={size === "large" ? "Shrink pitch pipe" : "Enlarge pitch pipe"}
+          title={size === "large" ? "Shrink pitch pipe" : "Enlarge pitch pipe"}
         >
           {size === "large" ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
         </button>
@@ -650,19 +709,45 @@ export default function Tuner() {
         className="p-2 flex flex-col items-center gap-1"
         style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}
       >
-        <PitchWheel
-          detectedNoteIdx={detectedNoteIdx}
-          cents={pitch?.cents ?? 0}
-          angleOffset={pitch?.angleOffset ?? 0}
-          color={centsColor}
-          noteName={active ? (pitch?.note ?? null) : null}
-          octave={active ? (pitch?.octave ?? null) : null}
-          onPlayStart={handlePlayStart}
-          onNoteChange={handleNoteChange}
-          onPlayStop={handlePlayStop}
-        />
+        <div className="relative">
+          <PitchWheel
+            detectedNoteIdx={detectedNoteIdx}
+            cents={pitch?.cents ?? 0}
+            angleOffset={pitch?.angleOffset ?? 0}
+            color={centsColor}
+            noteName={detectedNoteIdx === null ? null : primaryNoteName(detectedNoteIdx)}
+            octave={pitch?.octave ?? null}
+            onPlayStart={handlePlayStart}
+            onNoteChange={handleNoteChange}
+            onPlayStop={handlePlayStop}
+          />
+          {/* In the corner the round wheel leaves empty, clear of the ring */}
+          <button
+            type="button"
+            className="absolute -right-0.5 -bottom-0.5 size-11 p-0 flex items-center justify-center rounded-full [&:not(:focus-visible)]:outline-none"
+            style={
+              micOn
+                ? { background: "var(--accent)", color: "var(--on-accent)" }
+                : {
+                    background: "var(--bg)",
+                    color: "var(--text-muted)",
+                    borderColor: "var(--border)",
+                  }
+            }
+            onClick={toggleMic}
+            aria-pressed={micOn}
+            aria-label="Show tuning"
+            title="Show tuning"
+          >
+            {micOn ? <Mic size={20} /> : <MicOff size={20} />}
+          </button>
+        </div>
         {error && (
-          <div className="text-xs text-center max-w-[12rem]" style={{ color: "#f87171" }}>
+          <div
+            role="alert"
+            className="text-xs text-center max-w-[12rem]"
+            style={{ color: "#f87171" }}
+          >
             {error}
           </div>
         )}

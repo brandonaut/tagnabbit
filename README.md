@@ -7,7 +7,7 @@ Search Barbershop Tags Fast — a PWA built with React, TypeScript, and Vite.
 - Instant search as you type, with fuzzy matching
 - PWA means no install necessary
 - Randomizer to serve up 7 random tags
-- Embedded pitch pipe
+- Embedded pitch pipe, with an optional tuner that listens through the mic
 
 ## Prerequisites
 
@@ -34,7 +34,7 @@ Opens the app at `http://localhost:5173/tagnabbit` with hot module replacement.
 
 ### Testing on your phone
 
-The tuner needs microphone access, which browsers only grant in a secure context (`https://` or `localhost`).
+The pitch pipe works without a microphone, but showing tuning needs microphone access, which browsers only grant in a secure context (`https://` or `localhost`).
 To test on a phone over your LAN, generate a locally-trusted certificate with [mkcert](https://github.com/FiloSottile/mkcert):
 
 ```sh

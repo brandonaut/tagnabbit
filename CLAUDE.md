@@ -36,7 +36,7 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 
 ### Navigation
 
-Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner and the app menu are overlays, not routes; `App` renders one of each and the tab bar opens them. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
+Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner (labeled "Pitch pipe" in the app, with its mic off by default) and the app menu are overlays, not routes; `App` renders one of each and the tab bar opens them. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
 
 ### Key files
 
@@ -46,6 +46,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
 | `src/StartingPitch.tsx`    | Floating tag page button that sounds the key note while held                      |
+| `src/Tuner.tsx`            | Pitch pipe overlay: the note wheel, plus tuning when its mic button is on         |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
 | `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
 | `src/MenuDrawer.tsx`       | App menu: refresh tags, favorites import/export, release notes and links          |
@@ -55,6 +56,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music (LRU, 50MB, never evicts favorites)             |
 | `src/cache/favorites.ts`   | Favorites in `localStorage`                                                       |
 | `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
+| `src/cache/tunerMic.ts`    | Remembered tuner mic on/off choice in `localStorage`                              |
 | `src/cache/playerFile.ts`  | IndexedDB storage for the audio player's playlist                                 |
 | `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
 | `src/tuner/tone.ts`        | Plays a tone; shared by the tuner wheel and the starting pitch button             |

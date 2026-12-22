@@ -1,5 +1,6 @@
-import { ChevronDown, ChevronUp, CircleGauge, Menu, Music, Search } from "lucide-react"
+import { ChevronDown, ChevronUp, Menu, Music, Search } from "lucide-react"
 import { useLocation } from "wouter"
+import PitchPipeIcon from "./PitchPipeIcon"
 
 const TABS = [
   { path: "/tags", label: "Tags", Icon: Search },
@@ -59,14 +60,18 @@ export default function TabBar({
         aria-pressed={tunerOpen}
       >
         <span className="relative flex items-center">
-          <CircleGauge size={20} strokeWidth={tunerOpen ? 2.75 : 2} />
+          <PitchPipeIcon size={20} strokeWidth={tunerOpen ? 2.75 : 2} />
           {tunerOpen ? (
             <ChevronDown size={11} strokeWidth={3} className="absolute -top-1.5 -right-2.5" />
           ) : (
             <ChevronUp size={11} strokeWidth={3} className="absolute -top-1.5 -right-2.5" />
           )}
         </span>
-        <span className={`text-[0.65rem] ${tunerOpen ? "font-bold" : "font-medium"}`}>Tuner</span>
+        <span
+          className={`text-[0.65rem] whitespace-nowrap ${tunerOpen ? "font-bold" : "font-medium"}`}
+        >
+          Pitch pipe
+        </span>
       </button>
       <button
         type="button"
