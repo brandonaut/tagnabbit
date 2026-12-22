@@ -1,4 +1,4 @@
-import { FastForward, Minus, Pause, Play, Plus, Rewind, SkipBack, SkipForward } from "lucide-react"
+import { Minus, Pause, Play, Plus, RotateCcw, RotateCw, SkipBack, SkipForward } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   addTracks,
@@ -10,6 +10,7 @@ import {
   setGlobalState,
 } from "./cache/playerFile"
 import PlaylistList from "./PlaylistList"
+import { trackName } from "./trackName"
 import { useWakeLock } from "./useWakeLock"
 
 const SKIP_SECONDS = 10
@@ -19,6 +20,10 @@ const MARQUEE_MAX_SECONDS = 20
 const SPEED_OPTIONS = [0.5, 0.75, 0.9, 1, 1.25, 1.5, 2]
 const WAVEFORM_PX_PER_SEC = 40
 const WAVEFORM_HEIGHT = 56
+// Each bar covers this many pixels of the waveform, including the gap after it
+const WAVEFORM_BAR_STEP_PX = 4
+const WAVEFORM_BAR_WIDTH_PX = 2.5
+const WAVEFORM_UNPLAYED_ALPHA = 0.55
 // Below this many pixels of pointer movement, a waveform press-and-release is a tap
 // (toggles play/pause) rather than a drag (scrubs position).
 const TAP_MAX_MOVEMENT_PX = 6
@@ -28,10 +33,15 @@ const SWIPE_REMOVE_THRESHOLD_PX = 80
 // horizontal lock becomes a swipe-to-remove, a vertical lock is left to the
 // browser as a list scroll.
 const SWIPE_DIRECTION_LOCK_PX = 10
-const DEFAULT_ROW_HEIGHT_PX = 56
+const DEFAULT_ROW_HEIGHT_PX = 50
 // The previous-track control restarts the current track below this many elapsed
 // seconds; past it, the first press restarts the track instead of switching tracks.
 const PREV_TRACK_THRESHOLD_SECONDS = 3
+
+// Hides the focus ring that the base styles also show after a tap
+const QUIET_FOCUS = "[&:not(:focus-visible)]:outline-none"
+const TRANSPORT_BUTTON = `relative w-13 h-12 p-0 flex items-center justify-center ${QUIET_FOCUS}`
+const STEP_BUTTON = `size-10 p-0 flex items-center justify-center border-[var(--border)] text-[var(--text-muted)] disabled:opacity-40 ${QUIET_FOCUS}`
 
 interface WaveformPeaks {
   min: Float32Array
@@ -109,6 +119,44 @@ function formatBalance(value: number): string {
 
 const DOUBLE_TAP_MS = 300
 
+// Draws the slice of the waveform visible at `offset` (the x position of the
+// track's start, zero or negative once panned). Bars stay fixed to the track,
+// so they slide with it instead of flickering as it pans.
+function drawWaveform(
+  canvas: HTMLCanvasElement,
+  peaks: WaveformPeaks | null,
+  view: { width: number; offset: number; playheadX: number; dpr: number },
+  colors: { played: string; unplayed: string },
+) {
+  const { width, offset, playheadX, dpr } = view
+  canvas.width = Math.round(width * dpr)
+  canvas.height = Math.round(WAVEFORM_HEIGHT * dpr)
+  const ctx = canvas.getContext("2d")
+  if (!ctx || !peaks) return
+  ctx.scale(dpr, dpr)
+  const firstBar = Math.max(0, Math.floor(-offset / WAVEFORM_BAR_STEP_PX))
+  for (let start = firstBar * WAVEFORM_BAR_STEP_PX; start < peaks.bucketCount; ) {
+    const x = offset + start
+    if (x > width) break
+    const end = Math.min(start + WAVEFORM_BAR_STEP_PX, peaks.bucketCount)
+    let peak = 0
+    for (let i = start; i < end; i++) peak = Math.max(peak, -peaks.min[i], peaks.max[i])
+    const height = Math.max(2, Math.min(peak, 1) * (WAVEFORM_HEIGHT - 6))
+    const played = x < playheadX
+    ctx.globalAlpha = played ? 1 : WAVEFORM_UNPLAYED_ALPHA
+    ctx.fillStyle = played ? colors.played : colors.unplayed
+    ctx.fillRect(x, (WAVEFORM_HEIGHT - height) / 2, WAVEFORM_BAR_WIDTH_PX, height)
+    start = end
+  }
+}
+
+// `changed` marks a setting that differs from its default
+function adjustmentButton(changed: boolean, open: boolean): string {
+  const color = changed ? "bg-[var(--accent)]/10 text-[var(--accent)]" : ""
+  const border = changed || open ? "border-[var(--accent)]" : "border-[var(--border)]"
+  return `flex-1 min-h-11 px-2 py-0 rounded-[10px] text-sm font-semibold whitespace-nowrap tabular-nums ${color} ${border} ${QUIET_FOCUS}`
+}
+
 export default function PlayerPage() {
   const [playlist, setPlaylist] = useState<PlaylistTrack[]>([])
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null)
@@ -123,6 +171,7 @@ export default function PlayerPage() {
   const [marqueeDistance, setMarqueeDistance] = useState(0)
   const [waveformPeaks, setWaveformPeaks] = useState<WaveformPeaks | null>(null)
   const [isAnalyzingWaveform, setIsAnalyzingWaveform] = useState(false)
+  const [openAdjustment, setOpenAdjustment] = useState<"speed" | "balance" | null>(null)
 
   const activeTrack = playlist.find((t) => t.id === activeTrackId) ?? null
 
@@ -143,7 +192,9 @@ export default function PlayerPage() {
   const waveformPlayheadRef = useRef<HTMLDivElement>(null)
   const waveformViewportRef = useRef<HTMLDivElement>(null)
   const waveformViewportWidthRef = useRef(0)
-  const waveformBucketCountRef = useRef(0)
+  const waveformPeaksRef = useRef<WaveformPeaks | null>(null)
+  // What the canvas currently shows, so idle frames can skip redrawing it
+  const waveformDrawnRef = useRef<unknown[]>([])
   const waveformPanAnimRef = useRef<number>(0)
   const waveformDraggingRef = useRef(false)
   const waveformPointerIdRef = useRef<number | null>(null)
@@ -152,9 +203,8 @@ export default function PlayerPage() {
   const waveformDragStartTimeRef = useRef(0)
 
   const minimapViewportRef = useRef<HTMLDivElement>(null)
-  const minimapCanvasRef = useRef<HTMLCanvasElement>(null)
   const minimapWindowRef = useRef<HTMLDivElement>(null)
-  const minimapWidthRef = useRef(0)
+  const minimapPlayheadRef = useRef<HTMLDivElement>(null)
   const minimapPointerActiveRef = useRef(false)
 
   const dragTrackIdRef = useRef<string | null>(null)
@@ -301,16 +351,8 @@ export default function PlayerPage() {
       // playback path above, kept off the critical path for playability — the
       // track is already loading/playable by the time this kicks off.
       const requestId = ++waveformRequestIdRef.current
-      waveformBucketCountRef.current = 0
       setWaveformPeaks(null)
       setIsAnalyzingWaveform(true)
-      // setWaveformPeaks(null) alone doesn't repaint the canvas — the draw effect
-      // only runs when peaks arrive, so without this the previous track's waveform
-      // would keep showing through behind the "Loading…" placeholder.
-      const canvas = waveformCanvasRef.current
-      canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height)
-      const minimapCanvas = minimapCanvasRef.current
-      minimapCanvas?.getContext("2d")?.clearRect(0, 0, minimapCanvas.width, minimapCanvas.height)
       computeFileWaveform(track.blob)
         .then((peaks) => {
           if (waveformRequestIdRef.current === requestId) setWaveformPeaks(peaks)
@@ -493,71 +535,9 @@ export default function PlayerPage() {
     setCurrentTime(value)
   }
 
-  // Draws the full-track waveform once, when peaks for the current track become ready.
-  // One canvas pixel column per peak bucket — panning afterward is a transform only.
   useEffect(() => {
-    if (!waveformPeaks) return
-    const canvas = waveformCanvasRef.current
-    if (!canvas) return
-    waveformBucketCountRef.current = waveformPeaks.bucketCount
-    canvas.width = waveformPeaks.bucketCount
-    canvas.height = WAVEFORM_HEIGHT
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.fillStyle = getComputedStyle(canvas).color
-    const mid = WAVEFORM_HEIGHT / 2
-    for (let x = 0; x < waveformPeaks.bucketCount; x++) {
-      const yTop = mid + waveformPeaks.min[x] * mid
-      const yBottom = mid + waveformPeaks.max[x] * mid
-      ctx.fillRect(x, yTop, 1, Math.max(1, yBottom - yTop))
-    }
+    waveformPeaksRef.current = waveformPeaks
   }, [waveformPeaks])
-
-  // The minimap shows the whole track at once (one device pixel column per
-  // resampled peak bucket), so its width tracks the element rather than the
-  // bucket count — redrawn on peaks-ready and on resize.
-  const drawMinimap = useCallback(() => {
-    const wrapper = minimapViewportRef.current
-    const canvas = minimapCanvasRef.current
-    if (!wrapper || !canvas || !waveformPeaks) return
-    const cssWidth = wrapper.clientWidth
-    const cssHeight = wrapper.clientHeight
-    if (cssWidth === 0 || cssHeight === 0) return
-    const dpr = window.devicePixelRatio || 1
-    canvas.width = Math.round(cssWidth * dpr)
-    canvas.height = Math.round(cssHeight * dpr)
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.fillStyle = getComputedStyle(canvas).color
-    const mid = canvas.height / 2
-    const { min, max, bucketCount } = waveformPeaks
-    for (let x = 0; x < canvas.width; x++) {
-      const b = Math.min(bucketCount - 1, Math.floor((x / canvas.width) * bucketCount))
-      const yTop = mid + min[b] * mid
-      const yBottom = mid + max[b] * mid
-      ctx.fillRect(x, yTop, 1, Math.max(1, yBottom - yTop))
-    }
-  }, [waveformPeaks])
-
-  // Re-attaches on the active track since the minimap only exists in the DOM
-  // once a track is loaded; drawMinimap's own dependency on waveformPeaks covers
-  // the redraw when analysis finishes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM (re)mount, not read directly in the effect body
-  useEffect(() => {
-    const el = minimapViewportRef.current
-    if (!el) return
-    minimapWidthRef.current = el.clientWidth
-    drawMinimap()
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      if (entry) minimapWidthRef.current = entry.contentRect.width
-      drawMinimap()
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [drawMinimap, activeTrack])
 
   // Tracks the waveform viewport's width for the pan-offset math below, without
   // triggering a re-render on resize. Re-attaches on the active track since the
@@ -575,41 +555,52 @@ export default function PlayerPage() {
     return () => observer.disconnect()
   }, [activeTrack])
 
-  // Pans the canvas to keep `time` under the playhead, except near the very start or
+  // Pans the waveform to keep `time` under the playhead, except near the very start or
   // end of the track, where panning further would show blank space past the actual
-  // waveform — there the canvas offset clamps to its start/end position instead, and
+  // waveform — there the offset clamps to its start/end position instead, and
   // the playhead itself moves off-center (to the left edge at time 0, to the right
   // edge at the track's end) to stay aligned with the real position underneath it.
   const panWaveformTo = useCallback((time: number) => {
     const canvas = waveformCanvasRef.current
     const playhead = waveformPlayheadRef.current
     if (!canvas || !playhead) return
-    const viewportWidth = waveformViewportWidthRef.current
-    const canvasWidth = waveformBucketCountRef.current
+    const peaks = waveformPeaksRef.current
+    const width = waveformViewportWidthRef.current
+    const trackWidth = peaks?.bucketCount ?? 0
 
     const offset =
-      canvasWidth <= viewportWidth
-        ? (viewportWidth - canvasWidth) / 2
-        : clamp(viewportWidth / 2 - time * WAVEFORM_PX_PER_SEC, viewportWidth - canvasWidth, 0)
+      trackWidth <= width
+        ? (width - trackWidth) / 2
+        : clamp(width / 2 - time * WAVEFORM_PX_PER_SEC, width - trackWidth, 0)
+    const playheadX = clamp(offset + time * WAVEFORM_PX_PER_SEC, 0, width)
+    playhead.style.left = `${playheadX}px`
 
-    canvas.style.transform = `translateX(${offset}px)`
-    playhead.style.left = `${clamp(offset + time * WAVEFORM_PX_PER_SEC, 0, viewportWidth)}px`
+    // The colors are part of the comparison, so a theme change redraws too
+    const style = getComputedStyle(canvas)
+    const played = style.getPropertyValue("--accent")
+    const unplayed = style.color
+    const dpr = window.devicePixelRatio || 1
+    const next = [canvas, peaks, width, offset, playheadX, dpr, played, unplayed]
+    if (next.some((value, i) => value !== waveformDrawnRef.current[i])) {
+      waveformDrawnRef.current = next
+      drawWaveform(canvas, peaks, { width, offset, playheadX, dpr }, { played, unplayed })
+    }
 
-    // The minimap window box marks the slice the detail waveform above is
-    // currently showing, derived from the very `offset` just computed so the
-    // two never disagree.
-    const minimapWidth = minimapWidthRef.current
-    const minimapWindow = minimapWindowRef.current
     const trackDuration = audioRef.current?.duration ?? 0
+    const hasDuration = Number.isFinite(trackDuration) && trackDuration > 0
+    if (minimapPlayheadRef.current) {
+      const fraction = hasDuration ? clamp(time / trackDuration, 0, 1) : 0
+      minimapPlayheadRef.current.style.left = `${fraction * 100}%`
+    }
+    // The minimap window marks the slice the waveform above is currently
+    // showing, derived from the very `offset` just computed so the two never
+    // disagree.
+    const minimapWindow = minimapWindowRef.current
     if (minimapWindow) {
-      if (minimapWidth > 0 && Number.isFinite(trackDuration) && trackDuration > 0) {
-        const spanSeconds = viewportWidth / WAVEFORM_PX_PER_SEC
-        const startTime = canvasWidth <= viewportWidth ? 0 : -offset / WAVEFORM_PX_PER_SEC
-        minimapWindow.style.left = `${(startTime / trackDuration) * minimapWidth}px`
-        minimapWindow.style.width = `${clamp(spanSeconds / trackDuration, 0, 1) * minimapWidth}px`
-        minimapWindow.hidden = false
-      } else {
-        minimapWindow.hidden = true
+      minimapWindow.hidden = trackWidth === 0
+      if (trackWidth > 0) {
+        minimapWindow.style.left = `${(Math.max(0, -offset) / trackWidth) * 100}%`
+        minimapWindow.style.width = `${Math.min(1, width / trackWidth) * 100}%`
       }
     }
   }, [])
@@ -727,6 +718,10 @@ export default function PlayerPage() {
     setGlobalState({ mono: value })
   }
 
+  function toggleAdjustment(name: "speed" | "balance") {
+    setOpenAdjustment((open) => (open === name ? null : name))
+  }
+
   function handleSpeedChange(value: number) {
     setSpeed(value)
   }
@@ -842,7 +837,8 @@ export default function PlayerPage() {
     <div
       className="fixed inset-x-0 top-0 overflow-hidden"
       style={{
-        bottom: "calc(3.75rem + env(safe-area-inset-bottom))",
+        // Slightly less than the tab bar's height, so the player panel meets it without a gap
+        bottom: "calc(3.5rem + env(safe-area-inset-bottom))",
         paddingTop: "env(safe-area-inset-top)",
       }}
     >
@@ -850,6 +846,7 @@ export default function PlayerPage() {
         <PlaylistList
           tracks={playlist}
           activeTrackId={activeTrackId}
+          isPlaying={isPlaying}
           errorMessage={addTracksError}
           onDismissError={() => setAddTracksError(null)}
           onFilesAdded={handleFilesAdded}
@@ -864,7 +861,7 @@ export default function PlayerPage() {
         />
 
         {activeTrack && (
-          <div className="shrink-0 border-t border-[var(--border)] px-4 py-3 flex flex-col gap-4">
+          <div className="relative shrink-0 px-4 pt-3.5 pb-4 flex flex-col gap-3.5 rounded-t-[18px] bg-[var(--bg-surface)] shadow-[0_-4px_20px_rgba(7,15,32,0.12)]">
             <div ref={fileNameBoxRef} className="overflow-hidden">
               <div
                 className={marqueeDistance > 0 ? "flex w-max" : undefined}
@@ -878,62 +875,31 @@ export default function PlayerPage() {
               >
                 <span
                   ref={fileNameTextRef}
-                  className={`inline-block text-sm text-[var(--text-muted)] whitespace-nowrap ${marqueeDistance > 0 ? "pr-8" : ""}`}
+                  className={`inline-block font-semibold whitespace-nowrap ${marqueeDistance > 0 ? "pr-8" : ""}`}
                 >
-                  {activeTrack.name}
+                  {trackName(activeTrack.name)}
                 </span>
                 {marqueeDistance > 0 && (
                   <span
                     aria-hidden="true"
-                    className="inline-block text-sm text-[var(--text-muted)] whitespace-nowrap pr-8"
+                    className="inline-block font-semibold whitespace-nowrap pr-8"
                   >
-                    {activeTrack.name}
+                    {trackName(activeTrack.name)}
                   </span>
                 )}
               </div>
             </div>
 
-            {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only tap/drag surface, no native role fits; aria-label still documents it for screen readers */}
-            <div
-              ref={waveformViewportRef}
-              className="relative h-14 overflow-hidden rounded-md touch-none select-none"
-              style={{ backgroundColor: "var(--bg-surface)" }}
-              onPointerDown={handleWaveformPointerDown}
-              onPointerMove={handleWaveformPointerMove}
-              onPointerUp={handleWaveformPointerUp}
-              onPointerCancel={handleWaveformPointerUp}
-              aria-label="Waveform — tap to play or pause, drag to scrub"
-            >
-              {isAnalyzingWaveform && (
-                <div className="absolute inset-0 flex items-center justify-center text-xs text-[var(--text-muted)]">
-                  Loading…
-                </div>
-              )}
-              <canvas
-                ref={waveformCanvasRef}
-                className="absolute top-0 left-0 h-14"
-                style={{ color: "var(--text-muted)" }}
-              />
+            <div className="flex flex-col gap-0.5">
+              {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only tap/drag surface, no native role fits; aria-label still documents it for screen readers */}
               <div
-                ref={waveformPlayheadRef}
-                className={`pointer-events-none absolute inset-y-0 w-px bg-[var(--accent)] ${
-                  waveformPeaks ? "" : "hidden"
-                }`}
-                style={{ left: "50%" }}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1">
-              {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only seek surface, no native role fits; the visually-hidden range input below is the keyboard/AT equivalent */}
-              <div
-                ref={minimapViewportRef}
-                className="relative h-8 overflow-hidden rounded-md touch-none select-none"
-                style={{ backgroundColor: "var(--bg-surface)" }}
-                onPointerDown={handleMinimapPointerDown}
-                onPointerMove={handleMinimapPointerMove}
-                onPointerUp={handleMinimapPointerUp}
-                onPointerCancel={handleMinimapPointerUp}
-                aria-label="Track minimap — tap or drag anywhere to seek"
+                ref={waveformViewportRef}
+                className="relative h-14 overflow-hidden rounded-t-md bg-[var(--bg)] touch-none select-none"
+                onPointerDown={handleWaveformPointerDown}
+                onPointerMove={handleWaveformPointerMove}
+                onPointerUp={handleWaveformPointerUp}
+                onPointerCancel={handleWaveformPointerUp}
+                aria-label="Waveform — tap to play or pause, drag to scrub"
               >
                 {isAnalyzingWaveform && (
                   <div className="absolute inset-0 flex items-center justify-center text-xs text-[var(--text-muted)]">
@@ -941,19 +907,29 @@ export default function PlayerPage() {
                   </div>
                 )}
                 <canvas
-                  ref={minimapCanvasRef}
-                  className="absolute inset-0 h-full w-full"
-                  style={{ color: "var(--text-muted)" }}
+                  ref={waveformCanvasRef}
+                  className="absolute inset-0 h-full w-full text-[var(--text-muted)]"
                 />
                 <div
-                  ref={minimapWindowRef}
-                  hidden
-                  className="pointer-events-none absolute inset-y-0"
-                  style={{
-                    border: "1px solid var(--accent)",
-                    backgroundColor: "color-mix(in srgb, var(--accent) 15%, transparent)",
-                  }}
+                  ref={waveformPlayheadRef}
+                  className={`pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[var(--accent)] ${
+                    waveformPeaks ? "" : "hidden"
+                  }`}
+                  style={{ left: "50%" }}
                 />
+              </div>
+
+              {/* The times are inside the seek surface to make the slim strip easier to touch */}
+              {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only seek surface, no native role fits; the visually-hidden range input below is the keyboard/AT equivalent */}
+              <div
+                ref={minimapViewportRef}
+                className="relative cursor-pointer touch-none select-none"
+                onPointerDown={handleMinimapPointerDown}
+                onPointerMove={handleMinimapPointerMove}
+                onPointerUp={handleMinimapPointerUp}
+                onPointerCancel={handleMinimapPointerUp}
+                aria-label="Track overview — tap or drag anywhere to seek"
+              >
                 <input
                   type="range"
                   min={0}
@@ -961,28 +937,45 @@ export default function PlayerPage() {
                   step={0.1}
                   value={currentTime}
                   onChange={(e) => handleScrub(Number(e.target.value))}
-                  className="sr-only"
+                  className="peer sr-only"
                   aria-label="Playback position"
+                  aria-valuetext={formatTime(currentTime)}
                 />
-              </div>
-              <div className="flex justify-between text-xs text-[var(--text-muted)]">
-                <span>{formatTime(currentTime)}</span>
-                <span>{formatTime(duration)}</span>
+                <div className="relative h-2.5 overflow-hidden rounded-b-md bg-[var(--bg)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)]">
+                  <div
+                    ref={minimapWindowRef}
+                    hidden
+                    className="absolute inset-y-0 rounded-full bg-[var(--accent)]/45"
+                  />
+                  <div
+                    ref={minimapPlayheadRef}
+                    className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[var(--accent)]"
+                  />
+                </div>
+                <div className="pt-1 flex justify-between text-[13px] tabular-nums text-[var(--text-muted)]">
+                  <span>{formatTime(currentTime)}</span>
+                  <span>{formatTime(duration)}</span>
+                </div>
               </div>
             </div>
 
             <div className="flex items-center justify-center gap-3">
-              <button type="button" onClick={handlePreviousTrack} aria-label="Previous track">
-                <SkipBack size={18} />
+              <button
+                type="button"
+                className={TRANSPORT_BUTTON}
+                onClick={handlePreviousTrack}
+                aria-label="Previous track"
+              >
+                <SkipBack size={20} />
               </button>
               <button
                 type="button"
+                className={TRANSPORT_BUTTON}
                 onClick={() => skip(-SKIP_SECONDS)}
                 aria-label="Skip back 10 seconds"
-                className="relative"
               >
-                <Rewind size={20} />
-                <span className="absolute inset-x-0 bottom-0.5 text-[0.55rem] font-bold leading-none pointer-events-none">
+                <RotateCcw size={30} strokeWidth={1.75} />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold leading-none">
                   {SKIP_SECONDS}
                 </span>
               </button>
@@ -990,93 +983,118 @@ export default function PlayerPage() {
                 type="button"
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause" : "Play"}
-                className="flex h-16 w-16 items-center justify-center rounded-full border-2"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                className={`shrink-0 size-16 p-0 flex items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] ${QUIET_FOCUS}`}
               >
                 {isPlaying ? (
-                  <Pause size={34} fill="currentColor" />
+                  <Pause size={32} fill="currentColor" />
                 ) : (
-                  <Play size={34} fill="currentColor" className="translate-x-0.5" />
+                  <Play size={32} fill="currentColor" className="translate-x-0.5" />
                 )}
               </button>
               <button
                 type="button"
+                className={TRANSPORT_BUTTON}
                 onClick={() => skip(SKIP_SECONDS)}
                 aria-label="Skip forward 10 seconds"
-                className="relative"
               >
-                <FastForward size={20} />
-                <span className="absolute inset-x-0 bottom-0.5 text-[0.55rem] font-bold leading-none pointer-events-none">
+                <RotateCw size={30} strokeWidth={1.75} />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold leading-none">
                   {SKIP_SECONDS}
                 </span>
               </button>
-              <button type="button" onClick={handleNextTrack} aria-label="Next track">
-                <SkipForward size={18} />
+              <button
+                type="button"
+                className={TRANSPORT_BUTTON}
+                onClick={handleNextTrack}
+                aria-label="Next track"
+              >
+                <SkipForward size={20} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-lg border border-[var(--border)] p-3">
-              <div className="flex items-center gap-3 text-sm">
-                <span className="w-16 shrink-0 text-[var(--text-muted)]">Speed</span>
-                <button
-                  type="button"
-                  className="bg-transparent border-0 p-0 disabled:opacity-40"
-                  style={{ color: "var(--text-muted)" }}
-                  onClick={() => handleSpeedStep(-1)}
-                  disabled={getAdjacentSpeed(-1) === null}
-                  aria-label="Decrease speed"
-                >
-                  <Minus size={16} />
-                </button>
-                <span className="w-12 text-center tabular-nums">{speed}x</span>
-                <button
-                  type="button"
-                  className="bg-transparent border-0 p-0 disabled:opacity-40"
-                  style={{ color: "var(--text-muted)" }}
-                  onClick={() => handleSpeedStep(1)}
-                  disabled={getAdjacentSpeed(1) === null}
-                  aria-label="Increase speed"
-                >
-                  <Plus size={16} />
-                </button>
+            {openAdjustment && (
+              <div id="player-adjustment" className="h-10 flex items-center gap-3 text-sm">
+                {openAdjustment === "speed" ? (
+                  <>
+                    <span className="w-16 shrink-0 text-[var(--text-muted)]">Speed</span>
+                    <button
+                      type="button"
+                      className={STEP_BUTTON}
+                      onClick={() => handleSpeedStep(-1)}
+                      disabled={getAdjacentSpeed(-1) === null}
+                      aria-label="Decrease speed"
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <span className="w-12 text-center tabular-nums">{speed}x</span>
+                    <button
+                      type="button"
+                      className={STEP_BUTTON}
+                      onClick={() => handleSpeedStep(1)}
+                      disabled={getAdjacentSpeed(1) === null}
+                      aria-label="Increase speed"
+                    >
+                      <Plus size={16} />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <label
+                      htmlFor="balance-slider"
+                      className="w-16 shrink-0 text-[var(--text-muted)]"
+                    >
+                      Balance
+                    </label>
+                    <input
+                      id="balance-slider"
+                      type="range"
+                      min={-1}
+                      max={1}
+                      step={0.01}
+                      value={balance}
+                      onChange={(e) => handleBalanceChange(Number(e.target.value))}
+                      onDoubleClick={() => handleBalanceChange(0)}
+                      onTouchEnd={handleBalanceTouchEnd}
+                      aria-valuetext={formatBalance(balance)}
+                      className="player-slider flex-1 min-w-0"
+                    />
+                    <span className="w-14 shrink-0 text-[13px] text-[var(--text-muted)]">
+                      {formatBalance(balance)}
+                    </span>
+                  </>
+                )}
               </div>
+            )}
 
-              <div className="flex items-center gap-3 text-sm">
-                <label htmlFor="balance-slider" className="w-16 shrink-0 text-[var(--text-muted)]">
-                  Balance
-                </label>
-                <input
-                  id="balance-slider"
-                  type="range"
-                  min={-1}
-                  max={1}
-                  step={0.01}
-                  value={balance}
-                  onChange={(e) => handleBalanceChange(Number(e.target.value))}
-                  onDoubleClick={() => handleBalanceChange(0)}
-                  onTouchEnd={handleBalanceTouchEnd}
-                  aria-label="Balance"
-                  className="flex-1 max-w-[10rem]"
-                />
-                <span className="text-xs text-[var(--text-muted)] w-14 shrink-0">
-                  {formatBalance(balance)}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3 text-sm">
-                <label
-                  htmlFor="mono-toggle"
-                  className="w-16 shrink-0 text-[var(--text-muted)] cursor-pointer"
-                >
-                  Mono
-                </label>
-                <input
-                  id="mono-toggle"
-                  type="checkbox"
-                  checked={mono}
-                  onChange={(e) => handleMonoChange(e.target.checked)}
-                />
-              </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className={adjustmentButton(speed !== 1, openAdjustment === "speed")}
+                onClick={() => toggleAdjustment("speed")}
+                aria-expanded={openAdjustment === "speed"}
+                aria-controls={openAdjustment === "speed" ? "player-adjustment" : undefined}
+              >
+                Speed {speed}x
+              </button>
+              <button
+                type="button"
+                className={adjustmentButton(balance !== 0, openAdjustment === "balance")}
+                onClick={() => toggleAdjustment("balance")}
+                aria-expanded={openAdjustment === "balance"}
+                aria-controls={openAdjustment === "balance" ? "player-adjustment" : undefined}
+                aria-label={`Balance, ${formatBalance(balance)}`}
+              >
+                {balance === 0 ? "Balance" : formatBalance(balance)}
+              </button>
+              <button
+                type="button"
+                className={adjustmentButton(mono, false)}
+                onClick={() => handleMonoChange(!mono)}
+                aria-pressed={mono}
+                aria-label="Mono"
+              >
+                {mono ? "Mono on" : "Mono"}
+              </button>
             </div>
           </div>
         )}

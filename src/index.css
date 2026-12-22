@@ -149,3 +149,61 @@
     transform: translateX(-50%);
   }
 }
+
+/* Bars that mark the current track in the playlist */
+.level-meter > span {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--accent);
+  transform-origin: bottom;
+}
+
+.level-meter[data-moving="true"] > span {
+  animation: level-meter 0.9s ease-in-out infinite alternate;
+}
+
+.level-meter > span:nth-child(2) {
+  animation-delay: -0.5s;
+}
+
+.level-meter > span:nth-child(3) {
+  animation-delay: -0.2s;
+}
+
+@keyframes level-meter {
+  from {
+    transform: scaleY(0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-meter[data-moving="true"] > span {
+    animation: none;
+  }
+}
+
+/* The player's balance slider. Each engine drops a rule naming the other's
+   thumb, so the two can't be combined. */
+.player-slider {
+  appearance: none;
+  height: 28px;
+  margin: 0;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+
+.player-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.player-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}

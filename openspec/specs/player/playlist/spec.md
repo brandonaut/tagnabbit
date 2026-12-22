@@ -20,6 +20,30 @@ Adding tracks SHALL append them to the existing playlist rather than replacing i
 - **WHEN** a track is already loaded and playing, and the user adds more files
 - **THEN** playback of the currently active track continues uninterrupted, and the new files are appended to the end of the playlist
 
+### Requirement: Playlist row display
+Each track SHALL be shown by its file name without the extension.
+The current track SHALL be marked with a small level-meter icon that moves while the track plays and is still while it is paused or when the user prefers reduced motion.
+
+#### Scenario: File extension is hidden
+- **WHEN** the playlist contains the file "Sweet Adeline - Lead.mp3"
+- **THEN** its row and the player block show "Sweet Adeline - Lead"
+
+#### Scenario: Current track is marked
+- **WHEN** the current track is playing and the user pauses it
+- **THEN** its level-meter icon stays in place and stops moving
+
+### Requirement: Editing the playlist
+While the playlist has tracks, the header SHALL show an Edit button. Activating it SHALL show a drag handle and a remove button on every track and change the button to Done; activating Done SHALL hide them again.
+Outside of editing, neither control SHALL be shown.
+
+#### Scenario: Entering and leaving editing
+- **WHEN** a user activates Edit, then Done
+- **THEN** the drag handles and remove buttons appear, then disappear
+
+#### Scenario: Removing every track ends editing
+- **WHEN** a user removes the last track while editing
+- **THEN** editing ends, and tracks added afterward show no handles or remove buttons
+
 ### Requirement: Playlist persistence across sessions
 The system SHALL persist the playlist — each track's audio file and its position in the playlist order — and SHALL restore it the next time the player screen is opened, including after a fresh page load.
 The system SHALL also persist a single global mono setting shared across all tracks.
@@ -55,11 +79,11 @@ Tapping a track in the playlist SHALL load it — resetting balance to centered,
 - **THEN** the previous track stops, and the newly selected track loads and begins playing per the above
 
 ### Requirement: Reordering the playlist
-The playlist SHALL provide a drag handle on each track that lets the user reorder tracks via a pointer-based drag gesture, usable with both touch and mouse input.
+While editing, the playlist SHALL provide a drag handle on each track that lets the user reorder tracks via a pointer-based drag gesture, usable with both touch and mouse input.
 The resulting order SHALL be persisted.
 
 #### Scenario: Reordering via drag handle
-- **WHEN** a user drags a track's handle to a new position in the list
+- **WHEN** a user, while editing, drags a track's handle to a new position in the list
 - **THEN** the track moves to that position, and the list reflects the new order immediately
 
 #### Scenario: Reordering persists across sessions
@@ -67,15 +91,15 @@ The resulting order SHALL be persisted.
 - **THEN** the playlist appears in the last-set order
 
 ### Requirement: Removing a track from the playlist
-The playlist SHALL let the user remove a track via a swipe gesture (touch) or a hover-revealed delete control (mouse), without requiring a confirmation step.
+The playlist SHALL let the user remove a track via a swipe gesture at any time, or via its remove button while editing, without requiring a confirmation step.
 Removing a track SHALL delete its cached audio data from storage.
 
 #### Scenario: Removing via swipe
 - **WHEN** a user swipes a track in the playlist
 - **THEN** the track is removed immediately, with no confirmation prompt
 
-#### Scenario: Removing via a hover-revealed delete control
-- **WHEN** a user hovers over a track (mouse) to reveal its delete control and activates it
+#### Scenario: Removing via the remove button
+- **WHEN** a user activates a track's remove button while editing
 - **THEN** the track is removed immediately, with no confirmation prompt
 
 #### Scenario: Removing the currently active track while others remain

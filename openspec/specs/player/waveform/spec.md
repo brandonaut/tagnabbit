@@ -7,7 +7,7 @@ Shows the active track's audio as a panning waveform and a full-track minimap, w
 ### Requirement: Panning waveform display
 Once a file is loaded, the player SHALL display a waveform of the file's audio above the minimap scrubber, panning horizontally as playback position advances so the waveform content stays aligned with a playhead marker.
 The playhead SHALL remain centered while the current position is in the middle of the track, and SHALL move toward the left edge of the display as the position approaches the start of the track and toward the right edge as it approaches the end, so the display never shows empty space beyond the track's actual start or end.
-The waveform SHALL represent a mono downmix of the file's audio content.
+The waveform SHALL represent a mono downmix of the file's audio content, drawn as bars, with the part before the playhead in the accent color and the rest muted.
 While the waveform is being computed for a newly loaded file, the player SHALL show a lightweight placeholder in its place, and playback, the minimap scrubber, and other transport controls SHALL remain usable during that computation.
 If waveform computation fails (including unsupported audio formats), the player SHALL continue to function normally without a waveform, with no error shown to the user.
 
@@ -74,12 +74,12 @@ Tapping the waveform (a press and release that does not cross the drag movement 
 - **THEN** playback position is the same immediately before and after the tap
 
 ### Requirement: Full-track minimap scrubber
-Once a file is loaded, the player SHALL display a minimap scrubber: a compact, full-width visualization of the entire track's audio, positioned below the panning waveform display.
-The minimap SHALL represent the whole track's duration across its full width, so any point in the track is directly reachable, and SHALL derive its visualization from the same waveform data already computed for the panning waveform display, without any additional audio decoding.
+Once a file is loaded, the player SHALL display a minimap scrubber: a slim, full-width strip representing the entire track, attached below the panning waveform display. The strip SHALL NOT draw a second waveform.
+The minimap SHALL represent the whole track's duration across its full width, so any point in the track is directly reachable. Its touch area SHALL be taller than the visible strip, extending over the playback times below it.
 Tapping or dragging anywhere on the minimap SHALL seek playback to the absolute position corresponding to that horizontal location (left edge = start of track, right edge = end of track), unlike the waveform's relative drag gesture.
 Seeking via the minimap SHALL update the same playback position used by the waveform, SHALL apply live while dragging, and SHALL NOT itself start or stop playback: a paused track stays paused (silently), a playing track keeps playing from the new position.
 The minimap SHALL show a playhead marker at the current playback position and a window indicator marking the portion of the track currently visible in the panning waveform display, both updating as playback advances.
-While the track's waveform data is still being computed, the minimap MAY show a lightweight placeholder, and the rest of the player SHALL remain usable; if waveform computation fails, the minimap MAY be omitted with no error shown, and seeking SHALL remain possible via the keyboard/assistive-technology control below.
+While the track's waveform data is still being computed, or if computing it fails, the minimap SHALL stay usable for seeking and SHALL show its playhead; only the window indicator is hidden, with no error shown.
 The player SHALL provide a keyboard- and assistive-technology-accessible position control (a visually hidden range input covering the minimap area, labelled as the playback position) that seeks to an absolute position, kept in sync with the minimap and the waveform.
 
 #### Scenario: Tapping the minimap jumps to that position
@@ -106,6 +106,6 @@ The player SHALL provide a keyboard- and assistive-technology-accessible positio
 - **WHEN** a user focuses the visually hidden playback-position control and changes its value with the keyboard
 - **THEN** playback seeks to the corresponding absolute position, and the minimap playhead and the waveform update to match
 
-#### Scenario: Minimap unavailable when waveform computation fails
+#### Scenario: Minimap still seeks when waveform computation fails
 - **WHEN** waveform data cannot be computed for the loaded track
-- **THEN** the player continues to function, the minimap may be absent with no error shown, and the user can still seek using the keyboard/assistive-technology position control
+- **THEN** the minimap shows its playhead without a window indicator, no error is shown, and tapping or dragging it still seeks

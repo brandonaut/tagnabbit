@@ -1,10 +1,12 @@
 import { GripVertical, Music, Plus, Trash2, X } from "lucide-react"
 import { useLayoutEffect, useRef, useState } from "react"
 import type { PlaylistTrack } from "./cache/playerFile"
+import { trackName } from "./trackName"
 
 interface PlaylistListProps {
   tracks: PlaylistTrack[]
   activeTrackId: string | null
+  isPlaying: boolean
   errorMessage: string | null
   onDismissError: () => void
   onFilesAdded: (files: File[]) => void
@@ -19,10 +21,14 @@ interface PlaylistListProps {
 }
 
 const BUTTON_RESET = "bg-transparent border-0"
+// Hides the focus ring that the base styles also show after a tap
+const QUIET_FOCUS = "[&:not(:focus-visible)]:outline-none"
+const ICON_BUTTON = `shrink-0 size-11 p-0 flex items-center justify-center text-[var(--text-muted)] ${QUIET_FOCUS}`
 
 export default function PlaylistList({
   tracks,
   activeTrackId,
+  isPlaying,
   errorMessage,
   onDismissError,
   onFilesAdded,
@@ -38,6 +44,9 @@ export default function PlaylistList({
   const rowRefs = useRef(new Map<string, HTMLLIElement>())
   const prevRectsRef = useRef(new Map<string, DOMRect>())
   const [isDraggingOver, setIsDraggingOver] = useState(false)
+  // Shows the reorder handles and remove buttons
+  const [isEditing, setIsEditing] = useState(false)
+  if (isEditing && tracks.length === 0) setIsEditing(false)
 
   // A lightweight FLIP: whenever the track order changes, each row is measured
   // before/after and given a compensating transform that immediately animates
@@ -82,27 +91,37 @@ export default function PlaylistList({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <div
-        className="shrink-0 flex items-center justify-between px-4 py-3 border-b"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <h2 className="m-0 text-sm font-semibold" style={{ color: "var(--text-muted)" }}>
-          Playlist{tracks.length > 0 ? ` · ${tracks.length}` : ""}
-        </h2>
-        <label
-          className="flex items-center cursor-pointer"
-          style={{ color: "var(--accent)" }}
-          aria-label="Add to playlist"
-        >
-          <Plus size={20} />
-          <input
-            type="file"
-            accept="audio/*"
-            multiple
-            className="hidden"
-            onChange={handleFileInputChange}
-          />
-        </label>
+      {/* The title matches AppTitle's size and position on the Tags screen */}
+      <div className="shrink-0 h-[65px] flex items-center pl-4 pr-1.5 border-b border-[var(--border)]">
+        <h1 className="m-0 text-2xl font-bold">Player</h1>
+        {tracks.length > 0 && (
+          <span className="ml-2.5 mt-1 text-sm text-[var(--text-muted)]">
+            {tracks.length} {tracks.length === 1 ? "track" : "tracks"}
+          </span>
+        )}
+        <div className="ml-auto flex items-center text-[var(--accent)]">
+          {tracks.length > 0 && (
+            <button
+              type="button"
+              className={`h-11 px-3 py-0 text-sm font-semibold ${QUIET_FOCUS}`}
+              onClick={() => setIsEditing((v) => !v)}
+              aria-label={isEditing ? "Done editing playlist" : "Edit playlist"}
+            >
+              {isEditing ? "Done" : "Edit"}
+            </button>
+          )}
+          <label className="size-11 flex items-center justify-center rounded-lg cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-[var(--accent)]">
+            <Plus size={22} />
+            <input
+              type="file"
+              accept="audio/*"
+              multiple
+              className="sr-only"
+              aria-label="Add to playlist"
+              onChange={handleFileInputChange}
+            />
+          </label>
+        </div>
       </div>
 
       {errorMessage && (
@@ -125,7 +144,7 @@ export default function PlaylistList({
 
       {/* biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop zone; the header file picker covers keyboard/non-drag use */}
       <div
-        className="flex-1 min-h-0 overflow-y-auto p-2"
+        className="flex-1 min-h-0 overflow-y-auto"
         style={{
           outline: isDraggingOver ? "2px dashed var(--accent)" : undefined,
           outlineOffset: "-2px",
@@ -153,10 +172,10 @@ export default function PlaylistList({
             />
           </label>
         ) : (
-          <ul className="flex flex-col gap-1 m-0 p-0 list-none">
+          <ul className="m-0 p-0 list-none">
             {tracks.map((track, index) => {
               const isActive = track.id === activeTrackId
-              const rowBg = isActive ? "var(--bg)" : "var(--bg-surface)"
+              const name = trackName(track.name)
               return (
                 <li
                   key={track.id}
@@ -165,7 +184,7 @@ export default function PlaylistList({
                     if (el) rowRefs.current.set(track.id, el)
                     else rowRefs.current.delete(track.id)
                   }}
-                  className="relative overflow-hidden rounded-md touch-pan-y"
+                  className="relative overflow-hidden border-b border-[var(--border)] touch-pan-y"
                 >
                   {/* Swipe reveal — hidden behind the row's own background until the
                       foreground below slides away during a swipe. */}
@@ -177,64 +196,66 @@ export default function PlaylistList({
                   </div>
 
                   <div
-                    className="group relative flex items-center h-11"
-                    style={{
-                      backgroundColor: rowBg,
-                      borderLeft: `3px solid ${isActive ? "var(--accent)" : "transparent"}`,
-                    }}
+                    className={`relative flex items-center h-12 bg-[var(--bg)] ${isEditing ? "px-1.5" : ""}`}
                     onPointerDown={(e) => onRowPointerDown(e, track)}
                     onPointerMove={(e) => onRowPointerMove(e, track)}
                     onPointerUp={(e) => onRowPointerUp(e, track)}
                     onPointerCancel={(e) => onRowPointerUp(e, track)}
                   >
-                    <button
-                      type="button"
-                      className={`${BUTTON_RESET} cursor-grab touch-none shrink-0 flex items-center -mr-1`}
-                      aria-label="Drag to reorder"
-                      style={{ color: "var(--text-muted)" }}
-                      onPointerDown={(e) => {
-                        e.stopPropagation()
-                        onDragHandlePointerDown(e, track, index)
-                      }}
-                      onPointerMove={(e) => {
-                        e.stopPropagation()
-                        onDragHandlePointerMove(e)
-                      }}
-                      onPointerUp={(e) => {
-                        e.stopPropagation()
-                        onDragHandlePointerUp(e)
-                      }}
-                      onPointerCancel={(e) => {
-                        e.stopPropagation()
-                        onDragHandlePointerUp(e)
-                      }}
-                    >
-                      <GripVertical size={16} />
-                    </button>
+                    {isEditing && (
+                      <button
+                        type="button"
+                        className={`${ICON_BUTTON} cursor-grab touch-none`}
+                        aria-label={`Drag to reorder ${name}`}
+                        onPointerDown={(e) => {
+                          e.stopPropagation()
+                          onDragHandlePointerDown(e, track, index)
+                        }}
+                        onPointerMove={(e) => {
+                          e.stopPropagation()
+                          onDragHandlePointerMove(e)
+                        }}
+                        onPointerUp={(e) => {
+                          e.stopPropagation()
+                          onDragHandlePointerUp(e)
+                        }}
+                        onPointerCancel={(e) => {
+                          e.stopPropagation()
+                          onDragHandlePointerUp(e)
+                        }}
+                      >
+                        <GripVertical size={16} />
+                      </button>
+                    )}
+
+                    {isActive && <LevelMeter moving={isPlaying} indented={!isEditing} />}
 
                     <button
                       type="button"
-                      className={`${BUTTON_RESET} flex-1 min-w-0 h-full text-left truncate ${
-                        isActive ? "font-semibold" : ""
+                      className={`flex-1 min-w-0 h-full py-0 rounded-none text-left truncate ${QUIET_FOCUS} focus-visible:-outline-offset-4 ${
+                        isActive
+                          ? "px-2.5 font-semibold text-[var(--accent)]"
+                          : isEditing
+                            ? "px-2.5"
+                            : "px-4"
                       }`}
-                      style={{ color: isActive ? "var(--accent)" : "var(--text)" }}
+                      aria-current={isActive ? "true" : undefined}
                       onClick={() => onSelectTrack(track)}
                     >
-                      {track.name}
+                      {name}
                     </button>
 
-                    <button
-                      type="button"
-                      className={`${BUTTON_RESET} absolute right-0 top-0 h-full flex items-center px-2 z-10 opacity-0 group-hover:opacity-100`}
-                      aria-label={`Remove ${track.name}`}
-                      style={{ color: "var(--text-muted)", backgroundColor: rowBg }}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onRemoveTrack(track.id)
-                      }}
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    {isEditing && (
+                      <button
+                        type="button"
+                        className={ICON_BUTTON}
+                        aria-label={`Remove ${name}`}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => onRemoveTrack(track.id)}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
                   </div>
                 </li>
               )
@@ -243,5 +264,20 @@ export default function PlaylistList({
         )}
       </div>
     </div>
+  )
+}
+
+// Marks the current track; the bars move while it plays
+function LevelMeter({ moving, indented }: { moving: boolean; indented: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`level-meter shrink-0 w-4 h-4 flex items-end gap-0.5 ${indented ? "ml-4" : ""}`}
+      data-moving={moving}
+    >
+      <span className="h-[45%]" />
+      <span className="h-full" />
+      <span className="h-[65%]" />
+    </span>
   )
 }

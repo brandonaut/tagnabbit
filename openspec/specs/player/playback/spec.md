@@ -25,13 +25,30 @@ Skipping SHALL clamp to the start and end of the track rather than erroring or w
 - **WHEN** a user scrubs the minimap scrubber to a new position
 - **THEN** playback position updates to that point, and playback continues from there if it was already playing
 
+### Requirement: Adjustment buttons
+The player SHALL show Speed, Balance and Mono as a row of three buttons below the transport controls.
+The Speed button SHALL show the current speed, the Balance button SHALL show the current balance percentage and side whenever it is not centered, and the Mono button SHALL show when mono is on. A button whose setting differs from its default SHALL be visually highlighted.
+Activating Speed or Balance SHALL open that setting's control in place above the buttons, closing the other if open; activating it again SHALL close it. Activating Mono SHALL toggle mono directly.
+
+#### Scenario: Opening a control
+- **WHEN** a user activates the Speed button while the balance control is open
+- **THEN** the speed control replaces the balance control, without covering the transport controls
+
+#### Scenario: Closing a control
+- **WHEN** a user activates the Balance button while the balance control is open
+- **THEN** the balance control closes and the balance keeps its value
+
+#### Scenario: Values stay visible while closed
+- **WHEN** the speed is 0.75 and no control is open
+- **THEN** the Speed button shows 0.75x and is highlighted
+
 ### Requirement: Left/right balance adjustment
 The player SHALL provide a slider that adjusts the relative volume of the currently active track's own left and right channels during playback.
 At the centered position, both channels play at their original volume.
 Moving the slider toward one side SHALL fade down the opposite channel's volume, so that at a full-left or full-right position only that channel's content is audible.
 The slider SHALL NOT move or swap which output speaker each channel plays through.
 The slider SHALL default to centered whenever a track is selected, including switching between playlist tracks — balance is not remembered per track.
-The player SHALL display the current balance as a percentage next to the slider, indicating which side it favors (or that it is centered), updating as the slider moves.
+While the balance control is open, the player SHALL display the current balance as a percentage next to the slider, indicating which side it favors (or that it is centered), updating as the slider moves.
 Double-tapping (touch) or double-clicking (mouse) the slider SHALL reset the balance to centered.
 
 #### Scenario: Adjusting balance during playback
@@ -80,7 +97,7 @@ The switch SHALL be a single setting shared across the whole player, independent
 - **THEN** the mono switch stays exactly as it was, regardless of which track is now active
 
 ### Requirement: Playback speed control
-Once a track is loaded, the player SHALL provide "decrease speed" and "increase speed" buttons that step between the fixed values 0.5, 0.75, 0.9, 1, 1.25, 1.5, and 2 (each a multiple of the track's normal speed), moving to the adjacent value in that list.
+Once a track is loaded, the speed control SHALL provide "decrease speed" and "increase speed" buttons that step between the fixed values 0.5, 0.75, 0.9, 1, 1.25, 1.5, and 2 (each a multiple of the track's normal speed), moving to the adjacent value in that list.
 The player SHALL display the current speed value next to those buttons.
 The player SHALL NOT provide a dropdown or other picker for selecting the speed; the stepper buttons are the only speed control.
 The decrease-speed button SHALL have no effect when the speed is already at the lowest offered value (0.5), and the increase-speed button SHALL have no effect when the speed is already at the highest offered value (2) — neither button SHALL wrap around to the opposite end of the list.
@@ -155,9 +172,10 @@ Failure to acquire the wake lock (including lack of platform support) SHALL be h
 
 ### Requirement: Player screen layout
 The player screen SHALL present the playlist inline, always visible, without requiring the user to open a separate view, dialog, or panel to see or manage it.
-The screen SHALL be laid out as a fixed vertical stack sized to the visible viewport (minus the app's bottom tab bar), with three regions top to bottom: a playlist header showing the track count and an add-files control; the scrollable list of tracks; and the player block containing the track name, waveform, minimap scrubber, transport controls, and playback adjustments.
-Only the track list SHALL scroll. The playlist header and the player block SHALL keep their positions as the list scrolls, and the screen as a whole SHALL NOT scroll.
-The player block SHALL sit at the bottom of the screen, directly above the tab bar, so the transport controls fall within comfortable thumb reach.
+The screen SHALL be laid out as a fixed vertical stack sized to the visible viewport (minus the app's bottom tab bar), with three regions top to bottom: a header showing the screen title "Player", the track count, an Edit button (when there are tracks) and an add-files control; the scrollable list of tracks; and the player block containing the track name, waveform, minimap scrubber, transport controls, and playback adjustments.
+Only the track list SHALL scroll. The header and the player block SHALL keep their positions as the list scrolls, and the screen as a whole SHALL NOT scroll.
+The title SHALL match the size and position of the title on the Tags screen.
+The player block SHALL be a single raised panel and SHALL sit at the bottom of the screen, directly above the tab bar, so the transport controls fall within comfortable thumb reach.
 When the playlist is empty, the list region SHALL show the "playlist is empty" prompt and the player block SHALL be hidden.
 
 #### Scenario: Playlist is visible without opening anything
@@ -166,7 +184,7 @@ When the playlist is empty, the list region SHALL show the "playlist is empty" p
 
 #### Scenario: Only the track list scrolls
 - **WHEN** the playlist has more tracks than fit in the list region
-- **THEN** the list region scrolls to reveal them while the playlist header stays at the top and the player block stays pinned at the bottom, and the screen itself does not scroll
+- **THEN** the list region scrolls to reveal them while the header stays at the top and the player block stays pinned at the bottom, and the screen itself does not scroll
 
 #### Scenario: Transport controls are at the bottom
 - **WHEN** a track is active on the player screen
