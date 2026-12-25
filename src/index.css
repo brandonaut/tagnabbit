@@ -63,6 +63,11 @@
     --note-c-selectable: 0.11;
   }
 
+  /* Pinching only zooms the sheet music (see ZoomableSheet), never the page */
+  html {
+    touch-action: pan-x pan-y;
+  }
+
   body {
     margin: 0;
     display: flex;

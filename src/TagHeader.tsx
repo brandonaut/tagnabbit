@@ -45,7 +45,7 @@ export default function TagHeader({
     if (dots) setMenuTop(dots.offsetTop + dots.offsetHeight)
   }
 
-  // The header scrolls with the page, so focusing normally could jump back to the top
+  // Without sheet music the header scrolls with the page, so focusing normally could jump back to the top
   function focusDots() {
     dotsRef.current?.focus({ preventScroll: true })
   }

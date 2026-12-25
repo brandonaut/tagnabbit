@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The zoom limits also keep iOS from zooming in on a focused field -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
     <title>tagnabbit</title>
     <script>
       // Sets the saved theme before the first paint. Keep in step with src/theme.ts.

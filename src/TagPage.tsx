@@ -10,6 +10,7 @@ import { shareTag } from "./shareTag"
 import TabBar from "./TabBar"
 import TagHeader from "./TagHeader"
 import { useWakeLock } from "./useWakeLock"
+import ZoomableSheet from "./ZoomableSheet"
 
 interface Props {
   id: string
@@ -136,14 +137,61 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
   }
 
   return (
-    <div className="relative pb-20">
-      <TagHeader
-        tag={tag}
-        favorited={favorited}
-        onToggleFavorite={() => onToggleFavorite(tag)}
-        onShare={() => handleShare(tag)}
-        overlay={!!objectUrl}
-        hidden={!uiVisible}
+    <div className="relative">
+      <ZoomableSheet
+        ready={contentReady}
+        zoomable={contentReady && (isImage || isPdf)}
+        onTap={() => setUiVisible((v) => !v)}
+        header={
+          <TagHeader
+            tag={tag}
+            favorited={favorited}
+            onToggleFavorite={() => onToggleFavorite(tag)}
+            onShare={() => handleShare(tag)}
+            overlay={!!objectUrl}
+            hidden={!uiVisible}
+          />
+        }
+        fallback={
+          <div className="pt-4 px-4 flex flex-col gap-3">
+            {!sheetUrl && <p className="text-[var(--text-muted)]">No sheet music available.</p>}
+            {sheetUrl && error && (
+              <div>
+                <p className="text-[#f87171] m-0" role="alert">
+                  {error}
+                </p>
+                <a href={sheetUrl} target="_blank" rel="noopener noreferrer">
+                  Open sheet music externally
+                </a>
+              </div>
+            )}
+          </div>
+        }
+        sheet={
+          objectUrl &&
+          (isImage ? (
+            <img
+              src={objectUrl}
+              alt={`Sheet music for ${tag.title}`}
+              className="w-full h-auto"
+              onLoad={() => setContentReady(true)}
+            />
+          ) : isPdf ? (
+            <PdfViewer
+              url={objectUrl}
+              title={`Sheet music for ${tag.title}`}
+              onReady={() => setContentReady(true)}
+            />
+          ) : (
+            <iframe
+              // Blob URLs share the app's origin, so keep the file from running scripts in it
+              sandbox=""
+              src={objectUrl}
+              title={`Sheet music for ${tag.title}`}
+              className="w-full h-[80vh]"
+            />
+          ))
+        }
       />
 
       {/* Always mounted so screen readers announce the message when it appears */}
@@ -163,60 +211,6 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
             aria-label="Loading sheet music"
           />
         </div>
-      )}
-
-      {/* Non-sheet-music states — the header is in normal flow above these */}
-      {!objectUrl && (
-        <div className="pt-4 px-4 flex flex-col gap-3">
-          {!sheetUrl && <p className="text-[var(--text-muted)]">No sheet music available.</p>}
-          {sheetUrl && error && (
-            <div>
-              <p className="text-[#f87171] m-0" role="alert">
-                {error}
-              </p>
-              <a href={sheetUrl} target="_blank" rel="noopener noreferrer">
-                Open sheet music externally
-              </a>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Sheet music — vertically centered, tap to toggle header/controls */}
-      {objectUrl && (
-        <>
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: tap-to-toggle UI overlay */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: tap-to-toggle UI overlay */}
-          <div
-            className="min-h-dvh flex flex-col items-center justify-center"
-            onClick={() => setUiVisible((v) => !v)}
-          >
-            <div className={`w-full ${contentReady ? "" : "opacity-0"}`}>
-              {isImage ? (
-                <img
-                  src={objectUrl}
-                  alt={`Sheet music for ${tag.title}`}
-                  className="w-full h-auto"
-                  onLoad={() => setContentReady(true)}
-                />
-              ) : isPdf ? (
-                <PdfViewer
-                  url={objectUrl}
-                  title={`Sheet music for ${tag.title}`}
-                  onReady={() => setContentReady(true)}
-                />
-              ) : (
-                <iframe
-                  // Blob URLs share the app's origin, so keep the file from running scripts in it
-                  sandbox=""
-                  src={objectUrl}
-                  title={`Sheet music for ${tag.title}`}
-                  className="w-full h-[80vh]"
-                />
-              )}
-            </div>
-          </div>
-        </>
       )}
 
       {/* The tuner opens in the same corner, and its wheel can play the note too */}

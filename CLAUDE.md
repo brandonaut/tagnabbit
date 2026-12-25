@@ -38,6 +38,10 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 
 Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner (labeled "Pitch pipe" in the app, with its mic off by default) and the app menu are overlays, not routes; `App` renders one of each and the tab bar opens them. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
 
+### Zoom
+
+Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.css`, `src/blockPageZoom.ts`). Only the sheet music zooms, inside `ZoomableSheet`, which is also what scrolls on a tag page with a sheet; the document doesn't.
+
 ### Key files
 
 | File                       | Purpose                                                                           |
@@ -45,6 +49,9 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 | `src/App.tsx`              | Routes, favorites state, tuner overlay and app menu                               |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
+| `src/ZoomableSheet.tsx`    | Scroll area for the sheet music; pinching zooms the sheet and nothing else        |
+| `src/sheetZoom.ts`         | Zoom limits, anchoring and canvas size limits for the sheet music (with tests)    |
+| `src/PdfViewer.tsx`        | Draws PDF pages, and redraws those in or near view for the current zoom           |
 | `src/StartingPitch.tsx`    | Floating tag page button that sounds the key note while held                      |
 | `src/Tuner.tsx`            | Pitch pipe overlay: the note wheel, plus tuning when its mic button is on         |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
