@@ -7,19 +7,11 @@ Defines the header of the tag detail page: how it identifies the tag being shown
 ## Requirements
 
 ### Requirement: Title is shown in full
-The header SHALL show the tag's whole title, wrapping onto as many lines as it needs, as the most prominent text in the header. The alternate title, when there is one, SHALL be on its own line below the title.
+The header SHALL show the tag's whole title, wrapping onto as many lines as it needs, as the most prominent text in the header.
 
 #### Scenario: Long title
 - **WHEN** a tag whose title does not fit on one line is displayed on a phone
 - **THEN** the title wraps and none of it is cut off
-
-#### Scenario: Alternate title
-- **WHEN** a tag with an alternate title is displayed
-- **THEN** the alternate title appears on its own line below the title
-
-#### Scenario: No alternate title
-- **WHEN** a tag without an alternate title is displayed
-- **THEN** no empty line is left for it
 
 ### Requirement: Tag number flows with the title
 The header SHALL show the tag number, prefixed with `#`, as a tinted badge directly after the last word of the title, wrapping with the title's text rather than taking a column of its own. The badge SHALL always be fully visible and SHALL NOT be split across lines.
@@ -32,24 +24,12 @@ The header SHALL show the tag number, prefixed with `#`, as a tinted badge direc
 - **WHEN** a title wraps onto a second line with room to spare
 - **THEN** the badge follows the last word on that line, and the first line uses the full width available to the title
 
-### Requirement: Arranger and key line
-The header SHALL show the arranger and the key, including its mode, on one line below the titles. A separator SHALL appear between them only when both are present. When the line is too long, the arranger SHALL be shortened and the key SHALL stay fully visible.
+### Requirement: Compact header
+The header SHALL identify the tag by its title and number only, and SHALL be no taller than its title and controls need. The alternate title, arranger and key SHALL be left to the tag details dialog.
 
-#### Scenario: Both present
-- **WHEN** a tag arranged by Soren Wohlers in G minor is displayed
-- **THEN** the line reads "Soren Wohlers · G minor"
-
-#### Scenario: Only one present
-- **WHEN** a tag has only an arranger or only a key
-- **THEN** it is shown without a separator
-
-#### Scenario: Neither present
-- **WHEN** a tag has no arranger and no key
-- **THEN** the line is left out
-
-#### Scenario: Long arranger
-- **WHEN** the arranger and key do not fit on one line
-- **THEN** the arranger is shortened with an ellipsis and the key is shown in full
+#### Scenario: Tag with an alternate title, arranger and key
+- **WHEN** a tag with an alternate title, an arranger and a key is displayed
+- **THEN** the header shows none of them, and the tag details dialog lists all three
 
 ### Requirement: Unobtrusive back button
 The header SHALL offer a Back button shown as a muted icon without a filled background, with an accessible name and a touch target of at least 44 by 44 pixels.
@@ -81,7 +61,7 @@ The header SHALL offer a dots button that opens a menu next to it containing "Sh
 - **THEN** focus moves to the first item, the up and down arrow keys move between items, and Escape closes the menu and returns focus to the dots button
 
 ### Requirement: Tag details
-Choosing "Tag details" SHALL open a dialog listing the tag's available details. Closing it SHALL return focus to the dots button.
+Choosing "Tag details" SHALL open a dialog listing the tag's available details. The key SHALL be shown with its mode in words, such as "G minor". Closing it SHALL return focus to the dots button.
 
 #### Scenario: Opening details
 - **WHEN** the user chooses "Tag details"
@@ -95,7 +75,7 @@ Choosing "Tag details" SHALL open a dialog listing the tag's available details. 
 When the tag page shows a message instead of sheet music, the message SHALL appear below the header whatever the header's height.
 
 #### Scenario: Long title without sheet music
-- **WHEN** a tag with a wrapped title, an alternate title and no sheet music is displayed
+- **WHEN** a tag with a wrapped title and no sheet music is displayed
 - **THEN** "No sheet music available." is fully visible below the header
 
 #### Scenario: Sheet music fails to load
