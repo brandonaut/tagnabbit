@@ -45,7 +45,7 @@ Text links SHALL be underlined, and the active tab bar item SHALL differ from in
 - **THEN** it is underlined
 
 #### Scenario: Active tab
-- **WHEN** a tab is the current page, or the tuner is open
+- **WHEN** a tab is the current page
 - **THEN** its icon and label are heavier than those of inactive items
 
 ### Requirement: Search matches are highlighted in gold

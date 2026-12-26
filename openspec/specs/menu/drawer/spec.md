@@ -10,7 +10,7 @@ Gives the user one app-wide menu, reachable from the tags and player screens, fo
 Activating the tab bar's Menu slot SHALL open the menu as a drawer from the right edge, above the current screen and the tab bar, with the rest of the app dimmed. Opening it SHALL NOT navigate or change the URL.
 
 #### Scenario: Opening from each screen
-- **WHEN** a user activates Menu on the Tags, Player or Tag detail screen
+- **WHEN** a user activates Menu on the Tags or Player screen
 - **THEN** the menu opens with the same contents, and the screen and URL stay as they were
 
 #### Scenario: Audio keeps playing
@@ -69,7 +69,7 @@ The menu SHALL list, in order: Install app, Refresh tags, Export favorites, Impo
 Activating Refresh tags SHALL download the full tag list again and replace the cached one. The row's detail line SHALL show the number of cached tags and when they were last updated, on whichever screen the menu is opened.
 
 #### Scenario: Cache status
-- **WHEN** a user opens the app directly on a tag link and then opens the menu once the catalog has loaded
+- **WHEN** a user opens the app directly on a tag link, goes back to the list, and opens the menu once the catalog has loaded
 - **THEN** the Refresh tags row shows the cached tag count and the last updated date as YYYY-MM-DD
 
 #### Scenario: No tags cached

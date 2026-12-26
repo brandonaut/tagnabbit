@@ -5,60 +5,17 @@ Where the panel sits and how it opens and closes is defined in `tuner/overlay`.
 
 ## Requirements
 
-### Requirement: Two-state panel size toggle
-The `Tuner` panel SHALL support exactly two size states, small and large, toggled by a button positioned in the panel's corner.
-The whole panel — pitch wheel, key picker, and the corner button itself — SHALL scale together as a single unit between the two states.
+### Requirement: One compact panel size
+The panel SHALL have one size on every screen, no larger than its contents need, with a wheel 240 pixels across. There SHALL be no control that changes it. When the space available is too small for that, the wheel SHALL shrink so that the whole wheel, the mic button and the handle stay visible.
 
-#### Scenario: Corner button toggles panel size
-- **WHEN** the user activates the panel's corner size button while the panel is in the small state
-- **THEN** the panel, including the pitch wheel and key picker, renders in the large state
+#### Scenario: Same size everywhere
+- **WHEN** a user opens the pitch pipe on the tags, player and tag detail screens of the same phone in portrait
+- **THEN** the wheel is the same size on each
 
-#### Scenario: Toggling back to small
-- **WHEN** the user activates the panel's corner size button while the panel is in the large state
-- **THEN** the panel returns to the small state
-
-### Requirement: Default panel size by screen
-The tuner overlay SHALL open large on the tags screen and small on the player and tag detail screens.
-A size change SHALL last only for the current open session; it SHALL NOT be remembered between opens or across reloads, and SHALL NOT be written to storage.
-
-#### Scenario: Opening on the tags screen
-- **WHEN** a user opens the tuner on the tags screen, in either view
-- **THEN** the panel renders at the large size
-
-#### Scenario: Opening on the player or tag detail screen
-- **WHEN** a user opens the tuner on the player or tag detail screen
-- **THEN** the panel renders at the small size
-
-#### Scenario: Size change does not carry to the next open
-- **WHEN** a user changes the size, then closes the overlay and opens it again, with or without a reload in between
-- **THEN** the panel renders at that screen's default size
-
-### Requirement: Panel keeps its screen position when resized
-When the panel's size state changes, its on-screen position SHALL remain stable rather than snapping to a screen edge.
-If the new size would extend past the viewport or over the bottom tab bar, the panel SHALL be nudged back so it stays fully visible and clear of the tab bar (consistent with the clamping in `tuner/overlay`).
-
-#### Scenario: Enlarging in place
-- **WHEN** the user enlarges the panel while it sits away from the screen edges
-- **THEN** the panel grows roughly around its current position without jumping to a corner
-
-#### Scenario: Enlarging near an edge
-- **WHEN** the user enlarges the panel while it sits near a screen edge such that the larger size would extend past the viewport
-- **THEN** the panel is nudged back so it remains fully within the viewport and clear of the tab bar
-
-### Requirement: Enlarged panel may overlap page content
-The panel's large size state SHALL NOT be constrained to avoid overlapping other on-screen content, including sheet music on a tag page.
-
-#### Scenario: Large panel covers sheet music
-- **WHEN** the panel is toggled to large on a tag page
-- **THEN** it renders at full large size even if it visually overlaps the sheet music beneath it
-
-### Requirement: Large panel fits the screen width
-When the viewport is narrower than the large panel, the large panel SHALL shrink to the viewport's width, but not below the small size, so that all of its controls stay on screen.
+#### Scenario: Short landscape screen
+- **WHEN** the pitch pipe is open on a tag page on a 667 by 320 pixel screen
+- **THEN** the whole wheel, the mic button and the handle are visible below the header
 
 #### Scenario: Narrow phone
-- **WHEN** the panel is large on a 320 pixel wide screen
-- **THEN** the whole panel is visible, including the size toggle and mic button, and it is still larger than the small panel
-
-#### Scenario: Screen width changes
-- **WHEN** the viewport becomes narrower or wider while the panel is large
-- **THEN** the panel resizes to fit, up to its normal large size
+- **WHEN** the pitch pipe is open on a 320 pixel wide screen
+- **THEN** the whole wheel, the mic button and the handle are visible

@@ -14,7 +14,7 @@ Pinching or double-tapping on a touch screen SHALL NOT magnify the page on any s
 - **THEN** the page stays at its normal size and the list can still be scrolled
 
 #### Scenario: Pinch on the interface of a tag page
-- **WHEN** the user pinches on the header or tab bar of a tag page
+- **WHEN** the user pinches on the header or the pitch pipe of a tag page
 - **THEN** neither the page nor the sheet music changes size
 
 #### Scenario: Double tap
@@ -32,8 +32,8 @@ Focusing a text field on a touch device SHALL NOT leave the page magnified.
 Pinching on a trackpad SHALL NOT magnify the page, wherever the pointer is.
 
 #### Scenario: Trackpad pinch on the bars of a tag page
-- **WHEN** the user pinches on a trackpad with the pointer over the header or tab bar
-- **THEN** the page is not magnified and the bars can't be scrolled out of view sideways
+- **WHEN** the user pinches on a trackpad with the pointer over the header or the pitch pipe
+- **THEN** the page is not magnified and neither can be scrolled out of view sideways
 
 ### Requirement: Browser zoom controls stay available
 The app SHALL NOT block the browser's zoom menu, its keyboard zoom shortcuts, or Ctrl+wheel with the pointer away from the sheet music.

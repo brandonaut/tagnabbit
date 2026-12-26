@@ -56,7 +56,7 @@ The banner SHALL NOT be shown on tag pages or while the pitch pipe is open. Whil
 - **THEN** the last result is fully visible above the banner
 
 ### Requirement: Only one message shows above the tab bar
-The "Update available" message SHALL take the place of the banner until that message is closed. While the banner is showing, the "App ready to work offline" message SHALL NOT be shown, nor appear later because the banner went away.
+The "Update available" message SHALL take the place of the banner until that message is closed. While the banner is showing, the "App ready to work offline" message SHALL NOT be shown, nor appear later because the banner went away. No message SHALL be shown while the pitch pipe is open; "Update available" SHALL appear once it closes.
 
 #### Scenario: Offline message on the first visit
 - **WHEN** the app becomes ready to work offline while the banner is showing, and the user then dismisses the banner
@@ -73,6 +73,10 @@ The "Update available" message SHALL take the place of the banner until that mes
 #### Scenario: No banner
 - **WHEN** the app becomes ready to work offline and the banner is not showing
 - **THEN** the offline message is shown as before
+
+#### Scenario: Update while the pitch pipe is open
+- **WHEN** an update becomes ready while the pitch pipe is open
+- **THEN** "Update available" does not cover the pitch pipe, and is shown when the user closes it
 
 ### Requirement: Dismissal is permanent
 The banner SHALL be dismissed when the user activates its dismiss button or cancels the browser's install prompt. Once dismissed, it SHALL NOT be shown again in that browser. Closing the iPhone and iPad steps SHALL NOT dismiss it.

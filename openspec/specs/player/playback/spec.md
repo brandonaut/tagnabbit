@@ -141,14 +141,6 @@ The speed control SHALL default to 1 (normal speed) whenever a track is selected
 - **WHEN** a user activates the increase-speed button while the speed is already at the highest offered value
 - **THEN** the speed is unchanged
 
-### Requirement: In-page tuner access
-The player screen SHALL offer the tuner via the same floating, collapsible popup used on the tag detail screen, so a user can check pitch without leaving the player.
-The floating tuner MAY visually overlap the player's transport controls in the current layout; keeping them clear of each other is deferred to a later change and is not guaranteed here.
-
-#### Scenario: Opening the floating tuner on the player screen
-- **WHEN** a user taps the floating tuner's toggle on the player screen
-- **THEN** the tuner expands, the same way it does on the tag detail screen
-
 ### Requirement: Screen wake lock during playback
 While the loaded file is playing, the system SHALL request a screen wake lock to prevent the device display from dimming or locking.
 The wake lock SHALL be released when playback is paused or stopped, when the player screen is left, or when the platform revokes it while backgrounded — re-requesting it if the user returns to the foreground with playback still active.
@@ -172,10 +164,10 @@ Failure to acquire the wake lock (including lack of platform support) SHALL be h
 
 ### Requirement: Player screen layout
 The player screen SHALL present the playlist inline, always visible, without requiring the user to open a separate view, dialog, or panel to see or manage it.
-The screen SHALL be laid out as a fixed vertical stack sized to the visible viewport (minus the app's bottom tab bar), with three regions top to bottom: a header showing the screen title "Player", the track count, an Edit button (when there are tracks) and an add-files control; the scrollable list of tracks; and the player block containing the track name, waveform, minimap scrubber, transport controls, and playback adjustments.
+The screen SHALL be laid out as a fixed vertical stack sized to the visible viewport (minus the app's bottom tab bar and an open tuner panel), with three regions top to bottom: a header showing the screen title "Player", the track count, an Edit button (when there are tracks) and an add-files control; the scrollable list of tracks; and the player block containing the track name, waveform, minimap scrubber, transport controls, and playback adjustments.
 Only the track list SHALL scroll. The header and the player block SHALL keep their positions as the list scrolls, and the screen as a whole SHALL NOT scroll.
 The title SHALL match the size and position of the title on the Tags screen.
-The player block SHALL be a single raised panel and SHALL sit at the bottom of the screen, directly above the tab bar, so the transport controls fall within comfortable thumb reach.
+The player block SHALL be a single raised panel and SHALL sit at the bottom of the screen, directly above the tab bar or a tuner panel open there, so the transport controls fall within comfortable thumb reach.
 When the playlist is empty, the list region SHALL show the "playlist is empty" prompt and the player block SHALL be hidden.
 
 #### Scenario: Playlist is visible without opening anything
@@ -197,3 +189,57 @@ When the playlist is empty, the list region SHALL show the "playlist is empty" p
 #### Scenario: Adding the first track shows the player block
 - **WHEN** the user adds one or more files to a previously empty playlist
 - **THEN** the empty prompt is replaced by the track list and the player block appears with the first added track active and paused
+
+### Requirement: Pitch pipe button among the adjustments
+While the playlist has tracks, the player block SHALL offer the pitch pipe as a button with a pitch pipe icon at the end of the row with Speed, Balance and Mono, and no floating button SHALL be shown. The button SHALL have an accessible name, be at least 44 by 44 pixels, open and close the pitch pipe, and show whether it is open.
+
+#### Scenario: Opening and closing
+- **WHEN** a user activates the button twice
+- **THEN** the pitch pipe opens and the button looks pressed, and then the pitch pipe closes
+
+#### Scenario: Empty playlist
+- **WHEN** the playlist is empty, so there is no player block
+- **THEN** the pitch pipe is offered by the floating button (see `tuner/overlay`)
+
+#### Scenario: Install banner
+- **WHEN** a message or banner is shown above the tab bar in portrait
+- **THEN** the player block sits above it, so the adjustments and the pitch pipe button can be used
+
+### Requirement: Compact player on short screens
+On screens too short for the full player block, the block SHALL be arranged more compactly, with all of its controls still available. On a phone held sideways, the waveform and the transport controls SHALL be side by side. Small portrait phones SHALL use tighter spacing.
+
+#### Scenario: Phone held sideways
+- **WHEN** a track is active on a 667 by 320 or 844 by 390 pixel screen, with or without the tuner open and with or without the speed or balance control open
+- **THEN** the header and the whole player block are visible and do not overlap
+
+#### Scenario: Turning back to portrait
+- **WHEN** the user rotates the phone while a track plays
+- **THEN** the layout changes and the track keeps playing
+
+### Requirement: Player screen makes room for the tuner
+The player screen SHALL offer the tuner in the same panel as the other screens (see `tuner/overlay`), so a user can check pitch without leaving the player.
+While it is open, the screen SHALL make room for the panel instead of being covered: from the bottom in portrait and from the right in landscape. The header and the player block SHALL stay fully visible and usable.
+
+#### Scenario: Opening the tuner in portrait
+- **WHEN** a user opens the tuner on the player screen in portrait
+- **THEN** the player block moves up with the panel and the track list gets shorter
+
+#### Scenario: Opening the tuner in landscape
+- **WHEN** a user opens the tuner on the player screen in landscape
+- **THEN** the screen gets narrower, and the player block and the ends of the waveform stay visible beside the panel
+
+#### Scenario: Playback continues
+- **WHEN** a user opens or closes the tuner while a track plays
+- **THEN** the track keeps playing and its controls work throughout
+
+#### Scenario: Short phone
+- **WHEN** the tuner is open on a 320 by 568 pixel screen
+- **THEN** the header, the player block and the whole wheel are visible, even if hardly any of the track list is
+
+#### Scenario: Error while the tuner is open
+- **WHEN** files can't be added while the tuner is open, on a small phone in either orientation
+- **THEN** the error can be read and dismissed, and the whole player block stays visible
+
+#### Scenario: Closing the tuner
+- **WHEN** the user closes the tuner
+- **THEN** the track list gets its height back

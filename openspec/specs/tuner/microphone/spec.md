@@ -9,7 +9,7 @@ Covers the mic button, its default, how the choice is remembered, and what happe
 
 ### Requirement: Mic button on the panel
 The overlay SHALL show a button in the bottom right corner of the pitch wheel's area that turns the microphone on and off.
-The button SHALL be at least 44 by 44 pixels at the small panel size, SHALL scale with the panel, and SHALL NOT cover any part of the wheel's ring.
+The button SHALL be at least 44 by 44 pixels and SHALL NOT cover any part of the wheel's ring.
 
 #### Scenario: Turning the mic on
 - **WHEN** the mic is off and the user activates the mic button
@@ -20,7 +20,7 @@ The button SHALL be at least 44 by 44 pixels at the small panel size, SHALL scal
 - **THEN** the microphone is released, any tuning reading clears, and the overlay stays open as a pitch pipe
 
 #### Scenario: Wheel stays fully playable
-- **WHEN** the user presses any part of the wheel's ring, at either panel size
+- **WHEN** the user presses any part of the wheel's ring
 - **THEN** the note sounds and the mic button is not activated
 
 ### Requirement: Mic button shows its state
@@ -77,8 +77,8 @@ When the microphone is blocked, missing or unsupported, the overlay SHALL show t
 - **THEN** the message appears, and the app tries again the next time the overlay opens
 
 #### Scenario: Message near the tab bar
-- **WHEN** the message makes the panel taller while it sits at the bottom of the screen
-- **THEN** the panel moves up so it stays clear of the tab bar
+- **WHEN** the message appears
+- **THEN** the message, the whole wheel and the mic button are visible, and the tab bar is not covered
 
 #### Scenario: Closed while asking for permission
 - **WHEN** the user closes the overlay or turns the mic off before answering the permission prompt

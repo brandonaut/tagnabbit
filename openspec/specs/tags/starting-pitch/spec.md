@@ -6,25 +6,6 @@ Lets a singer hear a tag's key note from its detail page without opening the tun
 
 ## Requirements
 
-### Requirement: Starting pitch button
-The tag detail page SHALL show a floating button in the bottom right corner, labelled with a pitch pipe icon and the key note, whenever the tag has a key and the tuner is closed.
-
-#### Scenario: Tag has a key
-- **WHEN** a tag with a key is displayed
-- **THEN** the button shows the key note and has an accessible name
-
-#### Scenario: Tag has no key
-- **WHEN** a tag without a key is displayed
-- **THEN** no button is shown
-
-#### Scenario: Tuner is open
-- **WHEN** the user opens the tuner
-- **THEN** the button is hidden until the tuner is closed
-
-#### Scenario: Header and tab bar are hidden
-- **WHEN** the user hides the header and tab bar
-- **THEN** the button stays visible and moves down to the bottom of the screen
-
 ### Requirement: Sounds while held
 The button SHALL sound the key note, with the same tone, volume and octave as the tuner's pitch wheel, for as long as it is held, and SHALL NOT use the microphone.
 
@@ -39,3 +20,26 @@ The button SHALL sound the key note, with the same tone, volume and octave as th
 #### Scenario: User leaves
 - **WHEN** the user leaves the tag or the app goes to the background while the note sounds
 - **THEN** the note stops
+
+### Requirement: Starting pitch in the floating pill
+The tag detail page SHALL show a floating split pill in the bottom right corner whenever the tag has a key and the tuner is closed. Its left half, labelled with the key note, is the starting pitch button; its right half, with a pitch pipe icon, opens the tuner. The halves SHALL be visibly divided and each at least 44 by 44 pixels.
+
+#### Scenario: Tag has a key
+- **WHEN** a tag with a key is displayed
+- **THEN** the left half shows the key note, and both halves have their own accessible name
+
+#### Scenario: Tag has no key
+- **WHEN** a tag without a key is displayed
+- **THEN** only the pitch pipe button is shown, as a round button
+
+#### Scenario: Tuner is open
+- **WHEN** the user opens the tuner
+- **THEN** the pill is hidden until the tuner is closed
+
+#### Scenario: Header is hidden
+- **WHEN** the user hides the header
+- **THEN** the pill stays in place and fades (see `tuner/overlay`)
+
+#### Scenario: Halves act separately
+- **WHEN** the user presses and holds the left half, or taps the right half
+- **THEN** the left half only sounds the note, and the right half only opens the tuner
