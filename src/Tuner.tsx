@@ -412,8 +412,10 @@ export default function Tuner({ active }: Props) {
         return
       }
 
+      let stream: MediaStream | null = null
+      let ctx: AudioContext | null = null
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           // The browser enables all three by default. They are tuned for speech and are
           // hostile to sustained tones: gain control destabilizes the RMS floor, noise
           // suppression distorts held notes, and echo cancellation tries to subtract the
@@ -427,7 +429,7 @@ export default function Tuner({ active }: Props) {
           })
           return
         }
-        const ctx = new AudioContext()
+        ctx = new AudioContext()
         const source = ctx.createMediaStreamSource(stream)
         const analyser = ctx.createAnalyser()
         analyser.fftSize = FFT_SIZE
@@ -520,6 +522,13 @@ export default function Tuner({ active }: Props) {
         }
         animRef.current = requestAnimationFrame(tick)
       } catch (e) {
+        // Unless it got as far as `audioRef`, stop() doesn't know about it
+        stream?.getTracks().forEach((t) => {
+          t.stop()
+        })
+        if (ctx && ctx.state !== "closed") ctx.close()
+        // A newer start may already be listening
+        if (audioRef.current?.stream === stream) audioRef.current = null
         // The prompt was answered after the mic was turned off or the overlay closed
         if (isCancelled()) return
         const msg =
@@ -578,7 +587,7 @@ export default function Tuner({ active }: Props) {
   const detectedNoteIdx = pitch ? NOTE_NAMES.indexOf(pitch.note) : null
 
   return (
-    <div className="min-h-0 flex-1 px-2 pb-3 portrait:pt-0 landscape:py-2 landscape:pl-0 flex flex-col items-center justify-center gap-2 touch-none select-none">
+    <div className="min-h-0 flex-1 px-2 pb-3 landscape:py-2 landscape:pl-0 flex flex-col items-center justify-center gap-2 touch-none select-none">
       {/* Shrinks in height when space is short, which leaves the mic button clear of the ring */}
       <div className="relative w-60 shrink basis-60 min-h-0">
         <PitchWheel

@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react"
+import { publishHeight } from "./publishHeight"
 import {
   clampZoom,
   type Point,
@@ -59,15 +60,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
     const headerEl = headerRef.current?.querySelector("header")
     if (!headerEl) return
     // On the root element, because the pitch pipe keeps clear of the header too
-    const root = document.documentElement.style
-    const observer = new ResizeObserver(() => {
-      root.setProperty("--header-height", `${headerEl.offsetHeight}px`)
-    })
-    observer.observe(headerEl)
-    return () => {
-      observer.disconnect()
-      root.removeProperty("--header-height")
-    }
+    return publishHeight(headerEl, "--header-height")
   }, [])
 
   useEffect(() => {

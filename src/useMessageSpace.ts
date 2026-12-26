@@ -1,4 +1,5 @@
 import { type RefObject, useEffect } from "react"
+import { publishHeight } from "./publishHeight"
 
 const GAP_PX = 16
 
@@ -10,14 +11,6 @@ export function useMessageSpace(ref: RefObject<HTMLElement | null>, shown = true
   useEffect(() => {
     const message = ref.current
     if (!shown || !message) return
-    const root = document.documentElement.style
-    const observer = new ResizeObserver(() => {
-      root.setProperty("--message-space", `${message.offsetHeight + GAP_PX}px`)
-    })
-    observer.observe(message)
-    return () => {
-      observer.disconnect()
-      root.removeProperty("--message-space")
-    }
+    return publishHeight(message, "--message-space", GAP_PX)
   }, [ref, shown])
 }

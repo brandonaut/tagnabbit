@@ -205,7 +205,8 @@ export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpen
       </output>
 
       {showSpinner && (
-        <div className="fixed inset-0 flex items-center justify-center z-40">
+        // Lets presses through to the pitch pipe, which works while the sheet loads
+        <div className="fixed inset-0 flex items-center justify-center z-40 pointer-events-none">
           <Loader2
             className="animate-spin text-[var(--text-muted)]"
             size={32}

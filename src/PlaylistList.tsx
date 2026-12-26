@@ -1,6 +1,7 @@
 import { GripVertical, Music, Plus, Trash2, X } from "lucide-react"
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { PlaylistTrack } from "./cache/playerFile"
+import { publishHeight } from "./publishHeight"
 import { trackName } from "./trackName"
 
 interface PlaylistListProps {
@@ -42,6 +43,7 @@ export default function PlaylistList({
   onRowPointerUp,
 }: PlaylistListProps) {
   const rowRefs = useRef(new Map<string, HTMLLIElement>())
+  const headerRef = useRef<HTMLDivElement>(null)
   const prevRectsRef = useRef(new Map<string, DOMRect>())
   const [isDraggingOver, setIsDraggingOver] = useState(false)
   // Shows the reorder handles and remove buttons
@@ -76,6 +78,11 @@ export default function PlaylistList({
     prevRectsRef.current = newRects
   }, [tracks])
 
+  // Includes an error below the header. The pitch pipe leaves this height free.
+  useEffect(() => {
+    if (headerRef.current) return publishHeight(headerRef.current, "--player-header-height")
+  }, [])
+
   function handleFileInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
     if (files.length > 0) onFilesAdded(files)
@@ -91,56 +98,59 @@ export default function PlaylistList({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      {/* The title matches AppTitle's size and position on the Tags screen */}
-      <div className="shrink-0 h-[65px] flex items-center pl-4 pr-1.5 border-b border-[var(--border)]">
-        <h1 className="m-0 text-2xl font-bold">Player</h1>
-        {tracks.length > 0 && (
-          <span className="ml-2.5 mt-1 text-sm text-[var(--text-muted)]">
-            {tracks.length} {tracks.length === 1 ? "track" : "tracks"}
-          </span>
-        )}
-        <div className="ml-auto flex items-center text-[var(--accent)]">
+      <div ref={headerRef} className="relative shrink-0">
+        {/* The title matches AppTitle's size and position on the Tags screen */}
+        <div className="shrink-0 h-[65px] flex items-center pl-4 pr-1.5 border-b border-[var(--border)]">
+          <h1 className="m-0 text-2xl font-bold">Player</h1>
           {tracks.length > 0 && (
+            <span className="ml-2.5 mt-1 text-sm text-[var(--text-muted)]">
+              {tracks.length} {tracks.length === 1 ? "track" : "tracks"}
+            </span>
+          )}
+          <div className="ml-auto flex items-center text-[var(--accent)]">
+            {tracks.length > 0 && (
+              <button
+                type="button"
+                className={`h-11 px-3 py-0 text-sm font-semibold ${QUIET_FOCUS}`}
+                onClick={() => setIsEditing((v) => !v)}
+                aria-label={isEditing ? "Done editing playlist" : "Edit playlist"}
+              >
+                {isEditing ? "Done" : "Edit"}
+              </button>
+            )}
+            <label className="size-11 flex items-center justify-center rounded-lg cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-[var(--accent)]">
+              <Plus size={22} />
+              <input
+                type="file"
+                accept="audio/*"
+                multiple
+                className="sr-only"
+                aria-label="Add to playlist"
+                onChange={handleFileInputChange}
+              />
+            </label>
+          </div>
+        </div>
+
+        {errorMessage && (
+          <div
+            // Covers the header on phones held sideways, which have no height left for another row
+            className="flex items-center justify-between gap-2 px-4 py-2 text-sm low:absolute low:inset-0 low:bg-[var(--bg)]"
+            style={{ color: "var(--accent)" }}
+          >
+            <span>{errorMessage}</span>
             <button
               type="button"
-              className={`h-11 px-3 py-0 text-sm font-semibold ${QUIET_FOCUS}`}
-              onClick={() => setIsEditing((v) => !v)}
-              aria-label={isEditing ? "Done editing playlist" : "Edit playlist"}
+              className={BUTTON_RESET}
+              style={{ color: "var(--accent)" }}
+              onClick={onDismissError}
+              aria-label="Dismiss"
             >
-              {isEditing ? "Done" : "Edit"}
+              <X size={16} />
             </button>
-          )}
-          <label className="size-11 flex items-center justify-center rounded-lg cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-[var(--accent)]">
-            <Plus size={22} />
-            <input
-              type="file"
-              accept="audio/*"
-              multiple
-              className="sr-only"
-              aria-label="Add to playlist"
-              onChange={handleFileInputChange}
-            />
-          </label>
-        </div>
+          </div>
+        )}
       </div>
-
-      {errorMessage && (
-        <div
-          className="shrink-0 flex items-center justify-between gap-2 px-4 py-2 text-sm"
-          style={{ color: "var(--accent)" }}
-        >
-          <span>{errorMessage}</span>
-          <button
-            type="button"
-            className={BUTTON_RESET}
-            style={{ color: "var(--accent)" }}
-            onClick={onDismissError}
-            aria-label="Dismiss"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
 
       {/* biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop zone; the header file picker covers keyboard/non-drag use */}
       <div

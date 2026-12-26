@@ -76,7 +76,8 @@ It is icon-only, because four labels don't fit on a phone. It stays in place whi
 `low:` (landscape, at most 500px high) turns the block into a grid: the name and waveform on the left, the transport controls and an open adjustment on the right, and the adjustment row below both.
 `short:` (portrait, at most 620px high) only tightens the spacing.
 Both are CSS variants on the same markup, so rotating never remounts the player or its audio.
-The panel still needs the height that the header and block take, so `PlayerPage` publishes it as `--player-height`.
+The panel still needs the height that the header and block take, so they are published as `--player-header-height` and `--player-block-height`.
+An error about added files counts as part of the header. In `low:` it covers the header instead, because there is no height for another row.
 
 ### The grab handle is a button
 

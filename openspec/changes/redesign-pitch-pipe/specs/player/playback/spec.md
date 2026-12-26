@@ -48,6 +48,10 @@ While it is open, the screen SHALL make room for the panel instead of being cove
 - **WHEN** the tuner is open on a 320 by 568 pixel screen
 - **THEN** the header, the player block and the whole wheel are visible, even if hardly any of the track list is
 
+#### Scenario: Error while the tuner is open
+- **WHEN** files can't be added while the tuner is open, on a small phone in either orientation
+- **THEN** the error can be read and dismissed, and the whole player block stays visible
+
 #### Scenario: Closing the tuner
 - **WHEN** the user closes the tuner
 - **THEN** the track list gets its height back

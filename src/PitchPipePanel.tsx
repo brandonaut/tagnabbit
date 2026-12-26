@@ -118,8 +118,8 @@ export default function PitchPipePanel({ state, aboveTabBar, onClose, onClosed }
         ${
           aboveTabBar
             ? // Slightly less than the tab bar's height, so the two meet without a gap
-              "bottom-[calc(3.5rem+env(safe-area-inset-bottom))] portrait:max-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-var(--player-height,0px))]"
-            : "bottom-0 pb-[env(safe-area-inset-bottom)] portrait:max-h-dvh"
+              "bottom-[calc(3.5rem+env(safe-area-inset-bottom))] portrait:max-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-env(safe-area-inset-top)-var(--player-header-height,0px)-var(--player-block-height,0px))]"
+            : "bottom-0 pb-[env(safe-area-inset-bottom)] portrait:max-h-[calc(100dvh-env(safe-area-inset-top))]"
         }
         ${drag === null ? "transition-[translate] duration-[280ms] ease-out motion-reduce:transition-none" : ""}
         ${open ? "" : "[translate:var(--away)]"}`}

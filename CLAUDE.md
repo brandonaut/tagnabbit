@@ -40,7 +40,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 
 ### Pitch pipe panel
 
-The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space` and `--player-height`.
+The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height` and `--player-block-height`.
 
 ### Zoom
 
@@ -65,6 +65,7 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/install.ts`           | Whether and how the app can be installed; opens the install prompt (with tests)   |
 | `src/InstallBanner.tsx`    | Install banner above the tab bar on Tags and Player, until dismissed              |
 | `src/useMessageSpace.ts`   | Publishes the height of the message or banner above the tab bar                   |
+| `src/publishHeight.ts`     | Keeps a CSS variable at an element's height, for sizes that are shared            |
 | `src/InstallSteps.tsx`     | iPhone and iPad install steps, with a favorites export if there are any           |
 | `src/MenuDrawer.tsx`       | App menu: install, refresh tags, favorites transfer, theme, release notes, links  |
 | `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |

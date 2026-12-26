@@ -13,6 +13,7 @@ import PitchPipeButton from "./PitchPipeButton"
 import PitchPipeIcon from "./PitchPipeIcon"
 import type { PanelState } from "./PitchPipePanel"
 import PlaylistList from "./PlaylistList"
+import { publishHeight } from "./publishHeight"
 import { trackName } from "./trackName"
 import { useWakeLock } from "./useWakeLock"
 
@@ -37,8 +38,6 @@ const SWIPE_REMOVE_THRESHOLD_PX = 80
 // browser as a list scroll.
 const SWIPE_DIRECTION_LOCK_PX = 10
 const DEFAULT_ROW_HEIGHT_PX = 50
-// The bar with the title above the track list
-const PLAYLIST_HEADER_PX = 65
 // The previous-track control restarts the current track below this many elapsed
 // seconds; past it, the first press restarts the track instead of switching tracks.
 const PREV_TRACK_THRESHOLD_SECONDS = 3
@@ -267,20 +266,12 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
     if (panel === "closing") pitchPipeRef.current?.focus({ preventScroll: true })
   }, [panel])
 
-  // Publishes the least height this screen needs, for the pitch pipe to leave free
+  // For the pitch pipe to leave free, along with the header that PlaylistList publishes
   // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM (re)mount, not read directly in the effect body
   useEffect(() => {
     const block = playerBlockRef.current
     if (!block) return
-    const root = document.documentElement.style
-    const observer = new ResizeObserver(() => {
-      root.setProperty("--player-height", `${PLAYLIST_HEADER_PX + block.offsetHeight}px`)
-    })
-    observer.observe(block)
-    return () => {
-      observer.disconnect()
-      root.removeProperty("--player-height")
-    }
+    return publishHeight(block, "--player-block-height")
   }, [activeTrack])
 
   // Built once, the first time a track loads, and reused for every later track

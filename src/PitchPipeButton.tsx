@@ -44,10 +44,10 @@ export default function PitchPipeButton({
       <button
         ref={openRef}
         type="button"
-        className={`h-full p-0 flex items-center justify-center [&:not(:focus-visible)]:outline-none ${
+        className={`h-full w-13 p-0 flex items-center justify-center [&:not(:focus-visible)]:outline-none ${
           note
-            ? "w-13 pr-1 rounded-l-none rounded-r-full border-0 border-l border-l-[var(--accent)]/35"
-            : "w-13 rounded-full"
+            ? "pr-1 rounded-l-none rounded-r-full border-0 border-l border-l-[var(--accent)]/35"
+            : "rounded-full"
         }`}
         onClick={onOpen}
         aria-label="Open pitch pipe"
