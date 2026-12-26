@@ -1,13 +1,13 @@
 import { ArrowLeft, Loader2 } from "lucide-react"
-import { type ComponentProps, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import type { Tag } from "./api/tags"
 import { getSheetMusic } from "./cache/sheetMusic"
 import { goBack } from "./hashLocation"
 import PdfViewer from "./PdfViewer"
+import PitchPipeButton from "./PitchPipeButton"
+import type { PanelState } from "./PitchPipePanel"
 import { resolveTag } from "./resolveTag"
-import StartingPitch from "./StartingPitch"
 import { shareTag } from "./shareTag"
-import TabBar from "./TabBar"
 import TagHeader from "./TagHeader"
 import { useWakeLock } from "./useWakeLock"
 import ZoomableSheet from "./ZoomableSheet"
@@ -16,10 +16,11 @@ interface Props {
   id: string
   favorites: Record<string, Tag>
   onToggleFavorite: (tag: Tag) => void
-  tabBar: ComponentProps<typeof TabBar>
+  panel: PanelState
+  onOpenPanel: () => void
 }
 
-export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Props) {
+export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpenPanel }: Props) {
   const [tag, setTag] = useState<Tag | null>(null)
   const [tagState, setTagState] = useState<"loading" | "found" | "not-found">("loading")
   const favorited = tag ? !!favorites[tag.id] : false
@@ -195,7 +196,7 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
       />
 
       {/* Always mounted so screen readers announce the message when it appears */}
-      <output className="fixed left-0 right-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none">
+      <output className="fixed left-0 right-0 bottom-[calc(5rem+env(safe-area-inset-bottom)+var(--panel-bottom,0px))] z-[60] flex justify-center pointer-events-none">
         {shareMessage && (
           <span className="py-2 px-3 rounded border border-[var(--border)] bg-[var(--bg-surface)] text-[0.9rem] shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
             {shareMessage.text}
@@ -213,10 +214,13 @@ export default function TagPage({ id, favorites, onToggleFavorite, tabBar }: Pro
         </div>
       )}
 
-      {/* The tuner opens in the same corner, and its wheel can play the note too */}
-      {!tabBar.tunerOpen && <StartingPitch tagKey={tag.key} aboveTabBar={uiVisible} />}
-
-      <TabBar {...tabBar} hidden={!uiVisible} />
+      <PitchPipeButton
+        panel={panel}
+        onOpen={onOpenPanel}
+        tagKey={tag.key}
+        aboveTabBar={false}
+        faded={!uiVisible}
+      />
     </div>
   )
 }

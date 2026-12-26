@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react"
+import { type ReactNode, useEffect, useRef } from "react"
 import {
   clampZoom,
   type Point,
@@ -40,6 +40,7 @@ interface Props {
 /** Scroll area for the sheet music, where pinching zooms the sheet and nothing else. */
 export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable, onTap }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
@@ -57,18 +58,24 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
   useEffect(() => {
     const headerEl = headerRef.current?.querySelector("header")
     if (!headerEl) return
+    // On the root element, because the pitch pipe keeps clear of the header too
+    const root = document.documentElement.style
     const observer = new ResizeObserver(() => {
-      scrollerRef.current?.style.setProperty("--header-height", `${headerEl.offsetHeight}px`)
+      root.setProperty("--header-height", `${headerEl.offsetHeight}px`)
     })
     observer.observe(headerEl)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      root.removeProperty("--header-height")
+    }
   }, [])
 
   useEffect(() => {
     const scroller = scrollerRef.current
+    const content = contentRef.current
     const area = areaRef.current
     const sheetEl = sheetRef.current
-    if (!zoomable || !scroller || !area || !sheetEl) return
+    if (!zoomable || !scroller || !content || !area || !sheetEl) return
 
     let zoom = 1
     let pinch: Pinch | null = null
@@ -84,6 +91,8 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           viewHeight: scroller!.clientHeight,
           spaceAbove: headerRef.current?.querySelector("header")?.offsetHeight ?? 0,
           areaHeight: scroller!.offsetHeight,
+          spaceBelow: Number.parseFloat(getComputedStyle(content!).paddingBottom),
+          spaceRight: Number.parseFloat(getComputedStyle(area!).paddingRight),
           fitHeight: sheetEl!.offsetHeight / zoom,
         },
         view: { zoom, scrollLeft: scroller!.scrollLeft, scrollTop: scroller!.scrollTop },
@@ -247,8 +256,11 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
       className={hasSheet ? "h-dvh overflow-auto outline-none [touch-action:pan-x_pan-y]" : ""}
     >
       <div
-        className={hasSheet ? "w-[calc(var(--sheet-zoom,1)*100%)]" : ""}
-        style={{ paddingBottom: SPACE_BELOW_SHEET } as CSSProperties}
+        ref={contentRef}
+        className={hasSheet ? "w-[calc(var(--sheet-zoom,1)*100%+var(--panel-right,0px))]" : ""}
+        style={{
+          paddingBottom: `max(${SPACE_BELOW_SHEET}px, calc(var(--panel-bottom, 0px) + 1rem))`,
+        }}
       >
         {/* As wide as the screen and pinned to its top. An open menu has to cover everything else
             on the page. */}
@@ -256,7 +268,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           ref={headerRef}
           className={
             hasSheet
-              ? "sticky top-0 left-0 z-50 h-0 w-[calc(100%/var(--sheet-zoom,1))] has-[[role=menu]]:z-[100]"
+              ? "sticky top-0 left-0 z-50 h-0 w-[calc((100%-var(--panel-right,0px))/var(--sheet-zoom,1))] has-[[role=menu]]:z-[100]"
               : ""
           }
         >
@@ -267,7 +279,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           // biome-ignore lint/a11y/noStaticElementInteractions: tap-to-toggle UI overlay
           <div
             ref={areaRef}
-            className="min-h-dvh flex flex-col items-center"
+            className="min-h-dvh pr-(--panel-right) flex flex-col items-center"
             onClick={() => {
               if (!ignoreClickRef.current) onTap()
             }}

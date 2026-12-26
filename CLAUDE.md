@@ -36,7 +36,11 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 
 ### Navigation
 
-Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner (labeled "Pitch pipe" in the app, with its mic off by default) and the app menu are overlays, not routes; `App` renders one of each and the tab bar opens them. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
+Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) that keeps the query string inside the hash, e.g. `#/tags?view=all&q=heart`. Routes are `/tags`, `/player` and `/tag/:id`; the old `/search` and `/favorites` redirect to `/tags`. The tuner (labeled "Pitch pipe" in the app, with its mic off by default) and the app menu are overlays, not routes; `App` renders one of each. A floating button opens the pitch pipe, except on the Player screen, where a button next to Speed, Balance and Mono does; the tab bar, which tag pages don't have, opens the menu. The view, search query and filters live in the URL; only the Surprise Me sample is stashed in history state so the back button restores it. The last view the user chose is remembered. `navigate` marks history entries that have an earlier in-app screen, so `goBack()` can fall back to `/tags` when the app was opened directly on a tag.
+
+### Pitch pipe panel
+
+The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space` and `--player-height`.
 
 ### Zoom
 
@@ -46,18 +50,21 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 
 | File                       | Purpose                                                                           |
 | -------------------------- | --------------------------------------------------------------------------------- |
-| `src/App.tsx`              | Routes, favorites state, tuner overlay and app menu                               |
+| `src/App.tsx`              | Routes, favorites state, pitch pipe panel and app menu                            |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
 | `src/ZoomableSheet.tsx`    | Scroll area for the sheet music; pinching zooms the sheet and nothing else        |
 | `src/sheetZoom.ts`         | Zoom limits, anchoring and canvas size limits for the sheet music (with tests)    |
 | `src/PdfViewer.tsx`        | Draws PDF pages, and redraws those in or near view for the current zoom           |
-| `src/StartingPitch.tsx`    | Floating tag page button that sounds the key note while held                      |
-| `src/Tuner.tsx`            | Pitch pipe overlay: the note wheel, plus tuning when its mic button is on         |
+| `src/PitchPipeButton.tsx`  | Floating button that opens the pitch pipe; a split pill on tags with a key        |
+| `src/StartingPitch.tsx`    | Left half of that pill, which sounds the key note while held                      |
+| `src/PitchPipePanel.tsx`   | The sliding panel around the tuner: its edge, grab handle, focus and size         |
+| `src/Tuner.tsx`            | Contents of the panel: the note wheel, plus tuning when its mic button is on      |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
 | `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
 | `src/install.ts`           | Whether and how the app can be installed; opens the install prompt (with tests)   |
 | `src/InstallBanner.tsx`    | Install banner above the tab bar on Tags and Player, until dismissed              |
+| `src/useMessageSpace.ts`   | Publishes the height of the message or banner above the tab bar                   |
 | `src/InstallSteps.tsx`     | iPhone and iPad install steps, with a favorites export if there are any           |
 | `src/MenuDrawer.tsx`       | App menu: install, refresh tags, favorites transfer, theme, release notes, links  |
 | `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |

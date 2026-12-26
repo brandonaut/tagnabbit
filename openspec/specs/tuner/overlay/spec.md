@@ -1,6 +1,6 @@
 ## Purpose
 
-Defines the single app-owned tuner overlay: one instance available on every screen, how it is opened and closed from the tab bar, its non-persistent open state, its microphone lifecycle, the fixed bottom-right corner it opens in every time at the screen's default size, its semi-transparent rendering, its viewport clamping that keeps it clear of the tab bar, and how it is repositioned by dragging without disturbing the pitch wheel's own gestures.
+Defines the single app-owned tuner overlay: one instance available on every screen, the floating button that opens it, the panel that slides in from an edge of the screen and how it closes, its non-persistent open state, its microphone lifecycle, and how content it covers can still be reached.
 
 ## Requirements
 

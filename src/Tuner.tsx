@@ -1,6 +1,5 @@
-import { GripHorizontal, Maximize2, Mic, MicOff, Minimize2 } from "lucide-react"
+import { Mic, MicOff } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useLocation } from "wouter"
 import { getTunerMic, saveTunerMic } from "./cache/tunerMic"
 import { wedgeColor } from "./noteColors"
 import { NOTE_DISPLAY, NOTE_FREQUENCIES, NOTE_NAMES, primaryNoteName } from "./notes"
@@ -34,7 +33,6 @@ import {
   semitoneToNote,
   type Target,
 } from "./tuner/tuning"
-import { clampToViewport, defaultTunerPosition, TAB_BAR_PX } from "./tunerPlacement"
 
 // Names of the held notes, in rows small enough to fit the wheel's center
 function heldNoteRows(noteIdxs: Set<number>): { rows: string[]; fontSize: number } {
@@ -105,8 +103,12 @@ function PitchWheel({
     const svg = svgRef.current
     if (!svg) return { x: 0, y: 0 }
     const rect = svg.getBoundingClientRect()
-    const scale = 160 / rect.width
-    return { x: (e.clientX - rect.left) * scale, y: (e.clientY - rect.top) * scale }
+    // The wheel is centered in its box, which is wider than tall when space is short
+    const scale = 160 / Math.min(rect.width, rect.height)
+    return {
+      x: CX + (e.clientX - rect.left - rect.width / 2) * scale,
+      y: CY + (e.clientY - rect.top - rect.height / 2) * scale,
+    }
   }
 
   function handlePointerDown(noteIdx: number, e: React.PointerEvent<SVGPathElement>) {
@@ -138,8 +140,7 @@ function PitchWheel({
     <svg
       ref={svgRef}
       viewBox="0 0 160 160"
-      width={240}
-      height={240}
+      className="block size-full"
       aria-label="Pitch wheel"
       onContextMenu={(e) => e.preventDefault()}
       style={{
@@ -335,42 +336,15 @@ const JUMP_CENTS = 70
 const HYSTERESIS_CENTS = 5
 const SILENCE_HOLD_MS = 300
 
-// Rough small-panel footprint, only used to place the overlay before it has mounted and
-// measured itself; the mount-time clamp corrects it against the real size.
-const EST_PANEL = { w: 258, h: 284 }
-const LARGE_SCALE = 1.4
-
-// The large panel shrinks on phones too narrow to show all of it
-function panelScale(size: "small" | "large", viewportW: number): number {
-  return size === "large" ? Math.max(1, Math.min(LARGE_SCALE, viewportW / EST_PANEL.w)) : 1
+interface Props {
+  // False while the panel slides out, when sound and listening have already stopped
+  active: boolean
 }
 
-export default function Tuner() {
+export default function Tuner({ active }: Props) {
   const [micOn, setMicOn] = useState(getTunerMic)
   const [pitch, setPitch] = useState<PitchInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // Read once on open: leaving the screen closes the overlay
-  const [location] = useLocation()
-  const [size, setSize] = useState<"small" | "large">(() =>
-    location === "/tags" ? "large" : "small",
-  )
-  const [viewportW, setViewportW] = useState(window.innerWidth)
-  const [pos, setPos] = useState(() => {
-    const initialScale = panelScale(size, viewportW)
-    return defaultTunerPosition(EST_PANEL.w * initialScale, EST_PANEL.h * initialScale, TAB_BAR_PX)
-  })
-  const panelRef = useRef<HTMLDivElement>(null)
-  const dragRef = useRef<{ pointerId: number; offsetX: number; offsetY: number } | null>(null)
-
-  // How much the bottom tab bar currently intrudes into the viewport. Zero on the tag
-  // detail screen when the immersive chrome is hidden and the bar is translated off — so
-  // the overlay can then be dragged all the way to the bottom edge.
-  const bottomReserve = useCallback(() => {
-    const nav = document.querySelector<HTMLElement>("nav[data-tabbar]")
-    if (!nav) return TAB_BAR_PX
-    return Math.max(0, window.innerHeight - nav.getBoundingClientRect().top)
-  }, [])
-
   // The displayed target is sticky so the note name has hysteresis at wedge edges rather
   // than depending on frames agreeing with each other.
   const displayedTargetRef = useRef<Target | null>(null)
@@ -420,13 +394,14 @@ export default function Tuner() {
   }, [resetSmoothing])
 
   useEffect(() => {
+    if (!active) return
     return () => {
       for (const audio of gesturesAudioRef.current.values()) {
         audio.stop()
       }
       gesturesAudioRef.current.clear()
     }
-  }, [])
+  }, [active])
 
   const start = useCallback(
     async (isCancelled: () => boolean) => {
@@ -559,14 +534,14 @@ export default function Tuner() {
   )
 
   useEffect(() => {
-    if (!micOn) return
+    if (!micOn || !active) return
     let cancelled = false
     start(() => cancelled)
     return () => {
       cancelled = true
       stop()
     }
-  }, [micOn, start, stop])
+  }, [active, micOn, start, stop])
 
   function toggleMic() {
     if (micOn) saveTunerMic(false)
@@ -602,156 +577,51 @@ export default function Tuner() {
   const centsColor = pitch ? (absC <= 10 ? "#4ade80" : absC <= 25 ? "#facc15" : "#f87171") : "#888"
   const detectedNoteIdx = pitch ? NOTE_NAMES.indexOf(pitch.note) : null
 
-  const scale = panelScale(size, viewportW)
-
-  useEffect(() => {
-    const update = () => setViewportW(window.innerWidth)
-    window.addEventListener("resize", update)
-    return () => window.removeEventListener("resize", update)
-  }, [])
-
-  // `error` is a trigger, not a value read: its message makes the panel taller
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger-only dependency
-  useEffect(() => {
-    function clampNow() {
-      const el = panelRef.current
-      if (!el) return
-      const clamped = clampToViewport(
-        { x: pos.x, y: pos.y },
-        el.offsetWidth * scale,
-        el.offsetHeight * scale,
-        bottomReserve(),
-      )
-      if (clamped.x !== pos.x || clamped.y !== pos.y) setPos(clamped)
-    }
-    clampNow()
-    window.addEventListener("resize", clampNow)
-    // Re-clamp as the tab bar slides in/out with the tag detail immersive chrome, so a
-    // panel parked at the bottom isn't left under the bar when it returns.
-    const nav = document.querySelector("nav[data-tabbar]")
-    const io = nav ? new IntersectionObserver(clampNow, { threshold: [0, 0.5, 1] }) : null
-    if (nav && io) io.observe(nav)
-    return () => {
-      window.removeEventListener("resize", clampNow)
-      io?.disconnect()
-    }
-  }, [pos.x, pos.y, scale, bottomReserve, error])
-
-  function handleDragStart(e: React.PointerEvent<HTMLDivElement>) {
-    if ((e.target as HTMLElement).closest("button")) return
-    const el = panelRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    dragRef.current = {
-      pointerId: e.pointerId,
-      offsetX: e.clientX - rect.left,
-      offsetY: e.clientY - rect.top,
-    }
-  }
-
-  function handleDragMove(e: React.PointerEvent<HTMLDivElement>) {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== e.pointerId) return
-    const el = panelRef.current
-    if (!el) return
-    setPos(
-      clampToViewport(
-        { x: e.clientX - drag.offsetX, y: e.clientY - drag.offsetY },
-        el.offsetWidth * scale,
-        el.offsetHeight * scale,
-        bottomReserve(),
-      ),
-    )
-  }
-
-  function handleDragEnd(e: React.PointerEvent<HTMLDivElement>) {
-    if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null
-  }
-
   return (
-    <div
-      ref={panelRef}
-      className="fixed z-50 flex flex-col rounded-lg overflow-hidden"
-      style={{
-        left: pos.x,
-        top: pos.y,
-        transform: `scale(${scale})`,
-        transformOrigin: "top left",
-        transition: "transform 0.2s ease-out",
-        background: "var(--bg-surface)",
-        border: "1px solid var(--border)",
-        opacity: 0.82,
-      }}
-    >
-      <div
-        className="flex items-center justify-between px-1.5 py-1 select-none"
-        style={{ borderBottom: "1px solid var(--border)", cursor: "move", touchAction: "none" }}
-        onPointerDown={handleDragStart}
-        onPointerMove={handleDragMove}
-        onPointerUp={handleDragEnd}
-        onPointerCancel={handleDragEnd}
-      >
-        <GripHorizontal size={14} style={{ color: "var(--text-muted)" }} />
+    <div className="min-h-0 flex-1 px-2 pb-3 portrait:pt-0 landscape:py-2 landscape:pl-0 flex flex-col items-center justify-center gap-2 touch-none select-none">
+      {/* Shrinks in height when space is short, which leaves the mic button clear of the ring */}
+      <div className="relative w-60 shrink basis-60 min-h-0">
+        <PitchWheel
+          detectedNoteIdx={detectedNoteIdx}
+          cents={pitch?.cents ?? 0}
+          angleOffset={pitch?.angleOffset ?? 0}
+          color={centsColor}
+          noteName={detectedNoteIdx === null ? null : primaryNoteName(detectedNoteIdx)}
+          octave={pitch?.octave ?? null}
+          onPlayStart={handlePlayStart}
+          onNoteChange={handleNoteChange}
+          onPlayStop={handlePlayStop}
+        />
+        {/* In the corner the round wheel leaves empty, clear of the ring */}
         <button
           type="button"
-          className="p-1 bg-transparent border-transparent"
-          style={{ color: "var(--text-muted)" }}
-          onClick={() => setSize((v) => (v === "large" ? "small" : "large"))}
-          aria-label={size === "large" ? "Shrink pitch pipe" : "Enlarge pitch pipe"}
-          title={size === "large" ? "Shrink pitch pipe" : "Enlarge pitch pipe"}
+          className="absolute -right-0.5 -bottom-0.5 size-11 p-0 flex items-center justify-center rounded-full [&:not(:focus-visible)]:outline-none"
+          style={
+            micOn
+              ? { background: "var(--accent)", color: "var(--on-accent)" }
+              : {
+                  background: "var(--bg)",
+                  color: "var(--text-muted)",
+                  borderColor: "var(--border)",
+                }
+          }
+          onClick={toggleMic}
+          aria-pressed={micOn}
+          aria-label="Show tuning"
+          title="Show tuning"
         >
-          {size === "large" ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          {micOn ? <Mic size={20} /> : <MicOff size={20} />}
         </button>
       </div>
-
-      <div
-        className="p-2 flex flex-col items-center gap-1"
-        style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}
-      >
-        <div className="relative">
-          <PitchWheel
-            detectedNoteIdx={detectedNoteIdx}
-            cents={pitch?.cents ?? 0}
-            angleOffset={pitch?.angleOffset ?? 0}
-            color={centsColor}
-            noteName={detectedNoteIdx === null ? null : primaryNoteName(detectedNoteIdx)}
-            octave={pitch?.octave ?? null}
-            onPlayStart={handlePlayStart}
-            onNoteChange={handleNoteChange}
-            onPlayStop={handlePlayStop}
-          />
-          {/* In the corner the round wheel leaves empty, clear of the ring */}
-          <button
-            type="button"
-            className="absolute -right-0.5 -bottom-0.5 size-11 p-0 flex items-center justify-center rounded-full [&:not(:focus-visible)]:outline-none"
-            style={
-              micOn
-                ? { background: "var(--accent)", color: "var(--on-accent)" }
-                : {
-                    background: "var(--bg)",
-                    color: "var(--text-muted)",
-                    borderColor: "var(--border)",
-                  }
-            }
-            onClick={toggleMic}
-            aria-pressed={micOn}
-            aria-label="Show tuning"
-            title="Show tuning"
-          >
-            {micOn ? <Mic size={20} /> : <MicOff size={20} />}
-          </button>
+      {error && (
+        <div
+          role="alert"
+          className="shrink-0 text-xs text-center max-w-60"
+          style={{ color: "#f87171" }}
+        >
+          {error}
         </div>
-        {error && (
-          <div
-            role="alert"
-            className="text-xs text-center max-w-[12rem]"
-            style={{ color: "#f87171" }}
-          >
-            {error}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }

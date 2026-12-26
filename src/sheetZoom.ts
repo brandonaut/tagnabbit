@@ -1,7 +1,7 @@
 export const MIN_ZOOM = 1
 export const MAX_ZOOM = 4
 
-// Space below the sheet, so its end can be scrolled clear of the tab bar
+// Space below the sheet, so its end can be scrolled clear of the pitch pipe button
 export const SPACE_BELOW_SHEET = 80
 
 // iOS Safari draws nothing on a canvas above 16,777,216 pixels
@@ -23,6 +23,9 @@ export interface SheetLayout {
   spaceAbove: number
   // Height a shorter sheet is centered in
   areaHeight: number
+  // Space after the sheet that can be scrolled into view, so an open pitch pipe doesn't cover its end
+  spaceBelow: number
+  spaceRight: number
   // Height of the sheet at 1x, where it is as wide as the view
   fitHeight: number
 }
@@ -63,10 +66,10 @@ export function zoomView(
   const top =
     (view.scrollTop + from.y - sheetTop(layout, view.zoom)) * ratio + sheetTop(layout, next) - to.y
   const sheetBottom = sheetTop(layout, next) + layout.fitHeight * next
-  const contentHeight = Math.max(layout.areaHeight, sheetBottom) + SPACE_BELOW_SHEET
+  const contentHeight = Math.max(layout.areaHeight, sheetBottom) + layout.spaceBelow
   return {
     zoom: next,
-    scrollLeft: clamp(left, 0, layout.viewWidth * (next - 1)),
+    scrollLeft: clamp(left, 0, layout.viewWidth * (next - 1) + layout.spaceRight),
     scrollTop: clamp(top, 0, Math.max(0, contentHeight - layout.viewHeight)),
   }
 }

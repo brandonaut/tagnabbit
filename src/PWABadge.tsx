@@ -1,13 +1,17 @@
 import { useRegisterSW } from "virtual:pwa-register/react"
-import { type ReactNode, useEffect } from "react"
+import { type ReactNode, useEffect, useRef } from "react"
+import { useMessageSpace } from "./useMessageSpace"
 import { RELEASE_URL } from "./version"
 
 interface Props {
   // Shares the spot above the tab bar with the messages here; null when not wanted
   installBanner: ReactNode
+  // Holds all messages back, for as long as the pitch pipe is in their place
+  hidden: boolean
 }
 
-function PWABadge({ installBanner }: Props) {
+function PWABadge({ installBanner, hidden }: Props) {
+  const messageRef = useRef<HTMLDivElement>(null)
   // check for updates every hour
   const period = 60 * 60 * 1000
 
@@ -42,12 +46,19 @@ function PWABadge({ installBanner }: Props) {
     if (showBanner && offlineReady) setOfflineReady(false)
   }, [showBanner, offlineReady, setOfflineReady])
 
+  const showMessage = !hidden && !showBanner && (offlineReady || needRefresh)
+  useMessageSpace(messageRef, showMessage)
+
+  if (hidden) return null
   if (showBanner) return installBanner
 
   return (
     <div role="alert" aria-labelledby="toast-message">
-      {(offlineReady || needRefresh) && (
-        <div className="fixed right-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] m-4 p-3 border border-[var(--border)] rounded z-[60] text-left shadow-[3px_4px_5px_0_rgba(0,0,0,0.4)] bg-[var(--bg-surface)] text-[var(--text)]">
+      {showMessage && (
+        <div
+          ref={messageRef}
+          className="fixed right-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] m-4 p-3 border border-[var(--border)] rounded z-[60] text-left shadow-[3px_4px_5px_0_rgba(0,0,0,0.4)] bg-[var(--bg-surface)] text-[var(--text)]"
+        >
           <div className="mb-2">
             {offlineReady ? (
               <span id="toast-message">App ready to work offline</span>

@@ -3,6 +3,10 @@
 /* data-theme is set by src/theme.ts, and before the first paint by index.html */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Screens too short for the full player: phones held sideways, and small phones held upright */
+@custom-variant low (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant short (@media (orientation: portrait) and (max-height: 620px));
+
 @layer base {
   :root {
     font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;

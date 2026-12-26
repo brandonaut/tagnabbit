@@ -1,7 +1,7 @@
 ## Purpose
 
-The `Tuner` panel supports two overall sizes, small and large, toggled via a corner button.
-This spec defines the two size states, how the panel scales in place, and the per-screen default the overlay opens at every time (it is a drag-positioned, non-persistent overlay — see `tuner/overlay`).
+Defines the size of the tuner panel and its pitch wheel, and how they adapt to screens that are too small for it.
+Where the panel sits and how it opens and closes is defined in `tuner/overlay`.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gives the user one app-wide menu, reachable from every main screen, for items that belong to the app rather than to the current screen: the tag cache, favorites transfer, release notes and project links.
+Gives the user one app-wide menu, reachable from the tags and player screens, for items that belong to the app rather than to the current screen: the tag cache, favorites transfer, release notes and project links.
 
 ## Requirements
 

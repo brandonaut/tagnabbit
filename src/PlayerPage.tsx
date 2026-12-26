@@ -9,6 +9,9 @@ import {
   reorderTracks,
   setGlobalState,
 } from "./cache/playerFile"
+import PitchPipeButton from "./PitchPipeButton"
+import PitchPipeIcon from "./PitchPipeIcon"
+import type { PanelState } from "./PitchPipePanel"
 import PlaylistList from "./PlaylistList"
 import { trackName } from "./trackName"
 import { useWakeLock } from "./useWakeLock"
@@ -34,6 +37,8 @@ const SWIPE_REMOVE_THRESHOLD_PX = 80
 // browser as a list scroll.
 const SWIPE_DIRECTION_LOCK_PX = 10
 const DEFAULT_ROW_HEIGHT_PX = 50
+// The bar with the title above the track list
+const PLAYLIST_HEADER_PX = 65
 // The previous-track control restarts the current track below this many elapsed
 // seconds; past it, the first press restarts the track instead of switching tracks.
 const PREV_TRACK_THRESHOLD_SECONDS = 3
@@ -154,10 +159,16 @@ function drawWaveform(
 function adjustmentButton(changed: boolean, open: boolean): string {
   const color = changed ? "bg-[var(--accent)]/10 text-[var(--accent)]" : ""
   const border = changed || open ? "border-[var(--accent)]" : "border-[var(--border)]"
-  return `flex-1 min-h-11 px-2 py-0 rounded-[10px] text-sm font-semibold whitespace-nowrap tabular-nums ${color} ${border} ${QUIET_FOCUS}`
+  return `flex-1 min-h-11 px-2 max-[360px]:px-1 py-0 rounded-[10px] text-sm max-[360px]:text-[13px] font-semibold whitespace-nowrap tabular-nums ${color} ${border} ${QUIET_FOCUS}`
 }
 
-export default function PlayerPage() {
+interface Props {
+  panel: PanelState
+  onOpenPanel: () => void
+  onClosePanel: () => void
+}
+
+export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) {
   const [playlist, setPlaylist] = useState<PlaylistTrack[]>([])
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null)
   const [addTracksError, setAddTracksError] = useState<string | null>(null)
@@ -177,6 +188,8 @@ export default function PlayerPage() {
 
   const audioRef = useRef<HTMLAudioElement>(null)
   const fileNameBoxRef = useRef<HTMLDivElement>(null)
+  const playerBlockRef = useRef<HTMLDivElement>(null)
+  const pitchPipeRef = useRef<HTMLButtonElement>(null)
   const fileNameTextRef = useRef<HTMLSpanElement>(null)
   const objectUrlRef = useRef<string | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
@@ -225,7 +238,7 @@ export default function PlayerPage() {
   }, [mono])
 
   // Measure whether the track name overflows its box, so it only scrolls when
-  // it actually needs to — recheck on track change and on viewport resize.
+  // it actually needs to — recheck on track change and when the box is resized.
   // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM remeasure, not read directly in the effect body
   useEffect(() => {
     function measure() {
@@ -235,15 +248,40 @@ export default function PlayerPage() {
         setMarqueeDistance(0)
         return
       }
-      const distance = text.scrollWidth - box.clientWidth
+      // Without the gap between the copies, which is only there while it scrolls
+      const gap = Number.parseFloat(getComputedStyle(text).paddingRight)
+      const distance = text.scrollWidth - gap - box.clientWidth
       setMarqueeDistance(distance > 0 ? distance : 0)
     }
     measure()
-    window.addEventListener("resize", measure)
-    return () => {
-      window.removeEventListener("resize", measure)
-    }
+    // Its width changes with the window and with a pitch pipe opened beside it
+    const box = fileNameBoxRef.current
+    if (!box) return
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    return () => observer.disconnect()
   }, [activeTrack?.name])
+
+  // The panel took the focus when it opened
+  useEffect(() => {
+    if (panel === "closing") pitchPipeRef.current?.focus({ preventScroll: true })
+  }, [panel])
+
+  // Publishes the least height this screen needs, for the pitch pipe to leave free
+  // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM (re)mount, not read directly in the effect body
+  useEffect(() => {
+    const block = playerBlockRef.current
+    if (!block) return
+    const root = document.documentElement.style
+    const observer = new ResizeObserver(() => {
+      root.setProperty("--player-height", `${PLAYLIST_HEADER_PX + block.offsetHeight}px`)
+    })
+    observer.observe(block)
+    return () => {
+      observer.disconnect()
+      root.removeProperty("--player-height")
+    }
+  }, [activeTrack])
 
   // Built once, the first time a track loads, and reused for every later track
   // — MediaElementAudioSourceNode can only be created once per <audio> element.
@@ -837,10 +875,11 @@ export default function PlayerPage() {
 
   return (
     <div
-      className="fixed inset-x-0 top-0 overflow-hidden"
+      // The bottom is slightly less than the tab bar's height, so the player panel meets it without
+      // a gap. Gives up the space of an open pitch pipe, and of a message if there is enough.
+      className="fixed left-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--panel-bottom,0px)+var(--message-space,0px))] low:bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--panel-bottom,0px))] overflow-hidden transition-[bottom,right] duration-[280ms] ease-out motion-reduce:transition-none"
       style={{
-        // Slightly less than the tab bar's height, so the player panel meets it without a gap
-        bottom: "calc(3.5rem + env(safe-area-inset-bottom))",
+        right: "var(--panel-right, 0px)",
         paddingTop: "env(safe-area-inset-top)",
       }}
     >
@@ -863,7 +902,10 @@ export default function PlayerPage() {
         />
 
         {activeTrack && (
-          <div className="relative shrink-0 px-4 pt-3.5 pb-4 flex flex-col gap-3.5 rounded-t-[18px] bg-[var(--bg-surface)] shadow-[0_-4px_20px_rgba(7,15,32,0.12)]">
+          <div
+            ref={playerBlockRef}
+            className="relative shrink-0 px-4 pt-3.5 pb-4 flex flex-col gap-3.5 short:pt-2.5 short:pb-2.5 short:gap-2 low:py-2.5 low:grid low:grid-cols-[minmax(0,1fr)_min(20rem,60%)] low:grid-rows-[auto_1fr_auto_auto] low:gap-x-4 low:gap-y-1.5 rounded-t-[18px] bg-[var(--bg-surface)] shadow-[0_-4px_20px_rgba(7,15,32,0.12)]"
+          >
             <div ref={fileNameBoxRef} className="overflow-hidden">
               <div
                 className={marqueeDistance > 0 ? "flex w-max" : undefined}
@@ -892,7 +934,7 @@ export default function PlayerPage() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-0.5">
+            <div className="flex flex-col gap-0.5 low:col-start-1 low:row-start-2 low:row-span-2">
               {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only tap/drag surface, no native role fits; aria-label still documents it for screen readers */}
               <div
                 ref={waveformViewportRef}
@@ -961,7 +1003,11 @@ export default function PlayerPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-3">
+            <div
+              className={`flex items-center justify-center gap-3 low:gap-0 low:justify-evenly low:col-start-2 low:row-start-1 ${
+                openAdjustment ? "low:row-span-2" : "low:row-span-3"
+              }`}
+            >
               <button
                 type="button"
                 className={TRANSPORT_BUTTON}
@@ -985,7 +1031,7 @@ export default function PlayerPage() {
                 type="button"
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause" : "Play"}
-                className={`shrink-0 size-16 p-0 flex items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] ${QUIET_FOCUS}`}
+                className={`shrink-0 size-16 short:size-13 low:size-13 p-0 flex items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] ${QUIET_FOCUS}`}
               >
                 {isPlaying ? (
                   <Pause size={32} fill="currentColor" />
@@ -1015,10 +1061,13 @@ export default function PlayerPage() {
             </div>
 
             {openAdjustment && (
-              <div id="player-adjustment" className="h-10 flex items-center gap-3 text-sm">
+              <div
+                id="player-adjustment"
+                className="h-10 flex items-center gap-3 low:gap-1.5 text-sm low:col-start-2 low:row-start-3"
+              >
                 {openAdjustment === "speed" ? (
                   <>
-                    <span className="w-16 shrink-0 text-[var(--text-muted)]">Speed</span>
+                    <span className="w-16 shrink-0 text-[var(--text-muted)] low:hidden">Speed</span>
                     <button
                       type="button"
                       className={STEP_BUTTON}
@@ -1043,7 +1092,7 @@ export default function PlayerPage() {
                   <>
                     <label
                       htmlFor="balance-slider"
-                      className="w-16 shrink-0 text-[var(--text-muted)]"
+                      className="w-16 shrink-0 text-[var(--text-muted)] low:sr-only"
                     >
                       Balance
                     </label>
@@ -1068,7 +1117,7 @@ export default function PlayerPage() {
               </div>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex gap-2 max-[360px]:gap-1.5 low:col-span-2 low:row-start-4">
               <button
                 type="button"
                 className={adjustmentButton(speed !== 1, openAdjustment === "speed")}
@@ -1097,6 +1146,21 @@ export default function PlayerPage() {
               >
                 {mono ? "Mono on" : "Mono"}
               </button>
+              <button
+                ref={pitchPipeRef}
+                type="button"
+                className={`shrink-0 w-12 min-h-11 p-0 flex items-center justify-center rounded-[10px] ${
+                  panel === "open"
+                    ? "bg-[var(--accent)]/10 text-[var(--accent)] border-[var(--accent)]"
+                    : "border-[var(--border)]"
+                } ${QUIET_FOCUS}`}
+                onClick={panel === "open" ? onClosePanel : onOpenPanel}
+                aria-expanded={panel === "open"}
+                aria-label="Pitch pipe"
+                title="Pitch pipe"
+              >
+                <PitchPipeIcon size={22} />
+              </button>
             </div>
           </div>
         )}
@@ -1111,6 +1175,8 @@ export default function PlayerPage() {
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onEnded={handleTrackEnded}
       />
+
+      {!activeTrack && <PitchPipeButton panel={panel} onOpen={onOpenPanel} aboveTabBar />}
     </div>
   )
 }

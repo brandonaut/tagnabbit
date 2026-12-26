@@ -11,7 +11,8 @@ export default function Layout({ children, tabBar }: Props) {
     <div
       style={{
         paddingBottom:
-          "calc(3.75rem + env(safe-area-inset-bottom) + var(--install-banner-space, 0px))",
+          // The tab bar, any message above it, and the pitch pipe's button or panel
+          "calc(3.75rem + env(safe-area-inset-bottom) + var(--message-space, 0px) + max(4.75rem, var(--panel-bottom, 0px)))",
       }}
     >
       {children}

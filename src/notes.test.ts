@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { ENHARMONIC, NOTE_FREQUENCIES, NOTE_NAMES, primaryNoteName } from "./notes"
+import { ENHARMONIC, getKeyNote, NOTE_FREQUENCIES, NOTE_NAMES, primaryNoteName } from "./notes"
 
 // Every spelling that tag keys use
 const KEY_NOTES = "A A# Ab B Bb C C# Cb D D# Db E Eb F F# G G# Gb".split(" ")
@@ -15,4 +15,12 @@ test.each(Object.entries(ENHARMONIC))("%s sounds the same as %s", (a, b) => {
 
 test("accidentals go by their common name, naturals by their only one", () => {
   expect([0, 1, 3, 6, 8, 10].map(primaryNoteName)).toEqual(["C", "C#", "D#", "F#", "Ab", "Bb"])
+})
+
+test("a tag's key gives its note, unless it doesn't name one", () => {
+  expect(getKeyNote("Major:Bb")).toBe("Bb")
+  expect(getKeyNote("Minor:G")).toBe("G")
+  expect(getKeyNote("")).toBeNull()
+  expect(getKeyNote("Major:")).toBeNull()
+  expect(getKeyNote("Unknown")).toBeNull()
 })

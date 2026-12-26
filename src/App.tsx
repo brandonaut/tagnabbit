@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Redirect, Route, Router, Switch, useSearch } from "wouter"
 import type { Tag } from "./api/tags.ts"
 import { getFavorites, toggleFavorite } from "./cache/favorites.ts"
@@ -10,11 +10,12 @@ import InstallSteps from "./InstallSteps.tsx"
 import { promptInstall, useInstallKind } from "./install.ts"
 import Layout from "./Layout.tsx"
 import MenuDrawer from "./MenuDrawer.tsx"
+import PitchPipeButton from "./PitchPipeButton.tsx"
+import PitchPipePanel, { type PanelState } from "./PitchPipePanel.tsx"
 import PlayerPage from "./PlayerPage.tsx"
 import PWABadge from "./PWABadge.tsx"
 import TagPage from "./TagPage.tsx"
 import TagsPage from "./TagsPage.tsx"
-import Tuner from "./Tuner.tsx"
 import { useTagCatalog } from "./useTagCatalog.ts"
 
 // Keeps old search and favorites links working, including their query and filters
@@ -26,7 +27,7 @@ function LegacyRedirect({ view }: { view: TagsView }) {
 
 export default function App() {
   const [favorites, setFavorites] = useState<Record<string, Tag>>(getFavorites)
-  const [tunerOpen, setTunerOpen] = useState(false)
+  const [panel, setPanel] = useState<PanelState>("closed")
   const [menuOpen, setMenuOpen] = useState(false)
   const [installStepsOpen, setInstallStepsOpen] = useState(false)
   const [installHintDismissed, setInstallHintDismissed] = useState(getInstallHintDismissed)
@@ -38,7 +39,7 @@ export default function App() {
   // Close the overlays on every screen change; `location` is the trigger, not a value read.
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger-only dependency
   useEffect(() => {
-    setTunerOpen(false)
+    setPanel("closed")
     setMenuOpen(false)
     setInstallStepsOpen(false)
     menuButtonRef.current = null
@@ -49,6 +50,11 @@ export default function App() {
     if (!menuOpen) return
     return () => menuButtonRef.current?.focus()
   }, [menuOpen])
+
+  const openPanel = useCallback(() => setPanel("open"), [])
+  // Slides out first. Leaving the screen skips this, so a late call must not bring it back.
+  const closePanel = useCallback(() => setPanel((p) => (p === "open" ? "closing" : p)), [])
+  const finishClosing = useCallback(() => setPanel("closed"), [])
 
   function handleToggleFavorite(tag: Tag) {
     toggleFavorite(tag)
@@ -73,13 +79,11 @@ export default function App() {
     }
   }
 
-  // Tag pages keep the space for the sheet music, and the tuner opens in the same spot
-  const showInstallBanner =
-    installKind && !installHintDismissed && !tunerOpen && !location.startsWith("/tag/")
+  // Tag pages keep the space for the sheet music, so they have no tab bar and no banner
+  const onTagPage = location.startsWith("/tag/")
+  const showInstallBanner = installKind && !installHintDismissed && !onTagPage
 
   const tabBar = {
-    tunerOpen,
-    onToggleTuner: () => setTunerOpen((v) => !v),
     menuOpen,
     onOpenMenu: (button: HTMLElement) => {
       menuButtonRef.current = button
@@ -100,7 +104,8 @@ export default function App() {
                 id={params.id}
                 favorites={favorites}
                 onToggleFavorite={handleToggleFavorite}
-                tabBar={tabBar}
+                panel={panel}
+                onOpenPanel={openPanel}
               />
             )}
           </Route>
@@ -109,9 +114,10 @@ export default function App() {
               <Switch>
                 <Route path="/tags">
                   <TagsPage favorites={favorites} catalog={catalog} />
+                  <PitchPipeButton panel={panel} onOpen={openPanel} aboveTabBar />
                 </Route>
                 <Route path="/player">
-                  <PlayerPage />
+                  <PlayerPage panel={panel} onOpenPanel={openPanel} onClosePanel={closePanel} />
                 </Route>
                 <Route path="/search">
                   <LegacyRedirect view="all" />
@@ -126,8 +132,16 @@ export default function App() {
             </Layout>
           </Route>
         </Switch>
-        {tunerOpen && <Tuner />}
+        {panel !== "closed" && (
+          <PitchPipePanel
+            state={panel}
+            aboveTabBar={!onTagPage}
+            onClose={closePanel}
+            onClosed={finishClosing}
+          />
+        )}
         <PWABadge
+          hidden={panel !== "closed"}
           installBanner={
             showInstallBanner ? (
               <InstallBanner

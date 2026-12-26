@@ -1,3 +1,5 @@
+import { formatKey } from "./formatKey"
+
 export const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 // Display-only enharmonic pairs for the 5 accidental notes, ordered [primary, secondary].
@@ -44,4 +46,10 @@ export const NOTE_FREQUENCIES: Record<string, number> = {
   Bb: 466.16,
   B: 493.88,
   Cb: 493.88,
+}
+
+/** The note a raw tag key such as "Major:Bb" starts on, or null when it doesn't name one. */
+export function getKeyNote(tagKey: string): string | null {
+  const note = formatKey(tagKey)
+  return NOTE_FREQUENCIES[note] ? note : null
 }

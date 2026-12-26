@@ -1,6 +1,6 @@
 ## Purpose
 
-Gives the user a persistent, always-reachable way to move between the app's main screens (tags, player) and to toggle the tuner overlay, replacing the two-screen nav pill with a bar that scales to more destinations. The bar is also present on the tag detail screen.
+Gives the user a persistent way to move between the app's main screens (tags, player) and to open the app menu. Tag pages leave it out, to keep the space for the sheet music.
 
 ## Requirements
 

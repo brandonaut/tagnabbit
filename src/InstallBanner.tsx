@@ -1,10 +1,7 @@
 import { X } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { useRef } from "react"
 import { hasHomeScreen, type InstallKind } from "./install"
-
-// Layout adds this to its bottom padding, so lists scroll clear of the banner
-const SPACE_VAR = "--install-banner-space"
-const GAP_PX = 8
+import { useMessageSpace } from "./useMessageSpace"
 
 interface Props {
   kind: NonNullable<InstallKind>
@@ -15,19 +12,7 @@ interface Props {
 export default function InstallBanner({ kind, onInstall, onDismiss }: Props) {
   const ref = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    const banner = ref.current
-    if (!banner) return
-    const root = document.documentElement
-    const observer = new ResizeObserver(() => {
-      root.style.setProperty(SPACE_VAR, `${banner.offsetHeight + GAP_PX}px`)
-    })
-    observer.observe(banner)
-    return () => {
-      observer.disconnect()
-      root.style.removeProperty(SPACE_VAR)
-    }
-  }, [])
+  useMessageSpace(ref)
 
   return (
     <section

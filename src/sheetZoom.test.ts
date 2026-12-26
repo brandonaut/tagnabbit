@@ -15,6 +15,8 @@ const tall: SheetLayout = {
   viewHeight: 800,
   spaceAbove: 0,
   areaHeight: 800,
+  spaceBelow: SPACE_BELOW_SHEET,
+  spaceRight: 0,
   fitHeight: 1000,
 }
 const short: SheetLayout = { ...tall, fitHeight: 200 }
@@ -87,6 +89,19 @@ describe("zoomView", () => {
     expect(zoomView(layout, start, 2, { x: 200, y: 400 }).scrollTop).toBe(330)
     const end = zoomView(layout, start, 2, { x: 0, y: 800 }, { x: 0, y: -900 })
     expect(end.scrollTop).toBe(70 + 2000 + SPACE_BELOW_SHEET - 800)
+  })
+
+  it("can scroll into the space beside an open pitch pipe at any zoom", () => {
+    const farEnd = { x: -9000, y: -9000 }
+    for (const zoom of [1, 4]) {
+      const closed = zoomView(tall, start, zoom, { x: 0, y: 0 }, farEnd)
+      const below = zoomView({ ...tall, spaceBelow: 300 }, start, zoom, { x: 0, y: 0 }, farEnd)
+      const beside = zoomView({ ...tall, spaceRight: 280 }, start, zoom, { x: 0, y: 0 }, farEnd)
+      expect(closed.scrollLeft).toBe(400 * (zoom - 1))
+      expect(closed.scrollTop).toBe(1000 * zoom + SPACE_BELOW_SHEET - 800)
+      expect(below).toEqual({ ...closed, scrollTop: 1000 * zoom + 300 - 800 })
+      expect(beside).toEqual({ ...closed, scrollLeft: closed.scrollLeft + 280 })
+    }
   })
 })
 

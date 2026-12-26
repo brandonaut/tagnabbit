@@ -6,22 +6,17 @@ import {
   useRef,
   useState,
 } from "react"
-import { formatKey } from "./formatKey"
 import { wedgeColor } from "./noteColors"
 import { ENHARMONIC, NOTE_FREQUENCIES, NOTE_NAMES } from "./notes"
-import PitchPipeIcon from "./PitchPipeIcon"
 import { startTone, type Tone } from "./tuner/tone"
 
 interface Props {
-  // The tag's raw key, e.g. "Major:Bb"
-  tagKey: string
-  // Whether the tab bar is showing, which the button then sits above
-  aboveTabBar: boolean
+  // A name with a frequency in NOTE_FREQUENCIES
+  note: string
 }
 
-/** Floating button that sounds the tag's key note while held. Renders nothing without a key. */
-export default function StartingPitch({ tagKey, aboveTabBar }: Props) {
-  const note = formatKey(tagKey)
+/** Left half of the floating button on tag pages, which sounds the tag's key note while held. */
+export default function StartingPitch({ note }: Props) {
   const freq = NOTE_FREQUENCIES[note]
   const [playing, setPlaying] = useState(false)
   const toneRef = useRef<Tone | null>(null)
@@ -66,8 +61,6 @@ export default function StartingPitch({ tagKey, aboveTabBar }: Props) {
     return () => el.removeEventListener("touchstart", block)
   }, [])
 
-  if (!freq) return null
-
   function handlePointerDown(e: PointerEvent<HTMLButtonElement>) {
     if (e.button !== 0 || !e.isPrimary) return
     // Keeps the note going if the finger slides off the button
@@ -91,17 +84,14 @@ export default function StartingPitch({ tagKey, aboveTabBar }: Props) {
     <button
       ref={buttonRef}
       type="button"
-      className={`fixed right-[calc(0.875rem+env(safe-area-inset-right))] z-40 h-13 min-w-13 px-3 py-0 flex items-center justify-center gap-1.5 rounded-full text-[19px] leading-none font-bold select-none touch-none shadow-[0_3px_12px_rgba(0,0,0,0.35)] transition-[bottom] duration-300 hover:opacity-100 [-webkit-touch-callout:none] [&:not(:focus-visible)]:outline-none ${
-        aboveTabBar
-          ? "bottom-[calc(4.625rem+env(safe-area-inset-bottom))]"
-          : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"
-      } ${playing ? "motion-safe:animate-[pitch-pulse_1.1s_ease-out_infinite]" : ""}`}
+      data-playing={playing || undefined}
+      className={`h-full min-w-13 pl-4 pr-3 py-0 border-0 rounded-l-full rounded-r-none text-[19px] leading-none font-bold select-none touch-none hover:opacity-100 [-webkit-touch-callout:none] [&:not(:focus-visible)]:outline-none ${
+        playing ? "motion-safe:animate-[pitch-pulse_1.1s_ease-out_infinite]" : ""
+      }`}
       style={{
         ["--pulse-color" as string]: noteColor,
-        backgroundColor: playing
-          ? noteColor
-          : "color-mix(in srgb, var(--accent) 16%, var(--bg-surface))",
-        color: playing ? "var(--note-text-on-active)" : "var(--accent)",
+        backgroundColor: playing ? noteColor : undefined,
+        color: playing ? "var(--note-text-on-active)" : undefined,
       }}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
@@ -110,8 +100,7 @@ export default function StartingPitch({ tagKey, aboveTabBar }: Props) {
       onContextMenu={(e) => e.preventDefault()}
       aria-label={`Hold to play starting pitch, ${note}`}
     >
-      <PitchPipeIcon size={22} />
-      <span>{note.replace("#", "♯").replace("b", "♭")}</span>
+      {note.replace("#", "♯").replace("b", "♭")}
     </button>
   )
 }
