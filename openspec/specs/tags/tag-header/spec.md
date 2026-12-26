@@ -24,12 +24,35 @@ The header SHALL show the tag number, prefixed with `#`, as a tinted badge direc
 - **WHEN** a title wraps onto a second line with room to spare
 - **THEN** the badge follows the last word on that line, and the first line uses the full width available to the title
 
-### Requirement: Compact header
-The header SHALL identify the tag by its title and number only, and SHALL be no taller than its title and controls need. The alternate title, arranger and key SHALL be left to the tag details dialog.
+### Requirement: Alternate title, arranger and key in portrait
+In portrait orientation, the header SHALL show the alternate title, when there is one, on its own line below the title, and the arranger and the key, including its mode, on one line below the titles. A separator SHALL appear between the arranger and key only when both are present. When the line is too long, the arranger SHALL be shortened and the key SHALL stay fully visible. No empty line SHALL be left for missing values.
+
+#### Scenario: All present
+- **WHEN** a tag with an alternate title, arranged by Soren Wohlers in G minor, is displayed in portrait
+- **THEN** the alternate title appears below the title, and the line below it reads "Soren Wohlers · G minor"
+
+#### Scenario: Only one of arranger and key
+- **WHEN** a tag has only an arranger or only a key and is displayed in portrait
+- **THEN** it is shown without a separator
+
+#### Scenario: None present
+- **WHEN** a tag has no alternate title, arranger or key
+- **THEN** no lines are left for them
+
+#### Scenario: Long arranger
+- **WHEN** the arranger and key do not fit on one line
+- **THEN** the arranger is shortened with an ellipsis and the key is shown in full
+
+### Requirement: Compact header in landscape
+In landscape orientation, the header SHALL identify the tag by its title and number only, and SHALL be no taller than its title and controls need. The alternate title, arranger and key SHALL be left to the tag details dialog.
 
 #### Scenario: Tag with an alternate title, arranger and key
-- **WHEN** a tag with an alternate title, an arranger and a key is displayed
+- **WHEN** a tag with an alternate title, an arranger and a key is displayed in landscape
 - **THEN** the header shows none of them, and the tag details dialog lists all three
+
+#### Scenario: Rotating the device
+- **WHEN** the user rotates the device while a tag is displayed
+- **THEN** the header switches between the full and compact forms
 
 ### Requirement: Unobtrusive back button
 The header SHALL offer a Back button shown as a muted icon without a filled background, with an accessible name and a touch target of at least 44 by 44 pixels.
@@ -75,7 +98,7 @@ Choosing "Tag details" SHALL open a dialog listing the tag's available details. 
 When the tag page shows a message instead of sheet music, the message SHALL appear below the header whatever the header's height.
 
 #### Scenario: Long title without sheet music
-- **WHEN** a tag with a wrapped title and no sheet music is displayed
+- **WHEN** a tag with a wrapped title, an alternate title and no sheet music is displayed
 - **THEN** "No sheet music available." is fully visible below the header
 
 #### Scenario: Sheet music fails to load

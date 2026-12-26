@@ -34,6 +34,7 @@ export default function TagHeader({
   const dotsRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const menuOpen = menuTop !== null
+  const key = formatKeyWithMode(tag.key)
 
   useEffect(() => {
     if (menuOpen) menuRef.current?.querySelector("button")?.focus()
@@ -68,14 +69,27 @@ export default function TagHeader({
   return (
     <>
       <header
-        className={`${overlay ? "absolute top-0 left-0 right-0" : "relative"} z-50 flex items-center gap-2 py-0.5 pl-1 pr-1.5 bg-[var(--bg-surface)] shadow-[0_2px_12px_rgba(0,0,0,0.28)] transition-transform duration-300 ${hidden ? "-translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}
+        className={`${overlay ? "absolute top-0 left-0 right-0" : "relative"} z-50 flex items-center gap-2 py-2 landscape:py-0.5 pl-1 pr-1.5 bg-[var(--bg-surface)] shadow-[0_2px_12px_rgba(0,0,0,0.28)] transition-transform duration-300 ${hidden ? "-translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}
       >
         <button type="button" className={ICON_BUTTON} onClick={goBack} aria-label="Back">
           <ChevronLeft size={22} />
         </button>
-        <h1 className="flex-1 min-w-0 m-0 py-1 text-xl font-bold leading-[1.18] tracking-[-0.01em] wrap-anywhere">
-          {tag.title} <TagNumber className="text-[15px]">{tag.id}</TagNumber>
-        </h1>
+        <div className="flex-1 min-w-0 landscape:py-1">
+          <h1 className="m-0 text-xl font-bold leading-[1.18] tracking-[-0.01em] wrap-anywhere">
+            {tag.title} <TagNumber className="text-[15px]">{tag.id}</TagNumber>
+          </h1>
+          {/* Landscape leaves little height for the sheet, and Tag details has these too */}
+          <div className="landscape:hidden">
+            {tag.altTitle && <div className="text-sm leading-[1.3] truncate">{tag.altTitle}</div>}
+            {(tag.arranger || key) && (
+              <div className="mt-px flex gap-2 text-[13px] leading-[1.4] text-[var(--text-muted)]">
+                {tag.arranger && <span className="min-w-0 truncate">{tag.arranger}</span>}
+                {tag.arranger && key && <span>·</span>}
+                {key && <span className="shrink-0">{key}</span>}
+              </div>
+            )}
+          </div>
+        </div>
         <div className="shrink-0 flex">
           <button
             type="button"
