@@ -19,6 +19,8 @@ export interface SheetLayout {
   // Visible size of the scroll area, without its scrollbars
   viewWidth: number
   viewHeight: number
+  // Space kept free above the sheet, so its top can be scrolled clear of the header
+  spaceAbove: number
   // Height a shorter sheet is centered in
   areaHeight: number
   // Height of the sheet at 1x, where it is as wide as the view
@@ -41,7 +43,7 @@ export function clampZoom(zoom: number): number {
 
 /** Distance from the top of the scrolled content to the sheet, which is centered when short. */
 export function sheetTop(layout: SheetLayout, zoom: number): number {
-  return Math.max(0, (layout.areaHeight - layout.fitHeight * zoom) / 2)
+  return Math.max(layout.spaceAbove, (layout.areaHeight - layout.fitHeight * zoom) / 2)
 }
 
 /**
@@ -60,7 +62,8 @@ export function zoomView(
   const left = (view.scrollLeft + from.x) * ratio - to.x
   const top =
     (view.scrollTop + from.y - sheetTop(layout, view.zoom)) * ratio + sheetTop(layout, next) - to.y
-  const contentHeight = Math.max(layout.areaHeight, layout.fitHeight * next) + SPACE_BELOW_SHEET
+  const sheetBottom = sheetTop(layout, next) + layout.fitHeight * next
+  const contentHeight = Math.max(layout.areaHeight, sheetBottom) + SPACE_BELOW_SHEET
   return {
     zoom: next,
     scrollLeft: clamp(left, 0, layout.viewWidth * (next - 1)),

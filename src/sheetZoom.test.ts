@@ -10,7 +10,13 @@ import {
   zoomView,
 } from "./sheetZoom"
 
-const tall: SheetLayout = { viewWidth: 400, viewHeight: 800, areaHeight: 800, fitHeight: 1000 }
+const tall: SheetLayout = {
+  viewWidth: 400,
+  viewHeight: 800,
+  spaceAbove: 0,
+  areaHeight: 800,
+  fitHeight: 1000,
+}
 const short: SheetLayout = { ...tall, fitHeight: 200 }
 const start = { zoom: 1, scrollLeft: 0, scrollTop: 0 }
 
@@ -68,6 +74,19 @@ describe("zoomView", () => {
     // At 4x the sheet fills the screen and its top left corner can't stay where it was
     expect(zoomView(short, start, 4, { x: 0, y: 300 }).scrollTop).toBe(0)
     expect(zoomView(short, start, 4, { x: 0, y: 500 }).scrollTop).toBe(SPACE_BELOW_SHEET)
+  })
+
+  it("keeps the space for the header above the sheet at any zoom", () => {
+    const layout = { ...tall, spaceAbove: 70 }
+    expect(sheetTop(layout, 1)).toBe(70)
+    expect(sheetTop(layout, 4)).toBe(70)
+    // Centering alone would leave only 50 above this one
+    expect(sheetTop({ ...layout, fitHeight: 700 }, 1)).toBe(70)
+    expect(sheetTop({ ...layout, fitHeight: 200 }, 1)).toBe(300)
+    // The point at 400 is 330 down the sheet, so 660 at 2x
+    expect(zoomView(layout, start, 2, { x: 200, y: 400 }).scrollTop).toBe(330)
+    const end = zoomView(layout, start, 2, { x: 0, y: 800 }, { x: 0, y: -900 })
+    expect(end.scrollTop).toBe(70 + 2000 + SPACE_BELOW_SHEET - 800)
   })
 })
 

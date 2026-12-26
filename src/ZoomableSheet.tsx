@@ -40,6 +40,7 @@ interface Props {
 /** Scroll area for the sheet music, where pinching zooms the sheet and nothing else. */
 export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable, onTap }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   // Whether the next click comes from lifting the fingers after a pinch
@@ -51,6 +52,17 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
       scrollerRef.current?.focus({ preventScroll: true })
     }
   }, [ready])
+
+  // The header lies over the scroll area and its height varies, for example with a wrapped title
+  useEffect(() => {
+    const headerEl = headerRef.current?.querySelector("header")
+    if (!headerEl) return
+    const observer = new ResizeObserver(() => {
+      scrollerRef.current?.style.setProperty("--header-height", `${headerEl.offsetHeight}px`)
+    })
+    observer.observe(headerEl)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const scroller = scrollerRef.current
@@ -70,6 +82,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
         layout: {
           viewWidth: scroller!.clientWidth,
           viewHeight: scroller!.clientHeight,
+          spaceAbove: headerRef.current?.querySelector("header")?.offsetHeight ?? 0,
           areaHeight: scroller!.offsetHeight,
           fitHeight: sheetEl!.offsetHeight / zoom,
         },
@@ -240,6 +253,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
         {/* As wide as the screen and pinned to its top. An open menu has to cover everything else
             on the page. */}
         <div
+          ref={headerRef}
           className={
             hasSheet
               ? "sticky top-0 left-0 z-50 h-0 w-[calc(100%/var(--sheet-zoom,1))] has-[[role=menu]]:z-[100]"
@@ -253,14 +267,17 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           // biome-ignore lint/a11y/noStaticElementInteractions: tap-to-toggle UI overlay
           <div
             ref={areaRef}
-            className="min-h-dvh flex flex-col items-center justify-center"
+            className="min-h-dvh flex flex-col items-center"
             onClick={() => {
               if (!ignoreClickRef.current) onTap()
             }}
           >
+            {/* Center a short sheet, but never let it start behind the header */}
+            <div className="flex-1 min-h-(--header-height)" />
             <div ref={sheetRef} className={`w-full origin-top-left ${ready ? "" : "opacity-0"}`}>
               {sheet}
             </div>
+            <div className="flex-1" />
           </div>
         ) : (
           fallback

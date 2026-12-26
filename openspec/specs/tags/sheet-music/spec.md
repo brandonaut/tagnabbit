@@ -6,19 +6,23 @@ Defines how sheet music content (image, PDF, or generic file fallback) is displa
 ## Requirements
 
 ### Requirement: Vertical centering of sheet music content
-Sheet music content (image, PDF, or generic file fallback) on the tag detail page SHALL be vertically centered within the full viewport height when its rendered height is less than the viewport height.
-When its rendered height meets or exceeds the viewport height, the content SHALL render top-aligned as it does today (no cropping, no forced shrinking).
+Sheet music content (image, PDF, or generic file fallback) on the tag detail page SHALL be vertically centered within the full viewport height when that leaves its top clear of the header.
+Otherwise the content SHALL start directly below the header (no cropping, no forced shrinking). That space SHALL remain while the header is hidden, so toggling the header does not move the sheet.
 
 #### Scenario: Short PDF is centered
-- **WHEN** a tag's sheet music is a single-page PDF whose rendered height is less than the viewport height
+- **WHEN** a tag's sheet music is a single-page PDF that fits between the header and an equal space at the bottom of the viewport
 - **THEN** the rendered page is vertically centered in the viewport, with roughly equal empty space above and below it
 
 #### Scenario: Tall PDF remains top-aligned
 - **WHEN** a tag's sheet music is a multi-page PDF whose combined rendered height exceeds the viewport height
-- **THEN** the content renders starting at the top of the content area and scrolls normally, matching current behavior
+- **THEN** the content starts directly below the header and scrolls normally
+
+#### Scenario: Sheet slightly shorter than the viewport
+- **WHEN** centering the sheet music would put its top behind the header
+- **THEN** the content starts directly below the header instead
 
 #### Scenario: Short image is centered
-- **WHEN** a tag's sheet music is an image shorter than the viewport height
+- **WHEN** a tag's sheet music is an image that fits between the header and an equal space at the bottom of the viewport
 - **THEN** the image is vertically centered in the viewport
 
 #### Scenario: Centering applies consistently across content types
@@ -141,7 +145,7 @@ A zoomed sheet SHALL be scrollable in both directions to every edge, with the pl
 
 #### Scenario: Reaching the edges
 - **WHEN** the sheet is zoomed in and the user pans to any of its edges
-- **THEN** that edge can be brought fully into view
+- **THEN** that edge can be brought fully into view without hiding the header or tab bar
 
 #### Scenario: Header while panning
 - **WHEN** the user scrolls a sheet in any direction, at any zoom level
