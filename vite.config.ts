@@ -63,7 +63,8 @@ export default defineConfig(() => ({
       },
 
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,ico}", "tags-snapshot.json"],
+        // mjs is the PDF worker, without which no PDF opens offline
+        globPatterns: ["**/*.{js,mjs,css,html,svg,png,ico}", "tags-snapshot.json"],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
