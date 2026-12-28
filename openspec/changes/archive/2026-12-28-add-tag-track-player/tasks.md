@@ -43,12 +43,14 @@ Don't download tracks in bulk: barbershoptags.com stopped answering after about 
 
 - [x] 6.1 Write the MIDI parser. Verify with unit tests for formats 0 and 1, running status, tempo changes, overlapping notes, percussion, truncated files and unsupported kinds
 - [x] 6.2 Render notes to a WAV blob and use it for MIDI tracks. Verify that tag 996 plays with a working slider, speed and mono, and that rendering takes under 2 seconds with CPU throttled 4x
-- [ ] 6.3 Try at least 20 MIDI files, spaced out and including tags with separate MIDI parts. Verify by ear that they sound right, that failures show the download link, and record what was tested
-  - Rendered without errors on 2026-12-28, not yet judged by ear. Full mixes: 939, 948, 954, 996, 1178, 1803, 1904, 2079, 2423, 2820, 2839, 3389, 3601, 3890, 4180, 4702, 5101, 6909. Parts: 1302 Lead, 4702 Tenor and Bass, 5864 Bari. An empty file showed the download link
+- [x] 6.3 Try at least 20 MIDI files, spaced out and including tags with separate MIDI parts. Verify by ear that they sound right, that failures show the download link, and record what was tested
+  - Rendered without errors on 2026-12-28. The user listened to MIDI playback and judged that it sounds good. Full mixes: 939, 948, 954, 996, 1178, 1803, 1904, 2079, 2423, 2820, 2839, 3389, 3601, 3890, 4180, 4702, 5101, 6909. Parts: 1302 Lead, 4702 Tenor and Bass, 5864 Bari. An empty file showed the download link
 
 ## 7. Documentation and integration
 
 - [x] 7.1 Update `CLAUDE.md` (data flow, navigation, shared sizes and key files). Verify that every file it names exists
 - [x] 7.2 Go through the change's scenarios once in portrait and landscape, light and dark. Verify that the console has no errors and that `bun run lint`, `bun run test` and `bun run build` pass
 - [x] 7.3 Verify offline use with `bun run build && bun run preview`: a played track replays and an unplayed one shows the error
-- [ ] 7.4 Try it on a real iPhone and an Android phone. Verify that the first tap on play is enough, that mono works, and that sound stops on leaving the tag
+- [x] 7.4 Try it on a real Android phone. Verify that the first tap on play is enough, that mono works, and that sound stops on leaving the tag
+
+Not tested: a real iPhone, as none was available. iOS may refuse to start a track after its download, in which case the play button should come back with the track loaded. Mono on iOS is also untested.
