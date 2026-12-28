@@ -79,7 +79,12 @@ The parser is separate from the renderer so it can be unit tested. It handles fo
 `TagPage` renders the player as a fixed bar whose offsets use `--panel-bottom` and `--panel-right`, so it moves aside for the pitch pipe. It publishes its own height as `--track-player-height`, as other elements do through `publishHeight`.
 The floating button, messages and the space below the sheet add that variable. The value stays while the bar is hidden, so the button doesn't move and the sheet doesn't shift.
 `sheetZoom.ts` gets the same extra space, or ending a pinch would snap the sheet back behind the player.
-In landscape, the open player arranges its controls in two columns to stay short enough for the floating button.
+
+### The same layout in both orientations
+
+In landscape the player is a 390px wide card in the bottom left corner, with the portrait layout inside. It is flush with the corner on phones and set off from the edges on larger screens. It publishes its width as `--track-player-width`, so messages can stay beside it.
+A full-width bar with two columns was built first. It kept more of the sheet's height free on phones, but put the controls in other places than in portrait, and far apart on desktop.
+
 
 ### Videos use the privacy-enhanced embed
 
@@ -90,6 +95,7 @@ An iframe from `youtube-nocookie.com` is created when a video is chosen, and rem
 - [iOS may refuse to play audio that starts after a download, because the tap is over] → Reuse one `<audio>` element and unlock it during the tap. If play is still refused, show the play button again with the track loaded. Test on a real iPhone.
 - [barbershoptags.com stopped answering during the survey after about 200 downloads, possibly rate limiting] → Download only what the user asks for, never ahead of time. Show an error with a retry.
 - [Only one real MIDI file could be inspected] → Test at least 20 during the build. Files that fail get the download link.
+- [The open card covers much of the sheet on a phone held sideways] → One tap on the sheet closes and hides it, and the sheet can still be scrolled clear of it.
 - [The filter counts a MIDI or M4A file that later fails to play] → Accepted, as checking would mean downloading every file.
 - [Two tracks can share a length without lining up] → None of the sampled ones did, and the user can seek.
 - [The snapshot grows with videos and formats] → Measure it, and check that it stays below the service worker's precache size limit.

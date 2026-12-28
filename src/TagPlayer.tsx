@@ -10,7 +10,7 @@ import {
 } from "react"
 import type { Tag, TagVideo } from "./api/tags"
 import { formatTime } from "./formatTime"
-import { publishHeight } from "./publishHeight"
+import { publishHeight, publishWidth } from "./publishHeight"
 import TagVideos from "./TagVideos"
 import { TrackPlayback } from "./trackPlayback"
 import { getTracks, type Track } from "./tracks"
@@ -39,7 +39,10 @@ interface Props {
   hidden: boolean
 }
 
-/** The bar at the bottom of a tag page, for tags that have something to play. */
+/**
+ * The bar at the bottom of a tag page, for tags that have something to play. In landscape it's a
+ * card in the corner, with the same layout inside. Publishes its size on the root element.
+ */
 export default function TagPlayer({ tag, ...props }: Props) {
   const tracks = useMemo(() => getTracks(tag), [tag])
   const videos = tag.videos ?? []
@@ -73,7 +76,14 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
   useEffect(() => () => playback.dispose(), [playback])
 
   useEffect(() => {
-    if (barRef.current) return publishHeight(barRef.current, "--track-player-height")
+    const bar = barRef.current
+    if (!bar) return
+    const stopHeight = publishHeight(bar, "--track-player-height")
+    const stopWidth = publishWidth(bar, "--track-player-width")
+    return () => {
+      stopHeight()
+      stopWidth()
+    }
   }, [])
 
   // Every way of closing the player stops the video, and the next opening starts afresh
@@ -116,12 +126,15 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
       ref={barRef}
       aria-label="Tag player"
       inert={hidden}
-      className={`fixed left-0 right-(--panel-right,0px) bottom-(--panel-bottom,0px) z-[37] flex flex-col bg-[var(--bg-surface)] border-t border-[var(--border)] shadow-[0_-2px_12px_rgba(0,0,0,0.28)] transition-[translate,bottom,right] duration-300 motion-reduce:transition-none
-        max-h-[calc(100dvh-var(--header-height,0px)-5rem)] portrait:max-h-[min(65dvh,calc(100dvh-var(--header-height,0px)-5rem))]
-        ${hidden ? "translate-y-[calc(100%+1rem)]" : ""}`}
+      className={`fixed bottom-(--panel-bottom,0px) z-[37] flex flex-col bg-[var(--bg-surface)] border-[var(--border)] shadow-[0_-2px_12px_rgba(0,0,0,0.28)] transition-[translate,bottom,right] duration-300 motion-reduce:transition-none
+        portrait:left-0 portrait:right-0 portrait:border-t portrait:max-h-[min(65dvh,calc(100dvh-var(--header-height,0px)-5rem))]
+        landscape:overflow-hidden landscape:w-[min(390px,calc(100%-var(--panel-right,0px)-env(safe-area-inset-left)))]
+        tall:left-4 tall:mb-4 tall:border tall:rounded-2xl tall:max-h-[calc(100dvh-var(--header-height,0px)-2rem)]
+        low:left-[env(safe-area-inset-left)] low:border-t low:border-r low:rounded-tr-2xl low:max-h-[calc(100dvh-var(--header-height,0px))]
+        ${hidden ? "translate-y-[calc(100%+2rem)]" : ""}`}
     >
       {current && (
-        <div className="absolute -top-px inset-x-0 h-0.5" aria-hidden="true">
+        <div className="absolute -top-px landscape:top-0 inset-x-0 h-0.5" aria-hidden="true">
           <div
             className="h-full bg-[var(--accent)]"
             style={{ width: `${state.duration ? (state.time / state.duration) * 100 : 0}%` }}
@@ -129,7 +142,7 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
         </div>
       )}
 
-      <div className="shrink-0 w-full max-w-4xl mx-auto px-2 flex flex-wrap landscape:flex-nowrap items-center">
+      <div className="shrink-0 w-full max-w-3xl mx-auto px-2 flex flex-wrap items-center">
         <button
           ref={toggleRef}
           type="button"
@@ -180,7 +193,7 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
       </div>
 
       {/* Always mounted so screen readers announce the message when it appears */}
-      <div role="alert" className="shrink-0 w-full max-w-4xl mx-auto px-4 text-sm">
+      <div role="alert" className="shrink-0 w-full max-w-3xl mx-auto px-4 text-sm">
         {failed && state.error?.kind === "download" && (
           <p className="m-0 pb-2">
             Couldn't download {failed.label}. Check your connection and try again.
@@ -192,7 +205,7 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
       {open && (
         <div
           id="tag-player-content"
-          className="min-h-0 overflow-y-auto overscroll-contain w-full max-w-4xl mx-auto px-4 pt-1 pb-3 landscape:pb-2"
+          className="min-h-0 overflow-y-auto overscroll-contain w-full max-w-3xl mx-auto px-4 pt-1 pb-3"
           {...(hasTabs && { role: "tabpanel", "aria-labelledby": `tag-player-${tab}` })}
         >
           {tab === "videos" ? (
@@ -207,10 +220,10 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
           ) : (
             <>
               {current && (
-                <div className="flex flex-col gap-2 landscape:grid landscape:grid-cols-2 landscape:gap-x-4 landscape:gap-y-1.5 landscape:items-start">
+                <div className="flex flex-col gap-2">
                   <fieldset
                     aria-label="Track"
-                    className="m-0 p-0 border-0 min-w-0 grid gap-2 landscape:gap-1.5 grid-cols-[repeat(auto-fit,minmax(4rem,1fr))]"
+                    className="m-0 p-0 border-0 min-w-0 grid gap-2 grid-cols-[repeat(auto-fit,minmax(4rem,1fr))]"
                   >
                     {playable.map((track) => (
                       <button
@@ -354,7 +367,7 @@ function Tabs({
       ref={listRef}
       role="tablist"
       aria-label="Kind"
-      className="basis-full landscape:basis-auto landscape:ml-2 flex"
+      className="basis-full flex"
       onKeyDown={handleKeyDown}
     >
       {tabs.map(({ id, label }) => (

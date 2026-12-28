@@ -57,7 +57,7 @@ function PWABadge({ installBanner, hidden }: Props) {
       {showMessage && (
         <div
           ref={messageRef}
-          className="fixed right-0 bottom-[calc(3.75rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px)))] m-4 p-3 border border-[var(--border)] rounded z-[60] text-left shadow-[3px_4px_5px_0_rgba(0,0,0,0.4)] bg-[var(--bg-surface)] text-[var(--text)]"
+          className="fixed right-0 bottom-[calc(3.75rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px)))] landscape:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] landscape:max-w-[calc(100%-var(--track-player-width,0px)-3rem-env(safe-area-inset-left))] m-4 p-3 border border-[var(--border)] rounded z-[60] text-left shadow-[3px_4px_5px_0_rgba(0,0,0,0.4)] bg-[var(--bg-surface)] text-[var(--text)]"
         >
           <div className="mb-2">
             {offlineReady ? (

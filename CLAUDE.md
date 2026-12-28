@@ -38,7 +38,7 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 
 ### Tag player
 
-Tags with tracks or videos have a player bar at the bottom of their page. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Web Audio is only used once Mono is on. YouTube is contacted only when the video list is shown.
+Tags with tracks or videos have a player bar at the bottom of their page; in landscape it is a card in the bottom left corner with the same layout. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Web Audio is only used once Mono is on. YouTube is contacted only when the video list is shown.
 
 ### Navigation
 
@@ -46,7 +46,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 
 ### Pitch pipe panel
 
-The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. On tag pages the player bar moves aside, and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height` and `--track-player-height` (the player bar on tag pages).
+The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. On tag pages the player bar moves aside, and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height` and `--track-player-height` and `--track-player-width` (the player bar on tag pages).
 
 ### Zoom
 

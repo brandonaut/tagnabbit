@@ -28,10 +28,10 @@ Don't download tracks in bulk: barbershoptags.com stopped answering after about 
 - [x] 4.1 Build the closed bar and the open player with track buttons, slider, times, skips, speed and mono. Verify with tags that have five tracks, nine tracks (8), only a full mix (923) and no full mix, and by keyboard, including Escape and focus
 - [x] 4.2 Show unplayable files with a message and download link. Verify with a WMA-only tag
 - [x] 4.3 Publish the bar's height, and move the floating button and messages above it. Verify the button, "Link copied" and "Update available", with the player open and closed
-- [x] 4.4 Hide the closed bar with the header. Verify that the track keeps playing, the floating button stays in place and an open player stays
+- [x] 4.4 Hide the bar with the header, closing it first if it's open. Verify that the track keeps playing, that the floating button stays in place when a closed bar hides, and that the next tap shows the closed bar
 - [x] 4.5 Make the player and the pitch pipe close each other, and keep the closed bar beside the panel. Verify in both orientations while a track plays, and that the microphone is released
 - [x] 4.6 Add the space below the sheet to `ZoomableSheet` and `sheetZoom.ts`. Verify with unit tests at 1x and 4x, and in the browser that the end of a long PDF clears the open player and that pinching doesn't jump
-- [x] 4.7 Add the two-column landscape layout. Verify at 667x320 and 844x390 that all track controls, the header and the floating button are visible, and at 320x568 that everything can be reached
+- [x] 4.7 Show the player as a card in landscape, with the portrait layout inside. Verify at 568x320, 667x320, 844x390 and 1280x800 that all track controls, the header and the floating button are visible and that messages don't overlap the player, and at 320x568 that everything can be reached
 - [x] 4.8 Keep the screen on during playback on tags without sheet music. Verify that the wake lock is requested on play and released on pause
 
 ## 5. Videos

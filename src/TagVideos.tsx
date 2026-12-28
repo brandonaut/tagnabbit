@@ -28,15 +28,13 @@ export default function TagVideos({ videos, playing, onChoose }: Props) {
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine)
 
   return (
-    <div
-      className={`flex flex-col gap-2 ${playing ? "landscape:grid landscape:grid-cols-2 landscape:gap-x-4 landscape:items-start" : ""}`}
-    >
+    <div className="flex flex-col gap-2">
       {playing && (
         <iframe
           key={playing.code}
           src={`https://www.youtube-nocookie.com/embed/${playing.code}?autoplay=1&playsinline=1&rel=0`}
           title={describe(playing)}
-          className="w-full aspect-video min-h-[200px] border-0 rounded-md bg-black landscape:sticky landscape:top-0"
+          className="w-full aspect-video min-h-[200px] border-0 rounded-md bg-black"
           allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
           // YouTube refuses to play without knowing where it's embedded
           referrerPolicy="strict-origin-when-cross-origin"

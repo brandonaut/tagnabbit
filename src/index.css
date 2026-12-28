@@ -5,6 +5,8 @@
 
 /* Screens too short for the full player: phones held sideways, and small phones held upright */
 @custom-variant low (@media (orientation: landscape) and (max-height: 500px));
+/* Every other landscape screen, like tablets and desktops */
+@custom-variant tall (@media (orientation: landscape) and (min-height: 500.02px));
 @custom-variant short (@media (orientation: portrait) and (max-height: 620px));
 
 @layer base {
