@@ -9,6 +9,7 @@ import {
   reorderTracks,
   setGlobalState,
 } from "./cache/playerFile"
+import { formatBalance } from "./formatBalance"
 import { formatTime } from "./formatTime"
 import PitchPipeButton from "./PitchPipeButton"
 import PitchPipeIcon from "./PitchPipeIcon"
@@ -108,12 +109,6 @@ function bucketWaveformPeaks(buffer: AudioBuffer, pxPerSec: number): WaveformPea
 
 function clamp(value: number, lo: number, hi: number): number {
   return Math.min(Math.max(value, lo), hi)
-}
-
-function formatBalance(value: number): string {
-  if (value === 0) return "Center"
-  const percent = Math.round(Math.abs(value) * 100)
-  return `${percent}% ${value < 0 ? "L" : "R"}`
 }
 
 const DOUBLE_TAP_MS = 300

@@ -2,15 +2,15 @@
 
 ## ADDED Requirements
 
-### Requirement: Part slider
-While the current track is split, with one part on the left and the others on the right, the player SHALL offer a slider from Others to My part. One end SHALL play only the right channel, the other only the left, and the middle both equally. The result SHALL be the same in both ears. Changes SHALL apply at once, without interrupting the track.
+### Requirement: Balance slider
+While the current track is split, with one part on the left and the others on the right, the player SHALL offer a balance slider with its left end labeled L and its right end labeled R. L SHALL play only the left channel, R only the right, and the middle both equally. The result SHALL be the same in both ears. Changes SHALL apply at once, without interrupting the track.
 
 #### Scenario: Only my part
-- **WHEN** a split Lead track plays and the user moves the slider all the way to My part
+- **WHEN** a split Lead track plays and the user moves the slider all the way to L
 - **THEN** only the lead is heard, in both ears
 
 #### Scenario: Singing along
-- **WHEN** the user moves the slider all the way to Others
+- **WHEN** the user moves the slider all the way to R
 - **THEN** only the other parts are heard, in both ears
 
 #### Scenario: Middle
@@ -19,7 +19,7 @@ While the current track is split, with one part on the left and the others on th
 
 #### Scenario: Screen reader
 - **WHEN** a screen reader user moves the slider with the keyboard
-- **THEN** the mix is announced in words, such as "Only my part"
+- **THEN** the balance is announced, such as "Center" or "50% L"
 
 ### Requirement: Slider only on split tracks
 The slider SHALL be shown only for split tracks. A track SHALL count as split when its two channels are clearly different, and a full mix or MIDI track SHALL never count as split. Until a track has loaded, no slider SHALL be shown for it. Showing or hiding the slider SHALL NOT change the height of the player.
@@ -40,12 +40,12 @@ The slider SHALL be shown only for split tracks. A track SHALL count as split wh
 The slider position SHALL apply to every split track, and SHALL be remembered between tags and across reloads. It SHALL start in the middle.
 
 #### Scenario: Going through the parts
-- **WHEN** the slider is at Others on Lead and the user chooses Bass, also a split track
+- **WHEN** the slider is at R on Lead and the user chooses Bass, also a split track
 - **THEN** only the parts other than bass are heard
 
 #### Scenario: Full mix in between
-- **WHEN** the slider is at Others and the user chooses the full mix, then Lead
-- **THEN** the full mix plays unchanged, and Lead plays with the slider at Others
+- **WHEN** the slider is at R and the user chooses the full mix, then Lead
+- **THEN** the full mix plays unchanged, and Lead plays with the slider at R
 
 #### Scenario: Next visit
 - **WHEN** the user sets the slider, closes the app and later plays a split track on another tag
@@ -82,5 +82,5 @@ MIDI files SHALL be offered and controlled like any other track, played with a b
 ## REMOVED Requirements
 
 ### Requirement: Mono
-**Reason**: Part tracks now always play the same in both ears, and the middle of the part slider gives the same mix as Mono did.
+**Reason**: Part tracks now always play the same in both ears, and the middle of the balance slider gives the same mix as Mono did.
 **Migration**: None needed. The remembered Mono choice is dropped, and the slider starts in the middle.

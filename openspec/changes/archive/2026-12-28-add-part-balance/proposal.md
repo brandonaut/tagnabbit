@@ -6,7 +6,7 @@ Many learning tracks have the singer's part on the left and the other parts on t
 
 ## What Changes
 
-- Add a slider from "Others" to "My part" for tracks that are split this way, in place of the Mono button. The mix plays in both ears, so it also works with one earbud.
+- Add a balance slider from L to R for tracks that are split this way, in place of the Mono button. It sets how much of each channel is heard. The mix plays in both ears, so it also works with one earbud.
 - Tell split tracks from others by comparing their two channels, as the site doesn't say which is which.
 - Play other part tracks, such as part-predominant ones, the same in both ears, without a control.
 - Play full mixes as recorded.
@@ -22,10 +22,9 @@ None.
 
 ### Modified Capabilities
 
-- `tags/learning-tracks`: replaces Mono with the part slider, and defines how each kind of track is played
+- `tags/learning-tracks`: replaces Mono with the balance slider, and defines how each kind of track is played
 
 ## Impact
 
-- **Depends on:** `add-tag-track-player`, which introduces this capability and has to be archived first.
 - **Code:** `src/trackPlayback.ts`, `src/stereoGraph.ts`, `src/TagPlayer.tsx`, and the remembered mono choice in `src/cache/trackMono.ts`.
 - **Dependencies:** none added.

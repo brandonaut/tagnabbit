@@ -4,12 +4,17 @@ export interface StereoGraph {
   setMono: (on: boolean) => void
   /** -1 = full left, 0 = centered (original volume), 1 = full right. */
   setBalance: (value: number) => void
+  /**
+   * Plays one mix of both channels in both ears, with this share (0 to 1) of the left one and the
+   * rest of the right one. Null plays the channels as recorded. Replaces mono and balance.
+   */
+  setPartMix: (leftShare: number | null) => void
   close: () => void
 }
 
 /**
- * Plays an <audio> element through Web Audio, for mono and balance. Create it only once per
- * element, as an element can't be connected twice.
+ * Plays an <audio> element through Web Audio, for mono, balance and part mixes. Create it only
+ * once per element, as an element can't be connected twice.
  */
 export function createStereoGraph(audio: HTMLAudioElement): StereoGraph {
   const ctx = new AudioContext()
@@ -28,9 +33,12 @@ export function createStereoGraph(audio: HTMLAudioElement): StereoGraph {
   splitter.connect(gainR, 1)
   merger.connect(ctx.destination)
 
-  // Multiple connections into the same merger input sum automatically, so mono
-  // is just wiring both gain outputs into both merger inputs instead of one each.
-  function setMono(on: boolean) {
+  // Multiple connections into the same merger input sum automatically, so playing the same in
+  // both ears is just wiring both gain outputs into both merger inputs instead of one each.
+  let blended: boolean | null = null
+  function setBlended(on: boolean) {
+    if (on === blended) return
+    blended = on
     gainL.disconnect()
     gainR.disconnect()
     gainL.connect(merger, 0, 0)
@@ -39,6 +47,10 @@ export function createStereoGraph(audio: HTMLAudioElement): StereoGraph {
       gainL.connect(merger, 0, 1)
       gainR.connect(merger, 0, 0)
     }
+  }
+
+  function setMono(on: boolean) {
+    setBlended(on)
     // Averages the channels, as adding them up could distort
     input.gain.value = on ? 0.5 : 1
   }
@@ -52,6 +64,13 @@ export function createStereoGraph(audio: HTMLAudioElement): StereoGraph {
     setBalance: (value) => {
       gainL.gain.value = value > 0 ? 1 - value : 1
       gainR.gain.value = value < 0 ? 1 + value : 1
+    },
+    setPartMix: (leftShare) => {
+      setBlended(leftShare !== null)
+      // The shares add up to one, so nothing can distort
+      input.gain.value = 1
+      gainL.gain.value = leftShare ?? 1
+      gainR.gain.value = leftShare === null ? 1 : 1 - leftShare
     },
     close: () => {
       ctx.close().catch(() => {})

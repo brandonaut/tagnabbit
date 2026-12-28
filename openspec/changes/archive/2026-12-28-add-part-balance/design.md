@@ -28,7 +28,7 @@ See proposal.md for motivation. What shapes the approach:
 **Non-Goals:**
 
 - Separating voices that are mixed together
-- Detecting which side the part is on
+- Detecting or showing which side the part is on
 - Changing the Player screen
 
 ## Decisions
@@ -36,17 +36,17 @@ See proposal.md for motivation. What shapes the approach:
 ### Compare the channels when a track loads
 
 After the download, the file is decoded and the correlation of its channels calculated. Below 0.5, a part track counts as split. Full mixes are ruled out by their track field, and MIDI is rendered by the app in a single channel.
-The cutoff lies in the gap between the leaky splits, up to 0.47 including tag 2627, and the mixed tracks, from 0.57. Above it, the slider could barely turn the part up or down.
+The cutoff lies in the gap between the leaky splits, up to 0.47 including tag 2627, and the mixed tracks, from 0.54 (tag 6852). Above it, the slider could barely turn the part up or down.
 Results aren't stored, as decoding a typical track is quick and the audio is in memory anyway. Doing this ahead of time for the snapshot would mean downloading about 13,000 files. A switch for the user to set the kind would be exact, but leaves the work to them.
 A track whose channels can't be compared, such as a silent one or one that only the `<audio>` element can decode, counts as not split.
 
-### The part is always on the left
+### Label the channels, not the parts
 
-This is the convention, and the survey found no exception. Detecting the side would need a second track of the same tag to compare with, and more downloads.
+The slider's ends are L and R, with L on the left, and its value reads like the Balance on the Player screen, such as "Center" or "50% L". This is correct whichever side the part is on. Naming the ends "My part" and "Others" would rely on the part being on the left. The survey found no exception, but checking it would need a second track of the same tag, and more downloads.
 
 ### One mix for every part track
 
-A part track is always played as `left × p + right × (1 − p)` in both ears. `p` is the slider position for split tracks and one half for others. Its ends are full volume and nothing can distort, as the two shares always add up to one.
+A part track is always played as `left × p + right × (1 − p)` in both ears. `p` is the slider position for split tracks, from 1 at L to 0 at R, and one half for others. Its ends are full volume and nothing can distort, as the two shares always add up to one.
 Full mixes bypass this and keep their two channels. The kind changes when a new track takes over, together with its audio.
 
 ### Build the graph in the tap for part tracks
@@ -68,6 +68,6 @@ The position is kept in `localStorage`, in place of `trackMono`. If the tag play
 - [iOS can suspend Web Audio, and part tracks now always use it] → Resume it on every play. Test on a real iPhone, including after a call and after locking the screen.
 - [A track near the cutoff gets the wrong treatment, or one part of a tag gets a slider and another doesn't] → Accepted. It still plays all voices in both ears by default.
 - [A leaky split doesn't silence the other side at the ends] → Accepted, as it still brings the part out.
-- [A tag may have its part on the right] → The labels would be swapped, but both ends still work.
+- [L and R don't say which side the part is on, and could suggest sound moving between the ears] → Accepted. Moving the slider makes both clear at once.
 - [Decoding takes extra time and memory before the first play] → Decode at a reduced sample rate, and measure it with a slowed-down CPU.
 - [Full mixes can no longer be played in mono] → Accepted. Phones have a system setting for listening with one ear.

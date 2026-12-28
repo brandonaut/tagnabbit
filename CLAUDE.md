@@ -38,7 +38,7 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 
 ### Tag player
 
-Tags with tracks or videos have a player bar at the bottom of their page; in landscape it is a card in the bottom left corner with the same layout. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Web Audio is only used once Mono is on. YouTube is contacted only when the video list is shown.
+Tags with tracks or videos have a player bar at the bottom of their page; in landscape it is a card in the bottom left corner with the same layout. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Recorded part tracks play through Web Audio as one mix in both ears. If their two channels are clearly different (`src/splitTrack.ts`), a balance slider sets how much of each is heard, otherwise it is half of each. Full mixes play as recorded. YouTube is contacted only when the video list is shown.
 
 ### Navigation
 
@@ -59,12 +59,14 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/App.tsx`              | Routes, favorites state, pitch pipe panel and app menu                            |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
-| `src/TagPlayer.tsx`        | Player bar on tag pages: track buttons, slider, speed, mono and the tabs          |
+| `src/TagPlayer.tsx`        | Player bar on tag pages: track buttons, slider, speed, balance and the tabs       |
 | `src/TagVideos.tsx`        | A tag's YouTube videos, and the embedded one that plays                           |
 | `src/trackPlayback.ts`     | Loads, switches and plays a tag's tracks, without any UI                          |
 | `src/tracks.ts`            | Track names, order, URLs and which file types can be played (with tests)          |
 | `src/midi/`                | Reads MIDI files (with tests) and renders them to WAV                             |
-| `src/stereoGraph.ts`       | Mono and balance through Web Audio; shared by both players                        |
+| `src/splitTrack.ts`        | Decides whether a track has different parts on the left and right (with tests)    |
+| `src/stereoGraph.ts`       | Mono, balance and part mixes through Web Audio; shared by both players            |
+| `src/formatBalance.ts`     | Formats a balance as `"Center"` or `"50% L"`; shared by both players              |
 | `src/ZoomableSheet.tsx`    | Scroll area for the sheet music; pinching zooms the sheet and nothing else        |
 | `src/sheetZoom.ts`         | Zoom limits, anchoring and canvas size limits for the sheet music (with tests)    |
 | `src/PdfViewer.tsx`        | Draws PDF pages, and redraws those in or near view for the current zoom           |
@@ -88,7 +90,7 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/cache/fileCache.ts`   | Cache API wrapper with LRU eviction that spares favorites (with tests)            |
 | `src/cache/sheetMusic.ts`  | Stored sheet music (50MB)                                                         |
 | `src/cache/trackCache.ts`  | Stored learning tracks (50MB)                                                     |
-| `src/cache/trackMono.ts`   | Remembered mono choice of the tag player in `localStorage`                        |
+| `src/cache/trackBalance.ts` | Remembered balance of the tag player in `localStorage`                           |
 | `src/cache/favorites.ts`   | Favorites in `localStorage`                                                       |
 | `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
 | `src/cache/tunerMic.ts`    | Remembered tuner mic on/off choice in `localStorage`                              |

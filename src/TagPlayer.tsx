@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react"
 import type { Tag, TagVideo } from "./api/tags"
+import { formatBalance } from "./formatBalance"
 import { formatTime } from "./formatTime"
 import { publishHeight, publishWidth } from "./publishHeight"
 import TagVideos from "./TagVideos"
@@ -17,6 +18,8 @@ import { getTracks, type Track } from "./tracks"
 import { useWakeLock } from "./useWakeLock"
 
 const SKIP_SECONDS = 5
+// How close to the middle the balance slider snaps to it
+const SNAP_DISTANCE = 0.1
 
 // Hides the focus ring that the base styles also show after a tap
 const QUIET_FOCUS = "[&:not(:focus-visible)]:outline-none"
@@ -258,23 +261,21 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
                       />
                       <span>{state.ready ? formatTime(state.duration) : "–:––"}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="flex gap-3">
                       <button
                         type="button"
-                        className={optionButton(state.speed !== 1)}
+                        className={`${optionButton(state.speed !== 1)} ${state.split ? "w-16 shrink-0" : "flex-1"}`}
                         onClick={() => playback.nextSpeed()}
+                        aria-label={`Speed ${state.speed}x`}
                       >
-                        Speed {state.speed}x
+                        {state.split ? `${state.speed}x` : `Speed ${state.speed}x`}
                       </button>
-                      <button
-                        type="button"
-                        className={optionButton(state.mono)}
-                        onClick={() => playback.setMono(!state.mono)}
-                        aria-pressed={state.mono}
-                        aria-label="Mono"
-                      >
-                        {state.mono ? "Mono on" : "Mono"}
-                      </button>
+                      {state.split && (
+                        <BalanceSlider
+                          balance={state.balance}
+                          onChange={(balance) => playback.setBalance(balance)}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -317,6 +318,44 @@ function SkipButton({
         {amount}
       </span>
     </button>
+  )
+}
+
+function BalanceSlider({
+  balance,
+  onChange,
+}: {
+  balance: number
+  onChange: (balance: number) => void
+}) {
+  // Snapping would hold the arrow keys in the middle
+  const usesKeys = useRef(false)
+
+  return (
+    <div className="flex-1 min-w-0 flex items-center gap-2 text-sm font-semibold text-[var(--text-muted)]">
+      <span aria-hidden="true">L</span>
+      <input
+        type="range"
+        min={-1}
+        max={1}
+        step={0.05}
+        value={balance}
+        onKeyDown={() => {
+          usesKeys.current = true
+        }}
+        onPointerDown={() => {
+          usesKeys.current = false
+        }}
+        onChange={(e) => {
+          const value = Number(e.target.value)
+          onChange(!usesKeys.current && Math.abs(value) < SNAP_DISTANCE ? 0 : value)
+        }}
+        className="player-slider h-11! flex-1 min-w-0"
+        aria-label="Balance"
+        aria-valuetext={formatBalance(balance)}
+      />
+      <span aria-hidden="true">R</span>
+    </div>
   )
 }
 

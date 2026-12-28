@@ -1,8 +1,9 @@
 import type { TrackField } from "./api/tags"
 import { fetchFile } from "./cache/fileCache"
+import { getTrackBalance, saveTrackBalance } from "./cache/trackBalance"
 import { trackCache } from "./cache/trackCache"
-import { getTrackMono, saveTrackMono } from "./cache/trackMono"
 import { renderMidi } from "./midi/renderMidi"
+import { isSplitFile } from "./splitTrack"
 import { createStereoGraph, type StereoGraph } from "./stereoGraph"
 import { audioMimeType, isMidi, type Track } from "./tracks"
 
@@ -22,7 +23,10 @@ export interface PlaybackState {
   time: number
   duration: number
   speed: number
-  mono: boolean
+  // Whether the current track has one part on the left and the others on the right
+  split: boolean
+  // From -1 (only the left channel) to 1 (only the right one). Applies to split tracks.
+  balance: number
   error: { field: TrackField; kind: "download" | "unplayable" } | null
 }
 
@@ -46,7 +50,18 @@ function measure(url: string): Promise<number> {
   })
 }
 
-async function prepare(track: Track, file: Blob): Promise<{ url: string; duration: number }> {
+interface PreparedTrack {
+  url: string
+  duration: number
+  split: boolean
+}
+
+// Part tracks play the same in both ears, unlike full mixes. MIDI is rendered in one channel.
+function isPartRecording(track: Track | undefined): boolean {
+  return track !== undefined && track.field !== "AllParts" && !isMidi(track.type)
+}
+
+async function prepare(track: Track, file: Blob): Promise<PreparedTrack> {
   let audio: Blob
   if (isMidi(track.type)) {
     try {
@@ -60,7 +75,11 @@ async function prepare(track: Track, file: Blob): Promise<{ url: string; duratio
   }
   const url = URL.createObjectURL(audio)
   try {
-    return { url, duration: await measure(url) }
+    const [duration, split] = await Promise.all([
+      measure(url),
+      isPartRecording(track) && isSplitFile(audio),
+    ])
+    return { url, duration, split }
   } catch (err) {
     URL.revokeObjectURL(url)
     throw err
@@ -96,7 +115,8 @@ export class TrackPlayback {
       time: 0,
       duration: 0,
       speed: 1,
-      mono: getTrackMono(),
+      split: false,
+      balance: getTrackBalance(),
       error: null,
     }
   }
@@ -135,7 +155,7 @@ export class TrackPlayback {
   private play() {
     this.wantsPlay = true
     this.update({ error: null })
-    this.connectGraph()
+    this.connectGraph(this.findTrack(this.state.current))
     // Otherwise it starts once the new file is open
     if (this.pendingTime === null) this.startAudio()
   }
@@ -168,11 +188,10 @@ export class TrackPlayback {
     this.applySpeed()
   }
 
-  setMono(mono: boolean) {
-    saveTrackMono(mono)
-    this.update({ mono })
-    this.connectGraph()
-    this.graph?.setMono(mono)
+  setBalance(balance: number) {
+    saveTrackBalance(balance)
+    this.update({ balance })
+    this.applyMix()
   }
 
   /** Stops all sound and downloads. The object can be used again afterwards. */
@@ -186,11 +205,12 @@ export class TrackPlayback {
       this.audio.load()
       this.audio = null
     }
+    document.removeEventListener("visibilitychange", this.resumeWhenVisible)
     this.graph?.close()
     this.graph = null
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl)
     this.objectUrl = null
-    this.update({ ready: false, isPlaying: false, time: 0, duration: 0 })
+    this.update({ ready: false, isPlaying: false, time: 0, duration: 0, split: false })
   }
 
   private cancelLoading() {
@@ -200,8 +220,12 @@ export class TrackPlayback {
     if (this.state.loading) this.update({ loading: null })
   }
 
+  private findTrack(field: TrackField): Track | undefined {
+    return this.tracks.find((t) => t.field === field)
+  }
+
   private async load(field: TrackField) {
-    const track = this.tracks.find((t) => t.field === field)
+    const track = this.findTrack(field)
     if (!track) return
     this.cancelLoading()
     const request = this.request
@@ -213,16 +237,17 @@ export class TrackPlayback {
       this.update({ current: field })
       this.unlock()
     }
+    this.connectGraph(track)
     this.update({ loading: field, error: null })
 
     try {
       const stored = await trackCache.read(track.url)
       const file = stored ?? (await fetchFile(track.url, abort.signal))
       if (request !== this.request) return
-      const { url, duration } = await prepare(track, file)
+      const prepared = await prepare(track, file)
       if (!stored) trackCache.store(track.url, file)
-      if (request === this.request) this.takeOver(field, url, duration)
-      else URL.revokeObjectURL(url)
+      if (request === this.request) this.takeOver(field, prepared)
+      else URL.revokeObjectURL(prepared.url)
     } catch (err) {
       if (request !== this.request) return
       if (!this.state.ready) this.wantsPlay = false
@@ -232,7 +257,7 @@ export class TrackPlayback {
   }
 
   // Replaces the track in the audio element with one that is known to be playable
-  private takeOver(field: TrackField, url: string, duration: number) {
+  private takeOver(field: TrackField, { url, duration, split }: PreparedTrack) {
     const audio = this.getAudio()
     const position = this.pendingTime ?? audio.currentTime
     const time =
@@ -243,7 +268,16 @@ export class TrackPlayback {
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl)
     this.objectUrl = url
     this.pendingTime = time
-    this.update({ current: field, loading: null, ready: true, time, duration })
+    this.update({
+      current: field,
+      loading: null,
+      ready: true,
+      time,
+      duration,
+      // Without Web Audio the balance can't be changed
+      split: split && this.graph !== null,
+    })
+    this.applyMix()
     audio.src = url
     audio.load()
     this.applySpeed()
@@ -266,7 +300,12 @@ export class TrackPlayback {
       this.pendingTime = null
       if (this.wantsPlay) this.startAudio()
     })
-    on("play", () => this.update({ isPlaying: true }))
+    on("play", () => {
+      // The system can start it too, for example from the lock screen
+      if (!audio.paused) this.wantsPlay = true
+      this.graph?.resume()
+      this.update({ isPlaying: true })
+    })
     on("pause", () => {
       if (!audio.paused) return
       // The system can pause too, for example when headphones are unplugged
@@ -290,6 +329,7 @@ export class TrackPlayback {
         isPlaying: false,
         time: 0,
         duration: 0,
+        split: false,
         error: { field: this.state.current, kind: "unplayable" },
       })
     })
@@ -311,19 +351,34 @@ export class TrackPlayback {
   // been downloaded the tap is over
   private unlock() {
     const audio = this.getAudio()
-    this.connectGraph()
     audio.src = SILENCE
     audio.play().catch(() => {})
   }
 
-  // Web Audio is only used once mono is on, as it can be suspended by the system
-  private connectGraph() {
-    if (!this.audio) return
-    if (this.state.mono && !this.graph) {
-      this.graph = createStereoGraph(this.audio)
-      this.graph.setMono(true)
+  // Call this during a tap, before `track` plays. Web Audio is only used once a part track needs
+  // it, as it can be suspended by the system.
+  private connectGraph(track: Track | undefined) {
+    if (this.audio && !this.graph && isPartRecording(track)) {
+      try {
+        this.graph = createStereoGraph(this.audio)
+        document.addEventListener("visibilitychange", this.resumeWhenVisible)
+        this.applyMix()
+      } catch (err) {
+        console.error("Playing without Web Audio", err)
+      }
     }
     this.graph?.resume()
+  }
+
+  // The system can refuse to resume Web Audio while the app is in the background
+  private readonly resumeWhenVisible = () => {
+    if (document.visibilityState === "visible" && this.state.isPlaying) this.graph?.resume()
+  }
+
+  private applyMix() {
+    const { current, split, balance } = this.state
+    const leftShare = split ? (1 - balance) / 2 : 0.5
+    this.graph?.setPartMix(isPartRecording(this.findTrack(current)) ? leftShare : null)
   }
 
   private applySpeed() {
