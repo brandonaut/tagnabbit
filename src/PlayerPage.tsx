@@ -9,11 +9,13 @@ import {
   reorderTracks,
   setGlobalState,
 } from "./cache/playerFile"
+import { formatTime } from "./formatTime"
 import PitchPipeButton from "./PitchPipeButton"
 import PitchPipeIcon from "./PitchPipeIcon"
 import type { PanelState } from "./PitchPipePanel"
 import PlaylistList from "./PlaylistList"
 import { publishHeight } from "./publishHeight"
+import { createStereoGraph, type StereoGraph } from "./stereoGraph"
 import { trackName } from "./trackName"
 import { useWakeLock } from "./useWakeLock"
 
@@ -108,13 +110,6 @@ function clamp(value: number, lo: number, hi: number): number {
   return Math.min(Math.max(value, lo), hi)
 }
 
-function formatTime(seconds: number): string {
-  if (!Number.isFinite(seconds)) return "0:00"
-  const m = Math.floor(seconds / 60)
-  const s = Math.floor(seconds % 60)
-  return `${m}:${s.toString().padStart(2, "0")}`
-}
-
 function formatBalance(value: number): string {
   if (value === 0) return "Center"
   const percent = Math.round(Math.abs(value) * 100)
@@ -191,10 +186,7 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
   const pitchPipeRef = useRef<HTMLButtonElement>(null)
   const fileNameTextRef = useRef<HTMLSpanElement>(null)
   const objectUrlRef = useRef<string | null>(null)
-  const audioCtxRef = useRef<AudioContext | null>(null)
-  const gainLRef = useRef<GainNode | null>(null)
-  const gainRRef = useRef<GainNode | null>(null)
-  const mergerRef = useRef<ChannelMergerNode | null>(null)
+  const graphRef = useRef<StereoGraph | null>(null)
   const activeTrackIdRef = useRef<string | null>(null)
   const monoRef = useRef(mono)
   const lastBalanceTapRef = useRef(0)
@@ -277,47 +269,7 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
   // Built once, the first time a track loads, and reused for every later track
   // — MediaElementAudioSourceNode can only be created once per <audio> element.
   const ensureAudioGraph = useCallback(() => {
-    const audio = audioRef.current
-    if (!audio || audioCtxRef.current) return
-    const ctx = new AudioContext()
-    const source = ctx.createMediaElementSource(audio)
-    const splitter = ctx.createChannelSplitter(2)
-    const gainL = ctx.createGain()
-    const gainR = ctx.createGain()
-    const merger = ctx.createChannelMerger(2)
-    source.connect(splitter)
-    splitter.connect(gainL, 0)
-    splitter.connect(gainR, 1)
-    merger.connect(ctx.destination)
-    audioCtxRef.current = ctx
-    gainLRef.current = gainL
-    gainRRef.current = gainR
-    mergerRef.current = merger
-  }, [])
-
-  // Multiple connections into the same merger input sum automatically, so mono
-  // is just wiring both gain outputs into both merger inputs instead of one each.
-  const applyRouting = useCallback((monoOn: boolean) => {
-    const gainL = gainLRef.current
-    const gainR = gainRRef.current
-    const merger = mergerRef.current
-    if (!gainL || !gainR || !merger) return
-    gainL.disconnect()
-    gainR.disconnect()
-    gainL.connect(merger, 0, 0)
-    gainR.connect(merger, 0, 1)
-    if (monoOn) {
-      gainL.connect(merger, 0, 1)
-      gainR.connect(merger, 0, 0)
-    }
-  }, [])
-
-  const applyBalance = useCallback((value: number) => {
-    const gainL = gainLRef.current
-    const gainR = gainRRef.current
-    if (!gainL || !gainR) return
-    gainL.gain.value = value > 0 ? 1 - value : 1
-    gainR.gain.value = value < 0 ? 1 + value : 1
+    if (audioRef.current) graphRef.current ??= createStereoGraph(audioRef.current)
   }, [])
 
   // playbackRate lives on the <audio> element itself, upstream of the Web
@@ -330,12 +282,12 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
   }, [])
 
   useEffect(() => {
-    applyRouting(mono)
-  }, [mono, applyRouting])
+    graphRef.current?.setMono(mono)
+  }, [mono])
 
   useEffect(() => {
-    applyBalance(balance)
-  }, [balance, applyBalance])
+    graphRef.current?.setBalance(balance)
+  }, [balance])
 
   useEffect(() => {
     applySpeed(speed)
@@ -351,15 +303,14 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
       objectUrlRef.current = url
 
       ensureAudioGraph()
-      audioCtxRef.current?.resume()
+      graphRef.current?.resume()
       // Balance and speed are never persisted — every track always starts at
       // centered balance and normal speed, same as position always starts at 0.
       // The mono/balance effects below only re-run when those *values* change,
-      // which they usually don't on load — so a freshly created graph's gain
-      // nodes need to be wired up here directly, or they're left disconnected
-      // from the merger and no sound plays.
-      applyRouting(monoRef.current)
-      applyBalance(0)
+      // which they usually don't on load — so a freshly created graph needs them
+      // set here directly.
+      graphRef.current?.setMono(monoRef.current)
+      graphRef.current?.setBalance(0)
       applySpeed(1)
 
       audio.pause()
@@ -395,11 +346,11 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
         })
 
       if (opts.autoplay) {
-        audioCtxRef.current?.resume()
+        graphRef.current?.resume()
         audio.play()
       }
     },
-    [ensureAudioGraph, applyRouting, applyBalance, applySpeed],
+    [ensureAudioGraph, applySpeed],
   )
 
   async function handleFilesAdded(files: File[]) {
@@ -487,14 +438,14 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
   useEffect(() => {
     return () => {
       if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current)
-      audioCtxRef.current?.close()
+      graphRef.current?.close()
     }
   }, [])
 
   function togglePlay() {
     const audio = audioRef.current
     if (!audio) return
-    audioCtxRef.current?.resume()
+    graphRef.current?.resume()
     if (audio.paused) {
       audio.play()
     } else {

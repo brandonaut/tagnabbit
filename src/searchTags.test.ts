@@ -21,7 +21,7 @@ function tag(id: string, fields: Partial<Tag> = {}): Tag {
     ratingCount: "",
     sheetMusicUrl: "",
     sheetMusicAltUrl: "",
-    hasLearningTracks: false,
+    tracks: {},
     ...fields,
   }
 }
@@ -86,7 +86,7 @@ describe("searchTags filters", () => {
     tag("1", { title: "heart" }),
     tag("2", { title: "heart", type: "SATB" }),
     tag("3", { title: "heart", parts: "5" }),
-    tag("4", { title: "heart", hasLearningTracks: true }),
+    tag("4", { title: "heart", tracks: { Lead: "mid" } }),
   ]
 
   it.each([

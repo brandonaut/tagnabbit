@@ -105,6 +105,22 @@ describe("zoomView", () => {
   })
 })
 
+describe("space for the tag player", () => {
+  const PLAYER = 250
+  const layout = { ...tall, spaceBelow: SPACE_BELOW_SHEET + PLAYER }
+
+  it.each([1, 4])("brings the end of the sheet above an open player at %ix", (zoom) => {
+    const end = zoomView(layout, start, zoom, { x: 0, y: 0 }, { x: 0, y: -9000 })
+    const sheetEnd = sheetTop(layout, zoom) + layout.fitHeight * zoom - end.scrollTop
+    expect(sheetEnd).toBe(layout.viewHeight - PLAYER - SPACE_BELOW_SHEET)
+  })
+
+  it.each([1, 4])("stays there after a pinch that ends at %ix", (zoom) => {
+    const end = zoomView(layout, start, zoom, { x: 0, y: 0 }, { x: 0, y: -9000 })
+    expect(zoomView(layout, end, zoom, { x: 200, y: 300 })).toEqual(end)
+  })
+})
+
 describe("canvasSizes", () => {
   it("uses the full pixel ratio when there is room", () => {
     expect(canvasSizes([{ width: 780, height: 1000 }], 3)).toEqual([{ width: 2340, height: 3000 }])

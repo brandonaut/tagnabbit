@@ -1,6 +1,7 @@
 import Fuse, { type FuseResult, type IFuseOptions } from "fuse.js"
 import type { Tag } from "./api/tags"
 import type { FieldMatches, MatchRanges } from "./TagListItem"
+import { hasPlayableTrack } from "./tracks"
 
 export interface TagFilters {
   type: string
@@ -42,7 +43,7 @@ export function buildTagIndexes(tags: Tag[]): Fuse<Tag>[] {
 export function passesFilters(tag: Tag, filters: TagFilters): boolean {
   if (filters.type && tag.type !== filters.type) return false
   if (filters.parts && tag.parts !== filters.parts) return false
-  if (filters.learningTracks && !tag.hasLearningTracks) return false
+  if (filters.learningTracks && !hasPlayableTrack(tag)) return false
   return true
 }
 

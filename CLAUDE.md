@@ -33,6 +33,12 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 - **Refresh:** a cache older than about 7 days is checked in the background against the live tag count and re-downloaded if it changed. The menu can also force a re-download.
 - **Downloading:** `fetchAllTags()` pages through `barbershoptags.com/api.php` in batches of 500 and parses the XML.
 - **Deep links:** `resolveTag()` looks up the cached catalog, then previously fetched individual tags, then the live API.
+- **Format:** the catalog metadata has a format version. A list saved in an older format is replaced from the snapshot, so raise `CATALOG_FORMAT` in `src/cache/tagDatabase.ts` and run `bun run fetch-tags` when `Tag` gains a field.
+- **Tracks and videos:** `Tag` stores each track's file type and the YouTube ids of its videos, not URLs. `src/tracks.ts` builds the URLs and decides which files are playable. Tags saved by older versions lack `tracks`: favorites take it from the catalog, and individually fetched tags are fetched again.
+
+### Tag player
+
+Tags with tracks or videos have a player bar at the bottom of their page. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Web Audio is only used once Mono is on. YouTube is contacted only when the video list is shown.
 
 ### Navigation
 
@@ -40,7 +46,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 
 ### Pitch pipe panel
 
-The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height` and `--player-block-height`.
+The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. On tag pages the player bar moves aside, and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height` and `--track-player-height` (the player bar on tag pages).
 
 ### Zoom
 
@@ -53,6 +59,12 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/App.tsx`              | Routes, favorites state, pitch pipe panel and app menu                            |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
+| `src/TagPlayer.tsx`        | Player bar on tag pages: track buttons, slider, speed, mono and the tabs          |
+| `src/TagVideos.tsx`        | A tag's YouTube videos, and the embedded one that plays                           |
+| `src/trackPlayback.ts`     | Loads, switches and plays a tag's tracks, without any UI                          |
+| `src/tracks.ts`            | Track names, order, URLs and which file types can be played (with tests)          |
+| `src/midi/`                | Reads MIDI files (with tests) and renders them to WAV                             |
+| `src/stereoGraph.ts`       | Mono and balance through Web Audio; shared by both players                        |
 | `src/ZoomableSheet.tsx`    | Scroll area for the sheet music; pinching zooms the sheet and nothing else        |
 | `src/sheetZoom.ts`         | Zoom limits, anchoring and canvas size limits for the sheet music (with tests)    |
 | `src/PdfViewer.tsx`        | Draws PDF pages, and redraws those in or near view for the current zoom           |
@@ -73,7 +85,10 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/exportFavorites.ts`   | Downloads the favorites file; shared by the menu and the install steps            |
 | `src/api/tags.ts`          | Fetch and parse XML from the API; defines the `Tag` and `SearchResult` types      |
 | `src/cache/tagDatabase.ts` | IndexedDB wrapper for the tag list, metadata and individually fetched tags        |
-| `src/cache/sheetMusic.ts`  | Cache API wrapper for sheet music (LRU, 50MB, never evicts favorites)             |
+| `src/cache/fileCache.ts`   | Cache API wrapper with LRU eviction that spares favorites (with tests)            |
+| `src/cache/sheetMusic.ts`  | Stored sheet music (50MB)                                                         |
+| `src/cache/trackCache.ts`  | Stored learning tracks (50MB)                                                     |
+| `src/cache/trackMono.ts`   | Remembered mono choice of the tag player in `localStorage`                        |
 | `src/cache/favorites.ts`   | Favorites in `localStorage`                                                       |
 | `src/cache/tagsView.ts`    | Remembered All / Favorites view in `localStorage`                                 |
 | `src/cache/tunerMic.ts`    | Remembered tuner mic on/off choice in `localStorage`                              |

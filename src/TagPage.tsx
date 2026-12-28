@@ -1,5 +1,5 @@
 import { ArrowLeft, Loader2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Tag } from "./api/tags"
 import { getSheetMusic } from "./cache/sheetMusic"
 import { goBack } from "./hashLocation"
@@ -9,6 +9,7 @@ import type { PanelState } from "./PitchPipePanel"
 import { resolveTag } from "./resolveTag"
 import { shareTag } from "./shareTag"
 import TagHeader from "./TagHeader"
+import TagPlayer from "./TagPlayer"
 import { useWakeLock } from "./useWakeLock"
 import ZoomableSheet from "./ZoomableSheet"
 
@@ -16,12 +17,32 @@ interface Props {
   id: string
   favorites: Record<string, Tag>
   onToggleFavorite: (tag: Tag) => void
+  // The loaded catalog, or null while it loads
+  catalogTags: Tag[] | null
   panel: PanelState
   onOpenPanel: () => void
+  onClosePanel: () => void
 }
 
-export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpenPanel }: Props) {
-  const [tag, setTag] = useState<Tag | null>(null)
+export default function TagPage({
+  id,
+  favorites,
+  onToggleFavorite,
+  catalogTags,
+  panel,
+  onOpenPanel,
+  onClosePanel,
+}: Props) {
+  const [resolvedTag, setTag] = useState<Tag | null>(null)
+  // On the first start after an update, the tag can be found before the catalog saved by the
+  // older version has been replaced by one with tracks and videos
+  const tag = useMemo(
+    () =>
+      resolvedTag && !resolvedTag.tracks
+        ? (catalogTags?.find((t) => t.id === resolvedTag.id) ?? resolvedTag)
+        : resolvedTag,
+    [resolvedTag, catalogTags],
+  )
   const [tagState, setTagState] = useState<"loading" | "found" | "not-found">("loading")
   const favorited = tag ? !!favorites[tag.id] : false
   const sheetUrl = tag ? tag.sheetMusicUrl || tag.sheetMusicAltUrl : ""
@@ -31,6 +52,7 @@ export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpen
   const [error, setError] = useState<string | null>(null)
   const [uiVisible, setUiVisible] = useState(true)
   const [contentReady, setContentReady] = useState(false)
+  const [playerOpen, setPlayerOpen] = useState(false)
   // An object, so repeating the same message restarts its timer
   const [shareMessage, setShareMessage] = useState<{ text: string } | null>(null)
 
@@ -39,6 +61,19 @@ export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpen
     const timer = setTimeout(() => setShareMessage(null), 2000)
     return () => clearTimeout(timer)
   }, [shareMessage])
+
+  // The player and the pitch pipe share the space, so opening one closes the other
+  useEffect(() => {
+    if (panel === "open") setPlayerOpen(false)
+  }, [panel])
+
+  const changePlayerOpen = useCallback(
+    (open: boolean) => {
+      if (open) onClosePanel()
+      setPlayerOpen(open)
+    },
+    [onClosePanel],
+  )
 
   async function handleShare(shared: Tag) {
     const outcome = await shareTag(shared)
@@ -196,7 +231,7 @@ export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpen
       />
 
       {/* Always mounted so screen readers announce the message when it appears */}
-      <output className="fixed left-0 right-0 bottom-[calc(5rem+env(safe-area-inset-bottom)+var(--panel-bottom,0px))] z-[60] flex justify-center pointer-events-none">
+      <output className="fixed left-0 right-0 bottom-[calc(5rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px))+var(--panel-bottom,0px))] z-[60] flex justify-center pointer-events-none">
         {shareMessage && (
           <span className="py-2 px-3 rounded border border-[var(--border)] bg-[var(--bg-surface)] text-[0.9rem] shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
             {shareMessage.text}
@@ -214,6 +249,14 @@ export default function TagPage({ id, favorites, onToggleFavorite, panel, onOpen
           />
         </div>
       )}
+
+      <TagPlayer
+        tag={tag}
+        open={playerOpen}
+        onOpenChange={changePlayerOpen}
+        // Stays within reach beside an open pitch pipe
+        hidden={!uiVisible && !playerOpen && panel !== "open"}
+      />
 
       <PitchPipeButton
         panel={panel}

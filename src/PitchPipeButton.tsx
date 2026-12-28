@@ -27,7 +27,11 @@ export default function PitchPipeButton({
 
   // Only the user closing the panel goes through "closing"; leaving the screen doesn't
   useEffect(() => {
-    if (panel === "closing") openRef.current?.focus({ preventScroll: true })
+    if (panel !== "closing") return
+    // Opening the tag player closes the panel too, and then the focus belongs to the player
+    const focused = document.activeElement
+    if (focused && focused !== document.body && !focused.closest("[inert]")) return
+    openRef.current?.focus({ preventScroll: true })
   }, [panel])
 
   if (panel === "open") return null
@@ -37,7 +41,7 @@ export default function PitchPipeButton({
       className={`fixed right-[calc(0.875rem+env(safe-area-inset-right))] z-[38] h-13 flex rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,var(--bg-surface))] text-[var(--accent)] shadow-[0_3px_12px_rgba(0,0,0,0.35)] transition-opacity duration-300 has-[:active]:opacity-100 has-[:focus-visible]:opacity-100 has-[[data-playing]]:opacity-100 ${
         aboveTabBar
           ? "bottom-[calc(4.625rem+env(safe-area-inset-bottom)+var(--message-space,0px))]"
-          : "bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+          : "bottom-[calc(1rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px)))]"
       } ${faded ? "opacity-35" : ""}`}
     >
       {note && <StartingPitch note={note} />}

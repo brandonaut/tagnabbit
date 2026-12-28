@@ -1,4 +1,26 @@
 import { proxyUrl } from "../proxyUrl"
+import { TRACK_FIELDS } from "../tracks"
+
+export type TrackField =
+  | "AllParts"
+  | "Tenor"
+  | "Lead"
+  | "Bari"
+  | "Bass"
+  | "Other1"
+  | "Other2"
+  | "Other3"
+  | "Other4"
+
+export type VideoKind = "teaching" | "multitrack" | "performance"
+
+export interface TagVideo {
+  // YouTube id
+  code: string
+  kind: VideoKind
+  // Who performs or teaches it; may be empty
+  by: string
+}
 
 export interface Tag {
   id: string
@@ -15,7 +37,10 @@ export interface Tag {
   ratingCount: string
   sheetMusicUrl: string
   sheetMusicAltUrl: string
-  hasLearningTracks: boolean
+  // File type of each audio track the tag has. Missing on tags saved before this was stored.
+  tracks?: Partial<Record<TrackField, string>>
+  // Missing on tags saved before this was stored, and on favorites
+  videos?: TagVideo[]
 }
 
 export interface SearchResult {
@@ -28,7 +53,42 @@ function getText(el: Element, tag: string): string {
   return el.getElementsByTagName(tag)[0]?.textContent?.trim() ?? ""
 }
 
-function parseTagsXml(xml: string): SearchResult {
+function parseTracks(tag: Element): Tag["tracks"] {
+  const tracks: Tag["tracks"] = {}
+  for (const field of TRACK_FIELDS) {
+    const el = tag.getElementsByTagName(field)[0]
+    if (el?.textContent?.trim()) {
+      tracks[field] = el.getAttribute("type")?.trim().toLowerCase() || "unknown"
+    }
+  }
+  return tracks
+}
+
+// Codes become part of URLs, so anything else is left out
+const YOUTUBE_ID = /^[\w-]{11}$/
+const VIDEO_KINDS: VideoKind[] = ["teaching", "multitrack", "performance"]
+
+// Teaching video first, then multitracks, then performances, each in the site's order
+function parseVideos(tag: Element): TagVideo[] {
+  const all: TagVideo[] = [
+    { code: getText(tag, "TeachVid"), kind: "teaching", by: getText(tag, "Teacher") },
+    ...Array.from(tag.getElementsByTagName("video")).map(
+      (el): TagVideo => ({
+        code: getText(el, "Code"),
+        kind: getText(el, "Multitrack").toLowerCase() === "yes" ? "multitrack" : "performance",
+        by: getText(el, "SungBy"),
+      }),
+    ),
+  ]
+  const seen = new Set<string>()
+  return VIDEO_KINDS.flatMap((kind) => all.filter((v) => v.kind === kind)).filter(({ code }) => {
+    if (!YOUTUBE_ID.test(code) || seen.has(code)) return false
+    seen.add(code)
+    return true
+  })
+}
+
+export function parseTagsXml(xml: string): SearchResult {
   const parser = new DOMParser()
   const doc = parser.parseFromString(xml, "text/xml")
 
@@ -55,14 +115,8 @@ function parseTagsXml(xml: string): SearchResult {
     ratingCount: getText(el, "RatingCount"),
     sheetMusicUrl: getText(el, "SheetMusic"),
     sheetMusicAltUrl: getText(el, "SheetMusicAlt"),
-    hasLearningTracks: !!(
-      getText(el, "AllParts") ||
-      getText(el, "Bass") ||
-      getText(el, "Bari") ||
-      getText(el, "Lead") ||
-      getText(el, "Tenor") ||
-      getText(el, "TeachVid")
-    ),
+    tracks: parseTracks(el),
+    videos: parseVideos(el),
   }))
 
   return { available, count, tags }

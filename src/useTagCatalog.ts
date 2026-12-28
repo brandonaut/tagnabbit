@@ -3,6 +3,7 @@ import { fetchAllTags, getTagCount, type Tag } from "./api/tags"
 import {
   getCachedAllTags,
   getTagCacheMeta,
+  isOldFormat,
   storeAllTags,
   type TagCacheMeta,
   touchTagCache,
@@ -52,7 +53,8 @@ export function useTagCatalog(): TagCatalog {
     }
 
     // With no local cache, the bundled snapshot makes search available
-    // immediately without the user pressing "Download all tags".
+    // immediately without the user pressing "Download all tags". It also replaces
+    // a list saved by an older version, which works offline too.
     async function seed(): Promise<TagCacheMeta | null> {
       setIsSeeding(true)
       try {
@@ -98,7 +100,10 @@ export function useTagCatalog(): TagCatalog {
       let cachedMeta: TagCacheMeta | null = null
       try {
         cachedMeta = await loadCached()
-        if (!cachedMeta && !cancelled) cachedMeta = await seed()
+        if ((!cachedMeta || isOldFormat(cachedMeta)) && !cancelled) {
+          // Without the snapshot an old list stays in use, and the next start tries again
+          cachedMeta = (await seed()) ?? cachedMeta
+        }
       } catch {
         // Cache or snapshot unavailable — the user can still download manually
       }

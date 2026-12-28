@@ -252,7 +252,8 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
         ref={contentRef}
         className={hasSheet ? "w-[calc(var(--sheet-zoom,1)*100%+var(--panel-right,0px))]" : ""}
         style={{
-          paddingBottom: `max(${SPACE_BELOW_SHEET}px, calc(var(--panel-bottom, 0px) + 1rem))`,
+          // Clears the tag player, and above it the pitch pipe button or an open pitch pipe
+          paddingBottom: `calc(var(--track-player-height, 0px) + max(${SPACE_BELOW_SHEET}px, var(--panel-bottom, 0px) + 1rem))`,
         }}
       >
         {/* As wide as the screen and pinned to its top. An open menu has to cover everything else

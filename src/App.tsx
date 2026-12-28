@@ -104,8 +104,10 @@ export default function App() {
                 id={params.id}
                 favorites={favorites}
                 onToggleFavorite={handleToggleFavorite}
+                catalogTags={catalog.tags}
                 panel={panel}
                 onOpenPanel={openPanel}
+                onClosePanel={closePanel}
               />
             )}
           </Route>

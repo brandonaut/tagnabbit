@@ -27,7 +27,7 @@ export function useWakeLock(active: boolean): void {
     acquire()
 
     function handleVisibilityChange() {
-      if (document.visibilityState === "visible" && !sentinelRef.current) {
+      if (document.visibilityState === "visible" && sentinelRef.current?.released !== false) {
         acquire()
       }
     }

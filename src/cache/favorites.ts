@@ -14,9 +14,14 @@ export function isFavorite(id: string): boolean {
   return id in getFavorites()
 }
 
+// Only the tag page needs the videos, and it gets them from the catalog
+function toSaved({ videos: _, ...tag }: Tag): Tag {
+  return tag
+}
+
 export function addFavorite(tag: Tag): void {
   const favs = getFavorites()
-  favs[tag.id] = tag
+  favs[tag.id] = toSaved(tag)
   localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs))
 }
 
@@ -49,6 +54,6 @@ export function getFavoriteSheetUrls(): Set<string> {
 // Adds several tags with a single write
 export function addFavorites(tags: Tag[]): void {
   const favs = getFavorites()
-  for (const tag of tags) favs[tag.id] = tag
+  for (const tag of tags) favs[tag.id] = toSaved(tag)
   localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs))
 }

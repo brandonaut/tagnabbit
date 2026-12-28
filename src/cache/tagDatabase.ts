@@ -4,7 +4,12 @@ const DB_NAME = "tagnabbit"
 const DB_VERSION = 1
 const STORE_NAME = "tagstore"
 
+// Raise this when tags gain fields that lists saved by older versions lack
+const CATALOG_FORMAT = 2
+
 export interface TagCacheMeta {
+  // Missing on lists saved before formats were counted
+  format?: number
   count: number
   cachedAt: string
 }
@@ -68,7 +73,11 @@ export async function storeAdhocTag(tag: Tag): Promise<void> {
 
 export async function storeAllTags(tags: Tag[], cachedAt?: string): Promise<void> {
   const db = await openDB()
-  const meta: TagCacheMeta = { count: tags.length, cachedAt: cachedAt ?? new Date().toISOString() }
+  const meta: TagCacheMeta = {
+    format: CATALOG_FORMAT,
+    count: tags.length,
+    cachedAt: cachedAt ?? new Date().toISOString(),
+  }
   await dbPutAll(db, [
     ["tags", tags],
     ["meta", meta],
@@ -78,6 +87,11 @@ export async function storeAllTags(tags: Tag[], cachedAt?: string): Promise<void
 export async function getTagCacheMeta(): Promise<TagCacheMeta | null> {
   const db = await openDB()
   return (await dbGet<TagCacheMeta>(db, "meta")) ?? null
+}
+
+/** Whether the saved list comes from an older version, and so lacks some fields. */
+export function isOldFormat(meta: TagCacheMeta): boolean {
+  return meta.format !== CATALOG_FORMAT
 }
 
 // Update cachedAt without re-downloading tags (used after a successful count-match check)

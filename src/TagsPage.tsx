@@ -6,6 +6,7 @@ import type { Tag } from "./api/tags"
 import { getTagsView, isTagsView, saveTagsView, type TagsView } from "./cache/tagsView"
 import { buildTagIndexes, passesFilters, searchTags } from "./searchTags"
 import { TagListItem } from "./TagListItem"
+import { fillInTracks } from "./tracks"
 import type { TagCatalog } from "./useTagCatalog"
 
 const FUSE_LIMIT = 100
@@ -33,6 +34,8 @@ interface SampleSnapshot extends Sample {
   q: string
   type: string
   parts: string
+  // Missing in entries stashed by older versions
+  learningTracks?: boolean
 }
 
 function isSampleSnapshot(value: unknown): value is SampleSnapshot {
@@ -62,7 +65,7 @@ export default function TagsPage({ favorites, catalog }: Props) {
   const [filters, setFilters] = useState(() => ({
     type: searchParams.get("type") ?? "",
     parts: searchParams.get("parts") ?? "",
-    learningTracks: false,
+    learningTracks: searchParams.get("tracks") === "1",
   }))
   const [sample, setSample] = useState<Sample | null>(() => {
     const snapshot = isSampleSnapshot(history.state) ? history.state : null
@@ -71,14 +74,18 @@ export default function TagsPage({ favorites, catalog }: Props) {
       snapshot.view === view &&
       snapshot.q === (searchParams.get("q") ?? "") &&
       snapshot.type === (searchParams.get("type") ?? "") &&
-      snapshot.parts === (searchParams.get("parts") ?? "")
+      snapshot.parts === (searchParams.get("parts") ?? "") &&
+      !!snapshot.learningTracks === filters.learningTracks
     ) {
       return { tagIds: snapshot.tagIds, available: snapshot.available }
     }
     return null
   })
 
-  const favoriteTags = useMemo(() => Object.values(favorites), [favorites])
+  const favoriteTags = useMemo(
+    () => fillInTracks(Object.values(favorites), localTags),
+    [favorites, localTags],
+  )
   // The tags the selected view searches; null until the catalog has loaded
   const source = view === "favorites" ? favoriteTags : localTags
 
@@ -128,11 +135,12 @@ export default function TagsPage({ favorites, catalog }: Props) {
     if (debouncedQuery) next.set("q", debouncedQuery)
     if (filters.type) next.set("type", filters.type)
     if (filters.parts) next.set("parts", filters.parts)
+    if (filters.learningTracks) next.set("tracks", "1")
     const snapshot: SampleSnapshot | undefined = sample
-      ? { ...sample, view, q: debouncedQuery, type: filters.type, parts: filters.parts }
+      ? { ...sample, view, q: debouncedQuery, ...filters }
       : undefined
     setSearchParams(next, { replace: true, state: snapshot })
-  }, [view, debouncedQuery, filters.type, filters.parts, sample, setSearchParams])
+  }, [view, debouncedQuery, filters, sample, setSearchParams])
 
   const searched = useMemo(() => {
     if (!source) return null
@@ -164,7 +172,12 @@ export default function TagsPage({ favorites, catalog }: Props) {
   const result = sampled ?? searched
   // A plain list of all favorites isn't a set of "matches", so it gets no count
   const isPlainList =
-    !sampled && !debouncedQuery.trim() && !filters.type && !filters.parts && view === "favorites"
+    !sampled &&
+    !debouncedQuery.trim() &&
+    !filters.type &&
+    !filters.parts &&
+    !filters.learningTracks &&
+    view === "favorites"
 
   function handleQueryChange(value: string) {
     setQuery(value)
@@ -288,15 +301,15 @@ export default function TagsPage({ favorites, catalog }: Props) {
               </option>
             ))}
           </select>
-          {/* Hide the learning track filter until we can actually play the learning tracks! */}
-          {/* <label className="hidden flex items-center gap-[0.375rem] text-sm cursor-pointer text-[#aaa]">
+          <label className="flex items-center gap-1.5 min-h-8 text-sm cursor-pointer">
             <input
               type="checkbox"
+              className="size-4 m-0 accent-[var(--accent)]"
               checked={filters.learningTracks}
-              onChange={e => setFilters(f => ({ ...f, learningTracks: e.target.checked }))}
+              onChange={(e) => handleFilterChange({ learningTracks: e.target.checked })}
             />
             Learning tracks
-          </label> */}
+          </label>
           <button
             type="button"
             className="ml-auto flex items-center gap-1 text-sm"

@@ -1,7 +1,8 @@
 export const MIN_ZOOM = 1
 export const MAX_ZOOM = 4
 
-// Space below the sheet, so its end can be scrolled clear of the pitch pipe button
+// Space below the sheet, so its end can be scrolled clear of the pitch pipe button. The tag player's
+// height comes on top.
 export const SPACE_BELOW_SHEET = 80
 
 // iOS Safari draws nothing on a canvas above 16,777,216 pixels
@@ -23,7 +24,8 @@ export interface SheetLayout {
   spaceAbove: number
   // Height a shorter sheet is centered in
   areaHeight: number
-  // Space after the sheet that can be scrolled into view, so an open pitch pipe doesn't cover its end
+  // Space after the sheet that can be scrolled into view, so the tag player and an
+  // open pitch pipe don't cover its end
   spaceBelow: number
   spaceRight: number
   // Height of the sheet at 1x, where it is as wide as the view
