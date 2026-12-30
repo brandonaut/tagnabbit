@@ -28,7 +28,17 @@ jobs:
       - name: Fetch tags snapshot
         run: bun run fetch-tags || echo "::warning::Fetch failed, using checked-in snapshot"
 
+      - name: Check usage counts
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: |
+          if [ -z "$GOATCOUNTER_CODE" ]; then
+            echo "::warning::GOATCOUNTER_CODE is not set, so usage won't be counted"
+          fi
+
       - name: Build
+        env:
+          VITE_GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
         run: bun run build
 
       - name: Upload pages artifact

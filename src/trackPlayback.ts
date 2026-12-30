@@ -6,6 +6,7 @@ import { renderMidi } from "./midi/renderMidi"
 import { isSplitFile } from "./splitTrack"
 import { createStereoGraph, type StereoGraph } from "./stereoGraph"
 import { audioMimeType, isMidi, type Track } from "./tracks"
+import { countUse } from "./usage"
 
 export const SPEEDS = [1, 0.9, 0.75, 0.5]
 const SAME_LENGTH_S = 0.1
@@ -305,6 +306,7 @@ export class TrackPlayback {
       if (!audio.paused) this.wantsPlay = true
       this.graph?.resume()
       this.update({ isPlaying: true })
+      countUse("track-played")
     })
     on("pause", () => {
       if (!audio.paused) return

@@ -56,11 +56,16 @@ window.addEventListener("appinstalled", () => setPromptEvent(null))
 // Installing can turn the open tab into the app's window
 standaloneQuery.addEventListener("change", notify)
 
-export function getInstallKind(): InstallKind {
-  const standalone =
+// Whether this is the installed app rather than a browser tab
+export function isStandalone(): boolean {
+  return (
     standaloneQuery.matches ||
     (window.navigator as Navigator & { standalone?: boolean }).standalone === true
-  return detectInstall(window.navigator, standalone, promptEvent !== null)
+  )
+}
+
+export function getInstallKind(): InstallKind {
+  return detectInstall(window.navigator, isStandalone(), promptEvent !== null)
 }
 
 function subscribe(callback: () => void) {

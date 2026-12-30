@@ -10,6 +10,7 @@ import { resolveTag } from "./resolveTag"
 import { shareTag } from "./shareTag"
 import TagHeader from "./TagHeader"
 import TagPlayer from "./TagPlayer"
+import { countUse } from "./usage"
 import { useWakeLock } from "./useWakeLock"
 import ZoomableSheet from "./ZoomableSheet"
 
@@ -95,6 +96,7 @@ export default function TagPage({
       if (resolved) {
         setTag(resolved)
         setTagState("found")
+        countUse("tag-viewed")
       } else {
         setTagState("not-found")
       }

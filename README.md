@@ -11,6 +11,21 @@ Search Barbershop Tags Fast — a PWA built with React, TypeScript, and Vite.
 - Randomizer to serve up 7 random tags
 - Embedded pitch pipe, with an optional tuner that listens through the mic
 
+## Usage counts
+
+The deployed app uses [GoatCounter](https://www.goatcounter.com) to count anonymously how often it is used.
+The app sends only the names of these events, never which tag you view or what you search for:
+
+- `open-installed` or `open-browser`: the app was opened, from the home screen or in a browser tab
+- `tag-viewed`: a tag was opened
+- `track-played`: a tag's learning track was played
+- `pitch-pipe-opened`: the pitch pipe was opened
+
+It uses no cookies and stores nothing on your device for this.
+As with any web request, GoatCounter also sees your IP address and browser.
+It says it doesn't store the address, but it may record your browser, system and country or region.
+Development and local builds don't count anything.
+
 ## Prerequisites
 
 - [Devbox](https://www.jetify.com/devbox) (provides Bun, prek, and OpenSpec)
@@ -103,6 +118,15 @@ bun run lint
 
 Deployments are triggered automatically by pushing a version tag to GitHub.
 The workflow fetches a fresh tags snapshot, builds the app, and publishes it to GitHub Pages.
+
+### Setting up usage counts
+
+1. Create a site at [goatcounter.com](https://www.goatcounter.com). Its code is the `CODE` in `CODE.goatcounter.com`.
+2. In the GitHub repository, go to Settings → Secrets and variables → Actions → Variables and add a repository variable named `GOATCOUNTER_CODE` with that code.
+3. Optionally, turn off the data you don't need, such as browser, country and region, under "Data collection" in the GoatCounter site's settings.
+
+The next deployment starts counting.
+Without the variable, the workflow shows a warning and the app counts nothing.
 
 ### Releasing a new version
 

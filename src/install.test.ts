@@ -119,15 +119,22 @@ describe("install prompt", () => {
 describe("installed app", () => {
   it("offers nothing on Android or a computer", async () => {
     displayMode.matches = true
-    const { getInstallKind } = await load()
+    const { getInstallKind, isStandalone } = await load()
     sendPrompt("accepted")
     expect(getInstallKind()).toBe(null)
+    expect(isStandalone()).toBe(true)
   })
 
   it("offers nothing on an iPhone that only sets navigator.standalone", async () => {
     win.navigator = { ...device(IPHONE_SAFARI, "iPhone", 5), standalone: true }
-    const { getInstallKind } = await load()
+    const { getInstallKind, isStandalone } = await load()
     expect(getInstallKind()).toBe(null)
+    expect(isStandalone()).toBe(true)
+  })
+
+  it("is told apart from a browser tab", async () => {
+    const { isStandalone } = await load()
+    expect(isStandalone()).toBe(false)
   })
 })
 

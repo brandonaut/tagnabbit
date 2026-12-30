@@ -16,6 +16,7 @@ import PlayerPage from "./PlayerPage.tsx"
 import PWABadge from "./PWABadge.tsx"
 import TagPage from "./TagPage.tsx"
 import TagsPage from "./TagsPage.tsx"
+import { countUse } from "./usage.ts"
 import { useTagCatalog } from "./useTagCatalog.ts"
 
 // Keeps old search and favorites links working, including their query and filters
@@ -51,7 +52,10 @@ export default function App() {
     return () => menuButtonRef.current?.focus()
   }, [menuOpen])
 
-  const openPanel = useCallback(() => setPanel("open"), [])
+  const openPanel = useCallback(() => {
+    setPanel("open")
+    countUse("pitch-pipe-opened")
+  }, [])
   // Slides out first. Leaving the screen skips this, so a late call must not bring it back.
   const closePanel = useCallback(() => setPanel((p) => (p === "open" ? "closing" : p)), [])
   const finishClosing = useCallback(() => setPanel("closed"), [])

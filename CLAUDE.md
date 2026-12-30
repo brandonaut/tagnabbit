@@ -99,12 +99,17 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/tuner/`               | Tuner geometry, pitch detection and tuning math (with tests)                      |
 | `src/tuner/tone.ts`        | Plays a tone; shared by the tuner wheel and the starting pitch button             |
 | `src/shareTag.ts`          | Shares a tag link via the system share sheet, else copies it (with tests)         |
+| `src/usage.ts`             | Anonymous usage counts, sent to GoatCounter by the deployed app (with tests)      |
 | `src/proxyUrl.ts`          | Currently returns URLs unchanged (dev proxy disabled)                             |
 | `src/formatKey.ts`         | Formats `WritKey` values like `"Major:G"` as `"G"` or, with the mode, `"G major"` |
 
 ### CORS
 
 The app requests `barbershoptags.com` directly in dev and production. The `/bst-proxy` dev proxy is commented out in `vite.config.ts` and `src/proxyUrl.ts`.
+
+### Usage counts
+
+`countUse()` in `src/usage.ts` sends an event's name to GoatCounter, at most once in 8 hours per event, and ignores failures. Never send tags, searches or URLs. It does nothing unless the build has `VITE_GOATCOUNTER_CODE`, which only `deploy.yml` sets, from the repository variable `GOATCOUNTER_CODE`. When an event is added, list it in the README too.
 
 ### PWA
 

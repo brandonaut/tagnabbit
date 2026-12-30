@@ -14,6 +14,7 @@ import {
   saveThemeChoice,
   type ThemeChoice,
 } from "./theme"
+import { countsUsage } from "./usage"
 import type { TagCatalog } from "./useTagCatalog"
 import { APP_VERSION, RELEASE_DATE, RELEASE_URL } from "./version"
 
@@ -303,6 +304,12 @@ export default function MenuDrawer({
           detail="Where the tags come from"
           href="https://www.barbershoptags.com"
         />
+        {countsUsage && (
+          <p className="text-[0.8rem] leading-snug m-0 mt-3 px-2 text-[var(--text-muted)]">
+            Tagnabbit counts anonymously how often it is used. Your searches and the tags you view
+            are not recorded.
+          </p>
+        )}
       </div>
       {toast && <Toast message={toast.text} toastKey={toast.key} onDismiss={dismissToast} />}
     </>
