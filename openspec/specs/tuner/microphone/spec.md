@@ -8,7 +8,7 @@ Covers the mic button, its default, how the choice is remembered, and what happe
 ## Requirements
 
 ### Requirement: Mic button on the panel
-The overlay SHALL show a button in the bottom right corner of the pitch wheel's area that turns the microphone on and off.
+The overlay SHALL show a button at the right end of its title bar, or in the top right corner on phones held sideways, that turns the microphone on and off.
 The button SHALL be at least 44 by 44 pixels and SHALL NOT cover any part of the wheel's ring.
 
 #### Scenario: Turning the mic on

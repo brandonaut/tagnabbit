@@ -1,19 +1,19 @@
 ## Purpose
 
-Defines the single app-owned tuner overlay: one instance available on every screen, the floating button that opens it, the panel that slides in from an edge of the screen and how it closes, its non-persistent open state, its microphone lifecycle, and how content it covers can still be reached.
+Defines the single app-owned tuner overlay: one instance available on every screen, the floating button that opens it, the card it opens as in the corner of the screen and how that closes, its non-persistent open state, its microphone lifecycle, and how content it covers can still be reached.
 
 ## Requirements
 
 ### Requirement: One tuner overlay, available on every screen
 
-The app SHALL render exactly one tuner instance, as a panel at the edge of the current screen.
+The app SHALL render exactly one tuner instance, as a card in the corner of the current screen.
 The overlay SHALL be openable from the tags, player, and tag detail screens.
 There SHALL NOT be more than one tuner mounted at a time, and the tuner SHALL NOT occupy a screen or route of its own.
 
 #### Scenario: Opening the overlay from any screen
 
 - **WHEN** a user opens the tuner while on the tags, player, or tag detail screen
-- **THEN** the tuner overlay slides in at the edge of that screen, and the app does not navigate
+- **THEN** the tuner overlay opens in the corner of that screen, and the app does not navigate
 
 #### Scenario: Only one tuner exists
 
@@ -54,16 +54,6 @@ It SHALL stop capture, releasing the microphone, when the mic is turned off or t
 
 - **WHEN** the overlay is open and detecting, and the user navigates to another screen
 - **THEN** the overlay closes and microphone capture stops
-
-### Requirement: Overlay is independent of the tag detail immersive chrome
-
-On the tag detail screen, hiding the immersive chrome (the header) SHALL NOT hide or close the tuner overlay.
-An open overlay SHALL remain visible and interactive while the chrome is hidden, and can be closed with its handle.
-
-#### Scenario: Overlay stays put when the chrome is hidden
-
-- **WHEN** the tuner overlay is open on the tag detail screen and the user taps the sheet music to hide the chrome
-- **THEN** the header slides away but the tuner overlay stays visible and usable
 
 ### Requirement: Floating pitch pipe button
 The tags and tag detail screens, and the player screen while its playlist is empty, SHALL show a floating button with a pitch pipe icon in the bottom right corner that opens the pitch pipe without leaving the screen. It SHALL have an accessible name and a touch target of at least 44 by 44 pixels, and SHALL be hidden while the pitch pipe is open. On tag pages it is part of a split pill (see `tags/starting-pitch`). With tracks, the player has its own button (see `player/playback`).
@@ -106,64 +96,105 @@ While the header of a tag page is hidden, the floating button SHALL be faded so 
 - **WHEN** the user presses either half of the faded button
 - **THEN** it is shown at full strength while pressed and does what it normally does
 
-### Requirement: Panel slides in from an edge
-The pitch pipe SHALL open as a solid panel attached to the bottom edge of the screen in portrait and to the right edge in landscape, above the tab bar where there is one. It SHALL slide in and out, and SHALL appear and disappear without motion when the system asks for reduced motion.
+### Requirement: Pitch pipe is a card in the corner
+The pitch pipe SHALL open as a solid card in the bottom right corner of the screen in every orientation, above the tab bar where there is one. On landscape screens more than 500 pixels high it SHALL float with a small gap around it, like the tag player. On all other screens it SHALL be attached to the corner.
 
-#### Scenario: Portrait
-- **WHEN** a user opens the pitch pipe in portrait
-- **THEN** a panel as wide as the screen slides up from the bottom, with the wheel centered in it
+#### Scenario: Computer
+- **WHEN** a user opens the pitch pipe on a tag page on a 1280 by 800 pixel screen
+- **THEN** a floating card opens in the bottom right corner, and the sheet music stays visible above it and to its left
 
-#### Scenario: Landscape
-- **WHEN** a user opens the pitch pipe in landscape
-- **THEN** the panel slides in from the right, and the tab bar, if there is one, stays usable
+#### Scenario: Portrait phone
+- **WHEN** a user opens the pitch pipe on a 390 by 844 pixel screen
+- **THEN** the card is attached to the right edge, and the content to its left stays visible and usable
 
 #### Scenario: Header of a tag page in landscape
 - **WHEN** the pitch pipe is open on a tag page in landscape
-- **THEN** the header and all of its buttons stay visible and usable, and hiding the header does not move the wheel
+- **THEN** the header and all of its buttons stay visible and usable
 
 #### Scenario: Rotating while open
 - **WHEN** the user rotates the device with the pitch pipe open
-- **THEN** it stays open on the other edge, and keeps listening if the mic is on
+- **THEN** it stays open in the bottom right corner, and keeps listening if the mic is on
+
+### Requirement: Card opens out of its button
+The floating button SHALL widen into the card when the pitch pipe opens, and the card SHALL shrink back into the button when the user closes it. When the button that opens the pitch pipe is not where the card appears, the card SHALL grow out of that button and shrink back into it. When the system asks for reduced motion, the card SHALL appear and disappear without motion.
+
+#### Scenario: Floating button
+- **WHEN** a user opens the pitch pipe with the floating button on a tag page
+- **THEN** the button's shape widens into the card while the wheel appears in it
+
+#### Scenario: Button on the Player screen
+- **WHEN** a user opens the pitch pipe with the button next to Mono
+- **THEN** the card grows out of that button to its place
+
+#### Scenario: Closing while still opening
+- **WHEN** the user closes the pitch pipe before it has finished opening
+- **THEN** it returns to the button from the size it had reached, without a jump
 
 #### Scenario: Reduced motion
 - **WHEN** the system's reduced-motion setting is on and the user opens or closes the pitch pipe
-- **THEN** the panel appears or disappears without sliding
+- **THEN** the card appears or disappears at once
 
-### Requirement: Panel closes with a grab handle
-The panel SHALL have a grab handle on its inner edge that closes it when tapped, activated with the keyboard, or swiped toward the edge the panel is attached to. Escape SHALL also close the panel, unless a menu or dialog is open above it. Tapping outside the panel SHALL NOT close it.
+### Requirement: Title bar closes the pitch pipe
+The card SHALL have a title bar with a downward arrow and the text "Pitch pipe", styled like the tag player's bar. Activating it anywhere except on the mic button SHALL close the card. Its touch target SHALL be at least 44 pixels high. On phones held sideways, only the arrow SHALL be shown, in the top left corner beside the wheel, so the wheel can use the full height.
 
-#### Scenario: Swiping the handle
-- **WHEN** the user drags the handle down in portrait, or right in landscape, and lets go
-- **THEN** the panel follows the finger and closes
+#### Scenario: Activating the title bar
+- **WHEN** the user taps the title bar beside the mic button, or activates it with the keyboard
+- **THEN** the pitch pipe closes
 
-#### Scenario: Short drag
-- **WHEN** the user drags the handle only slightly and lets go
-- **THEN** the panel returns to its place and stays open
-
-#### Scenario: Tapping the handle
-- **WHEN** the user taps the handle
-- **THEN** the panel closes
+#### Scenario: Phone held sideways
+- **WHEN** the pitch pipe is open on a 667 by 320 pixel screen
+- **THEN** a 44 by 44 pixel button with the arrow is in the top left corner, clear of the wheel's ring, and closes the pitch pipe
 
 #### Scenario: Gliding on the wheel
-- **WHEN** a user presses a wedge and drags in any direction, including off the wheel
-- **THEN** notes sound as the pointer crosses wedges, and the panel neither moves nor closes
+- **WHEN** a user presses a wedge and drags in any direction, including off the wheel and onto the title bar
+- **THEN** notes sound as the pointer crosses wedges, and the card neither moves nor closes
+
+### Requirement: Escape closes the pitch pipe
+Escape SHALL close the pitch pipe, unless a menu or dialog is open above it.
+
+#### Scenario: Escape
+- **WHEN** the pitch pipe is open with nothing above it and the user presses Escape
+- **THEN** the pitch pipe closes
 
 #### Scenario: Escape with a menu open
 - **WHEN** a menu is open above the pitch pipe and the user presses Escape
 - **THEN** only the menu closes
 
+### Requirement: Tapping the sheet music closes the pitch pipe
+Tapping the sheet music while the pitch pipe is open SHALL close it and hide the header and the closed player bar, and the next tap SHALL show them again. Scrolling or pinching the sheet SHALL NOT close the pitch pipe, nor SHALL a tap anywhere else outside the card, unless that control closes it itself.
+
+#### Scenario: Tapping the sheet
+- **WHEN** the pitch pipe and the header are showing and the user taps the sheet music
+- **THEN** the pitch pipe closes, the header hides, and the floating button is shown faded
+
+#### Scenario: Next tap
+- **WHEN** the user taps the sheet music again
+- **THEN** the header is shown and the pitch pipe stays closed
+
+#### Scenario: Scrolling the sheet
+- **WHEN** the user scrolls or pinches the sheet music with the pitch pipe open
+- **THEN** the pitch pipe stays open
+
+#### Scenario: Header already hidden
+- **WHEN** the user opens the pitch pipe while the header is hidden
+- **THEN** the header stays hidden, and tapping the sheet closes only the pitch pipe and the player bar shown with it
+
+#### Scenario: Other screens
+- **WHEN** the pitch pipe is open on the Player screen and the user presses play or seeks
+- **THEN** the pitch pipe stays open
+
 ### Requirement: Panel is usable with a keyboard and screen reader
-The panel SHALL be exposed as a region named "Pitch pipe" that does not block the rest of the screen, and its handle SHALL have an accessible name saying that it closes the pitch pipe. Focus SHALL move into the panel when it opens and return to the button that opened it when the user closes it.
+The panel SHALL be exposed as a region named "Pitch pipe" that does not block the rest of the screen, and its title bar SHALL have an accessible name saying that it closes the pitch pipe. Focus SHALL move into the panel when it opens and return to the button that opened it when the user closes it.
 
 #### Scenario: Keyboard focus
 - **WHEN** a keyboard user opens the pitch pipe and then presses Escape
 - **THEN** focus moves into the panel, and then back to the button that opened it
 
 ### Requirement: Covered content can be scrolled clear of the panel
-On the tags and tag detail screens the panel SHALL cover the content without resizing it. While it is open, the bottom of that content SHALL be scrollable clear of a panel at the bottom edge. How the sheet music and the Player screen respond is defined in `tags/sheet-music` and `player/playback`.
+On the tags and tag detail screens the panel SHALL cover the content without resizing it. While it is open, the bottom of the search results SHALL be scrollable clear of it, except on phones held sideways, where the panel takes up most of the height. How the sheet music and the Player screen respond is defined in `tags/sheet-music` and `player/playback`.
 
 #### Scenario: End of the search results
-- **WHEN** the pitch pipe is open in portrait and the user scrolls to the end of the search results
+- **WHEN** the pitch pipe is open in portrait, or on a tablet or computer in landscape, and the user scrolls to the end of the search results
 - **THEN** the last result is fully visible above the panel
 
 #### Scenario: Opening does not move the content
