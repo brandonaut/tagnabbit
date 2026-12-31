@@ -813,10 +813,9 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
   return (
     <div
       // The bottom is slightly less than the tab bar's height, so the player panel meets it without
-      // a gap. Gives up the space of an open pitch pipe, and of a message if there is enough.
-      className="fixed left-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--panel-bottom,0px)+var(--message-space,0px))] low:bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--panel-bottom,0px))] overflow-hidden transition-[bottom,right] duration-[280ms] ease-out motion-reduce:transition-none"
+      // a gap. Gives up the space of a message if there is enough, and of a pitch pipe beside it.
+      className="fixed left-0 right-0 cramped:right-(--panel-width,0px) top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom)+var(--message-space,0px))] low:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] overflow-hidden transition-[bottom,right] duration-[280ms] ease-out motion-reduce:transition-none"
       style={{
-        right: "var(--panel-right, 0px)",
         paddingTop: "env(safe-area-inset-top)",
       }}
     >
@@ -1085,6 +1084,7 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
               </button>
               <button
                 ref={pitchPipeRef}
+                data-opens-pitch-pipe
                 type="button"
                 className={`shrink-0 w-12 min-h-11 p-0 flex items-center justify-center rounded-[10px] ${
                   panel === "open"

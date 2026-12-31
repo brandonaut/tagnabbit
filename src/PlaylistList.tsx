@@ -154,7 +154,9 @@ export default function PlaylistList({
 
       {/* biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop zone; the header file picker covers keyboard/non-drag use */}
       <div
-        className="flex-1 min-h-0 overflow-y-auto"
+        // An open pitch pipe covers the end of the list, unless it's beside the screen. The extra
+        // space leaves the height of a track, so the list can't be scrolled out of view.
+        className="flex-1 min-h-0 overflow-y-auto pb-[max(0px,min(var(--panel-height,0px),100dvh-6.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)-var(--player-header-height,0px)-var(--player-block-height,0px)))] cramped:pb-0"
         style={{
           outline: isDraggingOver ? "2px dashed var(--accent)" : undefined,
           outlineOffset: "-2px",

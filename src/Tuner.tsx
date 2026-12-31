@@ -1,5 +1,5 @@
-import { Mic, MicOff } from "lucide-react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { ChevronDown, Mic, MicOff } from "lucide-react"
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react"
 import { getTunerMic, saveTunerMic } from "./cache/tunerMic"
 import { wedgeColor } from "./noteColors"
 import { NOTE_DISPLAY, NOTE_FREQUENCIES, NOTE_NAMES, primaryNoteName } from "./notes"
@@ -337,11 +337,13 @@ const HYSTERESIS_CENTS = 5
 const SILENCE_HOLD_MS = 300
 
 interface Props {
-  // False while the panel slides out, when sound and listening have already stopped
+  // False while the panel closes, when sound and listening have already stopped
   active: boolean
+  onClose: () => void
+  titleRef: RefObject<HTMLButtonElement | null>
 }
 
-export default function Tuner({ active }: Props) {
+export default function Tuner({ active, onClose, titleRef }: Props) {
   const [micOn, setMicOn] = useState(getTunerMic)
   const [pitch, setPitch] = useState<PitchInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -587,9 +589,37 @@ export default function Tuner({ active }: Props) {
   const detectedNoteIdx = pitch ? NOTE_NAMES.indexOf(pitch.note) : null
 
   return (
-    <div className="min-h-0 flex-1 px-2 pb-3 landscape:py-2 landscape:pl-0 flex flex-col items-center justify-center gap-2 touch-none select-none">
-      {/* Shrinks in height when space is short, which leaves the mic button clear of the ring */}
-      <div className="relative w-60 shrink basis-60 min-h-0">
+    <div className="relative min-h-0 w-64 pb-3 low:pb-0 flex flex-col items-center touch-none select-none">
+      {/* Looks like the tag player's bar, which closes the same way. Phones held sideways need the
+          height for the wheel, so there the buttons move into the corners it leaves empty. */}
+      <div className="shrink-0 self-stretch pr-1 flex items-center low:absolute low:inset-x-0 low:top-0 low:pr-0 low:justify-between low:pointer-events-none">
+        <button
+          ref={titleRef}
+          type="button"
+          className="flex-1 min-w-0 min-h-11 px-4 py-0 flex items-center gap-2 text-left low:flex-none low:size-11 low:px-0 low:justify-center low:pointer-events-auto font-semibold [&:not(:focus-visible)]:outline-none focus-visible:-outline-offset-4"
+          onClick={onClose}
+          aria-label="Close pitch pipe"
+        >
+          <ChevronDown size={20} className="shrink-0 text-[var(--text-muted)]" />
+          <span className="low:hidden">Pitch pipe</span>
+        </button>
+        <button
+          type="button"
+          className={`shrink-0 size-11 p-0 flex items-center justify-center rounded-full low:pointer-events-auto [&:not(:focus-visible)]:outline-none ${
+            micOn
+              ? "bg-[var(--accent)] text-[var(--on-accent)] bg-clip-padding border-4"
+              : "text-[var(--text-muted)]"
+          }`}
+          onClick={toggleMic}
+          aria-pressed={micOn}
+          aria-label="Show tuning"
+          title="Show tuning"
+        >
+          {micOn ? <Mic size={20} /> : <MicOff size={20} />}
+        </button>
+      </div>
+      {/* Shrinks in height when space is short */}
+      <div className="w-60 shrink basis-60 min-h-0 low:w-64 low:basis-64">
         <PitchWheel
           detectedNoteIdx={detectedNoteIdx}
           cents={pitch?.cents ?? 0}
@@ -601,31 +631,11 @@ export default function Tuner({ active }: Props) {
           onNoteChange={handleNoteChange}
           onPlayStop={handlePlayStop}
         />
-        {/* In the corner the round wheel leaves empty, clear of the ring */}
-        <button
-          type="button"
-          className="absolute -right-0.5 -bottom-0.5 size-11 p-0 flex items-center justify-center rounded-full [&:not(:focus-visible)]:outline-none"
-          style={
-            micOn
-              ? { background: "var(--accent)", color: "var(--on-accent)" }
-              : {
-                  background: "var(--bg)",
-                  color: "var(--text-muted)",
-                  borderColor: "var(--border)",
-                }
-          }
-          onClick={toggleMic}
-          aria-pressed={micOn}
-          aria-label="Show tuning"
-          title="Show tuning"
-        >
-          {micOn ? <Mic size={20} /> : <MicOff size={20} />}
-        </button>
       </div>
       {error && (
         <div
           role="alert"
-          className="shrink-0 text-xs text-center max-w-60"
+          className="shrink-0 pt-2 text-xs text-center max-w-60"
           style={{ color: "#f87171" }}
         >
           {error}

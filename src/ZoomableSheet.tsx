@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react"
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react"
 import { publishHeight } from "./publishHeight"
 import {
   clampZoom,
@@ -250,11 +250,14 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
     >
       <div
         ref={contentRef}
-        className={hasSheet ? "w-[calc(var(--sheet-zoom,1)*100%+var(--panel-right,0px))]" : ""}
-        style={{
-          // Clears the tag player, and above it the pitch pipe button or an open pitch pipe
-          paddingBottom: `calc(var(--track-player-height, 0px) + max(${SPACE_BELOW_SHEET}px, var(--panel-bottom, 0px) + 1rem))`,
-        }}
+        // Clears the tag player and the pitch pipe, which is above the player in portrait and beside
+        // it in landscape. On phones held sideways an open pitch pipe is almost as high as the
+        // screen, so there the sheet scrolls clear of it to the side instead.
+        className={`pb-[calc(var(--track-player-height,0px)+max(var(--space-below),var(--panel-height,0px)+1rem))]
+          tall:pb-[max(var(--track-player-height,0px)+var(--space-below),var(--panel-height,0px)+1rem)]
+          low:pb-[calc(var(--track-player-height,0px)+var(--space-below))]
+          ${hasSheet ? "w-[calc(var(--sheet-zoom,1)*100%)] low:w-[calc(var(--sheet-zoom,1)*100%+var(--panel-width,0px))]" : ""}`}
+        style={{ "--space-below": `${SPACE_BELOW_SHEET}px` } as CSSProperties}
       >
         {/* As wide as the screen and pinned to its top. An open menu has to cover everything else
             on the page. */}
@@ -262,7 +265,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           ref={headerRef}
           className={
             hasSheet
-              ? "sticky top-0 left-0 z-50 h-0 w-[calc((100%-var(--panel-right,0px))/var(--sheet-zoom,1))] has-[[role=menu]]:z-[100]"
+              ? "sticky top-0 left-0 z-50 h-0 w-[calc(100%/var(--sheet-zoom,1))] low:w-[calc((100%-var(--panel-width,0px))/var(--sheet-zoom,1))] has-[[role=menu]]:z-[100]"
               : ""
           }
         >
@@ -273,7 +276,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           // biome-ignore lint/a11y/noStaticElementInteractions: tap-to-toggle UI overlay
           <div
             ref={areaRef}
-            className="min-h-dvh pr-(--panel-right) flex flex-col items-center"
+            className="min-h-dvh low:pr-(--panel-width) flex flex-col items-center"
             onClick={() => {
               if (!ignoreClickRef.current) onTap()
             }}

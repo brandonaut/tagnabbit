@@ -129,10 +129,10 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
       ref={barRef}
       aria-label="Tag player"
       inert={hidden}
-      className={`fixed bottom-(--panel-bottom,0px) z-[37] flex flex-col bg-[var(--bg-surface)] border-[var(--border)] shadow-[0_-2px_12px_rgba(0,0,0,0.28)] transition-[translate,bottom,right] duration-300 motion-reduce:transition-none
+      className={`fixed bottom-0 z-[37] flex flex-col bg-[var(--bg-surface)] border-[var(--border)] shadow-[0_-2px_12px_rgba(0,0,0,0.28)] transition-[translate] duration-300 motion-reduce:transition-none
         portrait:left-0 portrait:right-0 portrait:border-t portrait:max-h-[min(65dvh,calc(100dvh-var(--header-height,0px)-5rem))]
-        landscape:overflow-hidden landscape:w-[min(390px,calc(100%-var(--panel-right,0px)-env(safe-area-inset-left)))]
-        tall:left-4 tall:mb-4 tall:border tall:rounded-2xl tall:max-h-[calc(100dvh-var(--header-height,0px)-2rem)]
+        landscape:overflow-hidden landscape:w-[min(390px,calc(100%-var(--panel-width,0px)-env(safe-area-inset-left)))]
+        tall:left-4 tall:max-w-[calc(100%-var(--panel-width,0px)-2rem)] tall:mb-4 tall:border tall:rounded-2xl tall:max-h-[calc(100dvh-var(--header-height,0px)-2rem)]
         low:left-[env(safe-area-inset-left)] low:border-t low:border-r low:rounded-tr-2xl low:max-h-[calc(100dvh-var(--header-height,0px))]
         ${hidden ? "translate-y-[calc(100%+2rem)]" : ""}`}
     >
@@ -288,8 +288,7 @@ function Player({ playable, unplayable, videos, open, onOpenChange, hidden }: Pl
         </div>
       )}
 
-      {/* Its own element, as the panel already keeps clear of the screen's edge when it's below */}
-      <div className="shrink-0 h-[max(0px,env(safe-area-inset-bottom)-var(--panel-bottom,0px))]" />
+      <div className="shrink-0 h-[env(safe-area-inset-bottom)]" />
     </section>
   )
 }

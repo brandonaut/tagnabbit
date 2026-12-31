@@ -78,8 +78,10 @@ export default function TagPage({
 
   // Tapping the sheet clears everything off it, or brings the header and the bar back
   function handleSheetTap() {
+    const covered = playerOpen || panel === "open"
     setPlayerOpen(false)
-    setUiVisible(playerOpen ? false : !uiVisible)
+    onClosePanel()
+    setUiVisible(covered ? false : !uiVisible)
   }
 
   async function handleShare(shared: Tag) {
@@ -239,7 +241,11 @@ export default function TagPage({
       />
 
       {/* Always mounted so screen readers announce the message when it appears */}
-      <output className="fixed left-0 right-0 bottom-[calc(5rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px))+var(--panel-bottom,0px))] landscape:left-(--track-player-width,0px) landscape:right-(--panel-right,0px) landscape:bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none">
+      <output
+        // Beside an open player in landscape, but above a closed one next to the pitch pipe, as there
+        // may be no space between those two
+        className={`fixed left-0 right-0 bottom-[calc(5rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px))+var(--panel-height,0px))] landscape:right-(--panel-width,0px) landscape:bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none ${panel === "open" ? "" : "landscape:left-(--track-player-width,0px)"}`}
+      >
         {shareMessage && (
           <span className="py-2 px-3 rounded border border-[var(--border)] bg-[var(--bg-surface)] text-[0.9rem] shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
             {shareMessage.text}

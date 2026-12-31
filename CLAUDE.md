@@ -47,7 +47,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 
 ### Pitch pipe panel
 
-The panel slides in from the bottom in portrait and from the right in landscape. While open it publishes its size as `--panel-bottom` and `--panel-right` on the root element. The Player screen shrinks to make room; the Tags list and the sheet music are covered, and get extra scroll space instead. On tag pages the player bar moves aside, and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height` and `--track-player-height` and `--track-player-width` (the player bar on tag pages).
+The panel is a card of fixed size in the bottom right corner, floating on landscape screens over 500px high. It opens out of the button that opened it (`[data-opens-pitch-pipe]`) and closes back into it. Its title bar, Escape or a tap on the sheet music closes it. While open it publishes the space it takes from the right and from below as `--panel-width` and `--panel-height` on the root element. It covers the Tags list and the sheet music, which get extra scroll space instead. On the Player screen it sits above the controls and covers part of the track list, but in landscape below 720px high (`cramped:`) the screen gets narrower to make room. On tag pages it sits above the closed player bar in portrait and beside it in landscape, and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height` and `--track-player-height` and `--track-player-width` (the player bar on tag pages).
 
 ### Zoom
 
@@ -73,8 +73,9 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/PdfViewer.tsx`        | Draws PDF pages, and redraws those in or near view for the current zoom           |
 | `src/PitchPipeButton.tsx`  | Floating button that opens the pitch pipe; a split pill on tags with a key        |
 | `src/StartingPitch.tsx`    | Left half of that pill, which sounds the key note while held                      |
-| `src/PitchPipePanel.tsx`   | The sliding panel around the tuner: its edge, grab handle, focus and size         |
-| `src/Tuner.tsx`            | Contents of the panel: the note wheel, plus tuning when its mic button is on      |
+| `src/PitchPipePanel.tsx`   | The card around the tuner: its position, animation, focus and size                |
+| `src/panelOrigin.ts`       | Where the card's animation starts, given the button and the card (with tests)     |
+| `src/Tuner.tsx`            | Contents of the panel: title bar, note wheel, and tuning when the mic is on       |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |
 | `src/useTagCatalog.ts`     | Loads, seeds and refreshes the tag list; holds its cache state                    |
 | `src/install.ts`           | Whether and how the app can be installed; opens the install prompt (with tests)   |

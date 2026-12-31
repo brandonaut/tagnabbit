@@ -1,18 +1,11 @@
-import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import { panelOrigin } from "./panelOrigin"
 import Tuner from "./Tuner"
 
 export type PanelState = "closed" | "open" | "closing"
 
-// Keep in step with the duration classes here and in PlayerPage
-const SLIDE_MS = 280
-// How far the handle has to be dragged to close the panel, and to count as a drag at all
-const CLOSE_PX = 60
-const DRAG_PX = 6
-
-// The orientation decides the edge here and in the portrait: and landscape: classes
-function isLandscape(): boolean {
-  return window.matchMedia("(orientation: landscape)").matches
-}
+// Keep in step with the duration class in PlayerPage
+const ANIMATION_MS = 280
 
 interface Props {
   state: Exclude<PanelState, "closed">
@@ -23,48 +16,142 @@ interface Props {
   onClosed: () => void
 }
 
+/** Where the button is once screens that are making room for the panel have finished moving. */
+function settledRect(button: Element): DOMRect {
+  const moving = document
+    .getAnimations()
+    .filter(
+      (a): a is CSSTransition =>
+        a instanceof CSSTransition &&
+        a.effect instanceof KeyframeEffect &&
+        !!a.effect.target?.contains(button),
+    )
+    .map((animation) => ({ animation, time: animation.currentTime }))
+  for (const { animation } of moving) {
+    // Just before the end, because a finished transition would be removed
+    animation.currentTime = Number(animation.effect?.getComputedTiming().endTime) - 0.01
+  }
+  const rect = button.getBoundingClientRect()
+  for (const { animation, time } of moving) animation.currentTime = time
+  return rect
+}
+
+/** Animates the panel out of the button that opens it. Reversed, the same closes it. */
+function animateFromButton(panel: HTMLElement): Animation[] {
+  const button = document.querySelector("[data-opens-pitch-pipe]")
+  const contents = panel.firstElementChild
+  if (!button || !contents) return []
+
+  const origin = panelOrigin(settledRect(button), panel.getBoundingClientRect())
+  const timing: KeyframeAnimationOptions = {
+    duration: ANIMATION_MS,
+    easing: "cubic-bezier(0.3, 0.8, 0.2, 1)",
+    fill: "both",
+  }
+  if (origin.kind === "outside") {
+    panel.style.transformOrigin = `${origin.x}px ${origin.y}px`
+    return [
+      panel.animate({ scale: [0.18, 1] }, timing),
+      panel.animate({ opacity: [0, 1, 1], offset: [0, 0.6, 1] }, timing),
+    ]
+  }
+  const { top, right, bottom, left } = origin
+  return [
+    panel.animate(
+      {
+        clipPath: [
+          `inset(${top}px ${right}px ${bottom}px ${left}px round 26px)`,
+          // Leaves room for the shadow
+          "inset(-30px -30px -30px -30px round 16px)",
+        ],
+        backgroundColor: [
+          "color-mix(in srgb, var(--accent) 16%, var(--bg-surface))",
+          "var(--bg-surface)",
+        ],
+      },
+      timing,
+    ),
+    contents.animate({ opacity: [0, 1] }, timing),
+  ]
+}
+
 /**
- * The pitch pipe, at the bottom edge in portrait and the right edge in landscape. Publishes its
- * size as --panel-bottom or --panel-right on the root element, so screens can make room for it.
+ * The pitch pipe, a card in the bottom right corner. Publishes the space it takes up there as
+ * --panel-width and --panel-height on the root element, so screens can make room for it.
  */
 export default function PitchPipePanel({ state, aboveTabBar, onClose, onClosed }: Props) {
   const panelRef = useRef<HTMLElement>(null)
-  const handleRef = useRef<HTMLButtonElement>(null)
-  const dragRef = useRef<{ pointerId: number; from: number } | null>(null)
-  const draggedRef = useRef(false)
-  const [drag, setDrag] = useState<number | null>(null)
+  const titleRef = useRef<HTMLButtonElement>(null)
+  const animationsRef = useRef<Animation[]>([])
   const open = state === "open"
+
+  // Before the effect that publishes the size, which can move the button
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!open) onClosed()
+      return
+    }
+    if (animationsRef.current.length > 0) {
+      // Still on its way, so it turns around from where it is
+      for (const animation of animationsRef.current) animation.reverse()
+    } else {
+      animationsRef.current = animateFromButton(panel)
+      if (!open) for (const animation of animationsRef.current) animation.reverse()
+    }
+    const [first] = animationsRef.current
+    if (!first) {
+      if (!open) onClosed()
+      return
+    }
+    first.onfinish = () => {
+      if (!open) {
+        onClosed()
+        return
+      }
+      for (const animation of animationsRef.current) animation.cancel()
+      animationsRef.current = []
+    }
+  }, [open, onClosed])
+
+  useLayoutEffect(
+    () => () => {
+      for (const animation of animationsRef.current) animation.cancel()
+      animationsRef.current = []
+    },
+    [],
+  )
 
   useLayoutEffect(() => {
     const panel = panelRef.current
     if (!panel || !open) return
     const root = document.documentElement.style
     const publish = () => {
-      const landscape = isLandscape()
-      root.setProperty("--panel-bottom", landscape ? "0px" : `${panel.offsetHeight}px`)
-      root.setProperty("--panel-right", landscape ? `${panel.offsetWidth}px` : "0px")
+      const { marginRight, marginBottom } = getComputedStyle(panel)
+      root.setProperty("--panel-width", `${panel.offsetWidth + Number.parseFloat(marginRight)}px`)
+      root.setProperty(
+        "--panel-height",
+        `${panel.offsetHeight + Number.parseFloat(marginBottom)}px`,
+      )
     }
     publish()
     const observer = new ResizeObserver(publish)
     observer.observe(panel)
+    // Rotating can change only the margins
+    window.addEventListener("resize", publish)
     return () => {
       observer.disconnect()
-      root.removeProperty("--panel-bottom")
-      root.removeProperty("--panel-right")
+      window.removeEventListener("resize", publish)
+      root.removeProperty("--panel-width")
+      root.removeProperty("--panel-height")
     }
   }, [open])
 
-  // The button that opened the panel is gone, so focus has to go somewhere
+  // The button that opened the panel is hidden, so focus has to go somewhere
   useEffect(() => {
-    if (open) handleRef.current?.focus({ preventScroll: true })
+    if (open) titleRef.current?.focus({ preventScroll: true })
   }, [open])
-
-  useEffect(() => {
-    if (open) return
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const timer = setTimeout(onClosed, reduced ? 0 : SLIDE_MS)
-    return () => clearTimeout(timer)
-  }, [open, onClosed])
 
   useEffect(() => {
     if (!open) return
@@ -80,71 +167,24 @@ export default function PitchPipePanel({ state, aboveTabBar, onClose, onClosed }
     return () => window.removeEventListener("keydown", handleKeyDown, true)
   }, [open, onClose])
 
-  function position(e: PointerEvent): number {
-    return isLandscape() ? e.clientX : e.clientY
-  }
-
-  function handlePointerDown(e: PointerEvent<HTMLButtonElement>) {
-    if (e.button !== 0 || !e.isPrimary) return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    dragRef.current = { pointerId: e.pointerId, from: position(e) }
-    draggedRef.current = false
-  }
-
-  function handlePointerMove(e: PointerEvent) {
-    if (dragRef.current?.pointerId !== e.pointerId) return
-    const distance = position(e) - dragRef.current.from
-    if (Math.abs(distance) > DRAG_PX) draggedRef.current = true
-    if (draggedRef.current) setDrag(Math.max(0, distance))
-  }
-
-  function handlePointerUp(e: PointerEvent) {
-    if (dragRef.current?.pointerId !== e.pointerId) return
-    const distance = position(e) - dragRef.current.from
-    dragRef.current = null
-    setDrag(null)
-    if (e.type === "pointerup" && distance > CLOSE_PX) onClose()
-  }
-
   return (
     <section
       ref={panelRef}
       aria-label="Pitch pipe"
       inert={!open}
-      className={`fixed right-0 z-[39] flex bg-[var(--bg-surface)] border-[var(--border)] shadow-[0_0_20px_rgba(0,0,0,0.3)]
-        portrait:left-0 portrait:flex-col portrait:border-t portrait:rounded-t-2xl
-        landscape:top-0 landscape:border-l landscape:pt-(--header-height) landscape:pr-[env(safe-area-inset-right)]
-        [--away:0_100%] landscape:[--away:100%_0] starting:[translate:var(--away)]
+      // --below and --above are what the panel keeps clear of
+      className={`fixed right-0 bottom-(--below) z-[39] flex flex-col bg-[var(--bg-surface)] border-[var(--border)] shadow-[0_0_20px_rgba(0,0,0,0.3)]
+        max-h-[calc(100dvh-var(--below)-var(--above))] border-t border-l rounded-tl-2xl low:pr-[env(safe-area-inset-right)]
+        tall:max-h-[calc(100dvh-var(--below)-var(--above)-2rem)] tall:mr-4 tall:mb-4 tall:border tall:rounded-2xl
         ${
           aboveTabBar
-            ? // Slightly less than the tab bar's height, so the two meet without a gap
-              "bottom-[calc(3.5rem+env(safe-area-inset-bottom))] portrait:max-h-[calc(100dvh-3.5rem-env(safe-area-inset-bottom)-env(safe-area-inset-top)-var(--player-header-height,0px)-var(--player-block-height,0px))]"
-            : "bottom-0 pb-[env(safe-area-inset-bottom)] portrait:max-h-[calc(100dvh-env(safe-area-inset-top))]"
-        }
-        ${drag === null ? "transition-[translate] duration-[280ms] ease-out motion-reduce:transition-none" : ""}
-        ${open ? "" : "[translate:var(--away)]"}`}
-      style={
-        drag === null ? undefined : { translate: isLandscape() ? `${drag}px 0` : `0 ${drag}px` }
-      }
+            ? // Slightly less than the tab bar's height, so the two meet without a gap. Above the
+              // controls on the Player screen, or beside them if there isn't enough height.
+              "[--below:calc(3.5rem+env(safe-area-inset-bottom)+var(--player-block-height,0px))] [--above:calc(env(safe-area-inset-top)+var(--player-header-height,0px))] cramped:[--below:calc(3.5rem+env(safe-area-inset-bottom))] cramped:[--above:env(safe-area-inset-top)]"
+            : "[--below:var(--track-player-height,0px)] [--above:var(--header-height,0px)] landscape:[--below:0px] pb-[max(0px,env(safe-area-inset-bottom)-var(--below))]"
+        }`}
     >
-      <button
-        ref={handleRef}
-        type="button"
-        className="shrink-0 p-0 flex items-center justify-center touch-none cursor-grab portrait:h-7 portrait:w-full landscape:w-7 [&:not(:focus-visible)]:outline-none focus-visible:-outline-offset-4"
-        aria-label="Close pitch pipe"
-        title="Close pitch pipe"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onClick={(e) => {
-          // Letting go after a drag also clicks. Keyboard clicks have no detail.
-          if (e.detail === 0 || !draggedRef.current) onClose()
-        }}
-      >
-        <span className="rounded-full bg-[var(--text-muted)] h-[5px] w-10 landscape:h-10 landscape:w-[5px]" />
-      </button>
-      <Tuner active={open} />
+      <Tuner active={open} onClose={onClose} titleRef={titleRef} />
     </section>
   )
 }

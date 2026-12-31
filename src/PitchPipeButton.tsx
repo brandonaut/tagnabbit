@@ -34,15 +34,15 @@ export default function PitchPipeButton({
     openRef.current?.focus({ preventScroll: true })
   }, [panel])
 
-  if (panel === "open") return null
-
   return (
+    // Keeps its place while the pitch pipe is open, which closes back into it
     <div
+      data-opens-pitch-pipe
       className={`fixed right-[calc(0.875rem+env(safe-area-inset-right))] z-[38] h-13 flex rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,var(--bg-surface))] text-[var(--accent)] shadow-[0_3px_12px_rgba(0,0,0,0.35)] transition-opacity duration-300 has-[:active]:opacity-100 has-[:focus-visible]:opacity-100 has-[[data-playing]]:opacity-100 ${
         aboveTabBar
           ? "bottom-[calc(4.625rem+env(safe-area-inset-bottom)+var(--message-space,0px))]"
           : "bottom-[calc(1rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px)))] landscape:bottom-[calc(1rem+env(safe-area-inset-bottom))]"
-      } ${faded ? "opacity-35" : ""}`}
+      } ${faded ? "opacity-35" : ""} ${panel === "open" ? "invisible" : ""}`}
     >
       {note && <StartingPitch note={note} />}
       <button
