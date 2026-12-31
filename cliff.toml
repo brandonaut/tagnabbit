@@ -1,0 +1,77 @@
+# Release notes, see https://git-cliff.org/docs/configuration
+# User-facing changes come first; the rest goes in a collapsed section.
+
+[changelog]
+body = """
+{%- macro list(commits) -%}
+{% for commit in commits %}
+- {{ commit.message | split(pat="\n") | first | trim | upper_first }}
+{%- endfor %}
+{%- endmacro -%}
+{%- set user_groups = ["<!-- 0 -->New and improved", "<!-- 1 -->Fixed", "<!-- 2 -->Faster"] -%}
+{%- set_global has_user_changes = false -%}
+{%- set_global has_other_changes = false -%}
+{%- for group, commits in commits | group_by(attribute="group") -%}
+{%- if group in user_groups -%}
+{%- set_global has_user_changes = true %}
+## {{ group | striptags }}
+{{ self::list(commits=commits) }}
+{% else -%}
+{%- set_global has_other_changes = true -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if not has_user_changes %}
+This release has no changes that you would notice in the app.
+{% endif -%}
+{%- if has_other_changes %}
+<details>
+<summary>Other changes</summary>
+{% for group, commits in commits | group_by(attribute="group") -%}
+{%- if group not in user_groups %}
+### {{ group | striptags }}
+{{ self::list(commits=commits) }}
+{% endif -%}
+{%- endfor %}
+</details>
+{% endif -%}
+{%- if previous.version %}
+[Full changelog](https://github.com/brandonaut/tagnabbit/compare/{{ previous.version }}...{{ version | default(value="main") }})
+{% endif -%}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+# Commits without a type are listed under Miscellaneous instead of being dropped
+filter_unconventional = false
+tag_pattern = "^v[0-9]"
+sort_commits = "oldest"
+# The numbers set the order of the groups. Keep the types in sync with scripts/check-commit-msg.sh.
+commit_parsers = [
+  # Commits from before the types were introduced. Delete these after the release that follows v0.5.0.
+  { sha = "07c28333aab9fa6a06d6e3c45a50164ede9e9cbc", group = "<!-- 0 -->New and improved" },
+  { sha = "e6950de4e8441a11f1dcc6d814a8717fb2a7c86b", group = "<!-- 0 -->New and improved" },
+  { sha = "77cef3827a0ac1c0e9933baaeb03a8a35c7afc16", group = "<!-- 0 -->New and improved" },
+  { sha = "fc29d756481c622919ec570d0e7f057be17be2a9", group = "<!-- 0 -->New and improved" },
+  { sha = "70de309afae290c8c7be4758a1256b452f27c742", group = "<!-- 0 -->New and improved" },
+  { sha = "4bce8c00f91087f69a4167925d6ab5b5cc052653", group = "<!-- 1 -->Fixed" },
+  { sha = "b709a55ed1514c1bbb22db19f9eb38c025780fc1", group = "<!-- 1 -->Fixed" },
+  { sha = "251af84ea74536dce1ecab0cbd943410a9b69c35", group = "<!-- 3 -->Documentation" },
+  { sha = "56daaf617add2aed12d94e0608b5afc2a0114114", group = "<!-- 3 -->Documentation" },
+  { sha = "b85fcbd25c46aadf520dae739384808396acc20e", group = "<!-- 3 -->Documentation" },
+  { sha = "4bf1cb3d5e89e91c2ad7ce4437ad9bda9c851f9b", group = "<!-- 3 -->Documentation" },
+  { sha = "35ccdf84ef4f81655709b3bfcf5462338e015a32", group = "<!-- 4 -->Refactoring" },
+  { sha = "92ff6814488bf1f063c4089daa93cb9d0998650a", group = "<!-- 4 -->Refactoring" },
+  { sha = "b6fa0e0bd4bfa588c5d1ca96401dda8253af0384", group = "<!-- 4 -->Refactoring" },
+  { sha = "59308717acfc79104854b000ee84847b78aeabdf", group = "<!-- 4 -->Refactoring" },
+
+  { message = "^(chore\\(release\\): |Release )v[0-9]", skip = true },
+  { message = "^feat(\\(.+\\))?!?:", group = "<!-- 0 -->New and improved" },
+  { message = "^fix(\\(.+\\))?!?:", group = "<!-- 1 -->Fixed" },
+  { message = "^perf(\\(.+\\))?!?:", group = "<!-- 2 -->Faster" },
+  { message = "^docs(\\(.+\\))?!?:", group = "<!-- 3 -->Documentation" },
+  { message = "^(refactor|style)(\\(.+\\))?!?:", group = "<!-- 4 -->Refactoring" },
+  { message = "^test(\\(.+\\))?!?:", group = "<!-- 5 -->Tests" },
+  { message = "^(build|ci)(\\(.+\\))?!?:", group = "<!-- 6 -->Build and CI" },
+  { message = ".*", group = "<!-- 7 -->Miscellaneous" },
+]

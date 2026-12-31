@@ -22,6 +22,18 @@ esac
 VERSION="$MAJOR.$MINOR.$PATCH"
 TODAY=$(date -u +%Y-%m-%d)
 
+echo "Release notes for v$VERSION:"
+echo ""
+git-cliff --unreleased --tag "v$VERSION"
+echo ""
+
+# Without a terminal there is no answer, which stops the release here
+read -rp "Release v$VERSION with these notes? [y/N] " ANSWER || ANSWER=""
+if [[ ! "$ANSWER" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+  echo "Nothing was released." >&2
+  exit 1
+fi
+
 echo "Bumping $CURRENT → $VERSION (released $TODAY)"
 
 # Update package.json
@@ -39,7 +51,7 @@ sed -i \
   src/version.ts
 
 git add package.json src/version.ts
-git commit -m "Release v$VERSION"
+git commit -m "chore(release): v$VERSION"
 git tag "v$VERSION"
 
 # Push right away: with fetch.pruneTags, any fetch would delete an unpushed tag.

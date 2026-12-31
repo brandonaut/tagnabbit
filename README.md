@@ -35,11 +35,11 @@ Alternatively, install [Bun](https://bun.sh/) and [prek](https://github.com/j178
 ## Setup
 
 ```sh
-devbox shell   # installs the pre-commit hooks via prek on startup
+devbox shell   # installs the commit hooks via prek on startup
 bun install
 ```
 
-Without Devbox, run `prek install` once to set up the pre-commit hooks.
+Without Devbox, run `prek install` once to set up the commit hooks.
 
 ## Development
 
@@ -114,6 +114,19 @@ Serves the `dist/` folder locally to verify the production build.
 bun run lint
 ```
 
+## Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org), and a commit hook checks the format:
+
+```
+feat(player): add a loop button
+fix: keep removed tracks out of the playlist
+```
+
+[git-cliff](https://git-cliff.org) builds the release notes from them, as set up in `cliff.toml`.
+`feat`, `fix` and `perf` are listed first, so word them for people who use the app.
+`docs`, `refactor`, `style`, `test`, `build`, `ci`, `chore` and `revert` go in a collapsed section.
+
 ## Deploying
 
 Deployments are triggered automatically by pushing a version tag to GitHub.
@@ -136,9 +149,12 @@ bun run release minor    # bump minor (0.0.1 → 0.1.0)
 bun run release major    # bump major (0.0.1 → 1.0.0)
 ```
 
-This updates the version in `package.json` and `src/version.ts`, commits the change, and creates a git tag.
-Push the tag to trigger deployment:
+This shows the release notes and asks for confirmation.
+Then it updates the version in `package.json` and `src/version.ts`, commits the change, creates a git tag and pushes both, which triggers the deployment.
+The workflow publishes the same notes as a GitHub Release, which the app links to as "What's new".
+
+To see the notes for the next release at any time:
 
 ```sh
-git push origin main v1.0.0
+bun run release-notes --unreleased
 ```

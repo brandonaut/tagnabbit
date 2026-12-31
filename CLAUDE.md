@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Tooling (Bun, prek, OpenSpec) is provided by Devbox. Entering `devbox shell` runs `prek install` to set up the pre-commit hooks (configured in `prek.toml`).
+Tooling (Bun, prek, OpenSpec) is provided by Devbox. Entering `devbox shell` runs `prek install` to set up the commit hooks (configured in `prek.toml`).
 
 ```sh
 bun install        # install dependencies
@@ -14,7 +14,8 @@ bun run preview    # serve dist/ locally to verify production build
 bun run lint       # biome check
 bun run test       # vitest run
 bun run fetch-tags # refresh public/tags-snapshot.json
-bun run release    # bump version, commit, tag and push (patch by default)
+bun run release    # show the notes, ask, then bump version, commit, tag and push (patch by default)
+bun run release-notes --unreleased # show the notes for the next release
 ```
 
 CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.
@@ -122,6 +123,16 @@ The barbershoptags.com API returns XML. See `src/api/example.md` for an example 
 ## Development
 
 Don't commit anything without user consent.
+
+### Commit messages
+
+Use Conventional Commits: `type: subject` or `type(scope): subject`. A `commit-msg` hook (`scripts/check-commit-msg.sh`) checks the format, and git-cliff builds the release notes from the subjects (`cliff.toml`). Keep the types in both files in sync.
+
+- `feat` (new or improved), `fix` and `perf` are only for changes that users of the app notice. They come first in the release notes, so word the subject for users: "keep removed tracks out of the playlist", not "fix playlist state sync".
+- A fix or adjustment to something that hasn't been released yet is `refactor` or `chore`, because users never saw the problem.
+- `docs(spec)` is for OpenSpec proposals, archives and spec updates.
+- The other types are `docs`, `refactor`, `style`, `test`, `build`, `ci`, `chore` and `revert`. They go in a collapsed section.
+- The scope is optional and follows the spec areas: `tags`, `player`, `tuner`, `menu`, `app`.
 
 ### UI verification
 
