@@ -1,7 +1,7 @@
 import { useRegisterSW } from "virtual:pwa-register/react"
 import { type ReactNode, useEffect, useRef } from "react"
 import { useMessageSpace } from "./useMessageSpace"
-import { RELEASE_URL } from "./version"
+import { LATEST_RELEASE_URL } from "./version"
 
 interface Props {
   // Shares the spot above the tab bar with the messages here; null when not wanted
@@ -79,7 +79,7 @@ function PWABadge({ installBanner, hidden }: Props) {
             )}
             {needRefresh && (
               <a
-                href={RELEASE_URL}
+                href={LATEST_RELEASE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border border-[var(--border)] outline-none mr-[5px] rounded-sm py-[3px] px-[10px] inline-block no-underline"
