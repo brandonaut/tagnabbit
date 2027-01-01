@@ -133,7 +133,7 @@ After an update that adds track details, the app SHALL replace a saved tag list 
 
 #### Scenario: First start after updating
 - **WHEN** a user with a tag list saved by an older version opens the updated app offline
-- **THEN** the filter works and tag pages show the player bar
+- **THEN** the filter works and tag pages with tracks show the player's pill
 
 #### Scenario: Older favorites
 - **WHEN** a tag with a playable track was favorited before the update and the user turns the filter on in the Favorites view
