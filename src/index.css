@@ -9,6 +9,9 @@
 @custom-variant tall (@media (orientation: landscape) and (min-height: 500.02px));
 /* Landscape screens too low for the pitch pipe to fit above the controls of the Player screen */
 @custom-variant cramped (@media (orientation: landscape) and (max-height: 719.98px));
+/* Upright phones without room for the pitch pipe beside the tag player's pill. In rem like both of
+   those, as they grow with the browser's font size. */
+@custom-variant narrow (@media (orientation: portrait) and (max-width: 23.99rem));
 @custom-variant short (@media (orientation: portrait) and (max-height: 620px));
 
 @layer base {

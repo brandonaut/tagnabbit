@@ -13,9 +13,10 @@ export function publishWidth(el: HTMLElement, name: `--${string}`): () => void {
 
 function publish(el: HTMLElement, name: string, getPixels: () => number): () => void {
   const root = document.documentElement.style
-  const observer = new ResizeObserver(() => {
-    root.setProperty(name, `${getPixels()}px`)
-  })
+  const update = () => root.setProperty(name, `${getPixels()}px`)
+  // The observer first reports after the next layout, which is too late for what is measured now
+  update()
+  const observer = new ResizeObserver(update)
   observer.observe(el)
   return () => {
     observer.disconnect()

@@ -250,14 +250,18 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
     >
       <div
         ref={contentRef}
-        // Clears the tag player and the pitch pipe, which is above the player in portrait and beside
-        // it in landscape. On phones held sideways an open pitch pipe is almost as high as the
-        // screen, so there the sheet scrolls clear of it to the side instead.
-        className={`pb-[calc(var(--track-player-height,0px)+max(var(--space-below),var(--panel-height,0px)+1rem))]
-          tall:pb-[max(var(--track-player-height,0px)+var(--space-below),var(--panel-height,0px)+1rem)]
+        // Clears the two pills, the open tag player and the pitch pipe, of which only one is open at
+        // a time. On narrow phones the pitch pipe is above the player's pill. On phones held sideways
+        // it's almost as high as the screen, so there the sheet scrolls clear of it to the side.
+        className={`pb-[max(var(--track-player-height,0px)+var(--space-below),var(--panel-height,0px)+1rem)]
+          narrow:pb-[calc(max(var(--track-player-height,0px),var(--panel-height,0px))+var(--space-below))]
           low:pb-[calc(var(--track-player-height,0px)+var(--space-below))]
           ${hasSheet ? "w-[calc(var(--sheet-zoom,1)*100%)] low:w-[calc(var(--sheet-zoom,1)*100%+var(--panel-width,0px))]" : ""}`}
-        style={{ "--space-below": `${SPACE_BELOW_SHEET}px` } as CSSProperties}
+        style={
+          {
+            "--space-below": `calc(${SPACE_BELOW_SHEET}px + env(safe-area-inset-bottom))`,
+          } as CSSProperties
+        }
       >
         {/* As wide as the screen and pinned to its top. An open menu has to cover everything else
             on the page. */}

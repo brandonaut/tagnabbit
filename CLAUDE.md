@@ -39,7 +39,7 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 
 ### Tag player
 
-Tags with tracks or videos have a player bar at the bottom of their page; in landscape it is a card in the bottom left corner with the same layout. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Recorded part tracks play through Web Audio as one mix in both ears. If their two channels are clearly different (`src/splitTrack.ts`), a balance slider sets how much of each is heard, otherwise it is half of each. Full mixes play as recorded. YouTube is contacted only when the video list is shown.
+Tags with tracks or videos have a split pill in the bottom left corner of their page, which opens the player and plays or pauses. The open player spans the bottom in portrait; in landscape it is a card in the corner with the same layout. It opens out of the pill like the pitch pipe does, and a track that fails to load opens it to show the error. Tapping the sheet hides the header and fades both pills. `TrackPlayback` downloads a track when the user asks for it, stores it for offline use, and plays it from a blob in one `<audio>` element, because the site's downloads can't be seeked while streaming. MIDI files are first rendered to WAV. Recorded part tracks play through Web Audio as one mix in both ears. If their two channels are clearly different (`src/splitTrack.ts`), a balance slider sets how much of each is heard, otherwise it is half of each. Full mixes play as recorded. YouTube is contacted only when the video list is shown.
 
 ### Navigation
 
@@ -47,7 +47,7 @@ Routing uses `wouter` with a custom hash location hook (`src/hashLocation.ts`) t
 
 ### Pitch pipe panel
 
-The panel is a card of fixed size in the bottom right corner, floating on landscape screens over 500px high. It opens out of the button that opened it (`[data-opens-pitch-pipe]`) and closes back into it. Its title bar, Escape or a tap on the sheet music closes it. While open it publishes the space it takes from the right and from below as `--panel-width` and `--panel-height` on the root element. It covers the Tags list and the sheet music, which get extra scroll space instead. On the Player screen it sits above the controls and covers part of the track list, but in landscape below 720px high (`cramped:`) the screen gets narrower to make room. On tag pages it sits above the closed player bar in portrait and beside it in landscape, and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height` and `--track-player-height` and `--track-player-width` (the player bar on tag pages).
+The panel is a card of fixed size in the bottom right corner, floating on landscape screens over 500px high. It opens out of the button that opened it (`[data-opens-pitch-pipe]`) and closes back into it. Its title bar, Escape or a tap on the sheet music closes it. While open it publishes the space it takes from the right and from below as `--panel-width` and `--panel-height` on the root element. It covers the Tags list and the sheet music, which get extra scroll space instead. On the Player screen it sits above the controls and covers part of the track list, but in landscape below 720px high (`cramped:`) the screen gets narrower to make room. On tag pages it sits beside the player's pill, or above it on portrait screens under 24rem wide (`narrow:`, 384px at the default font size), and opening the player closes the pitch pipe and the other way around. The sheet's extra space is also part of the zoom limits in `src/sheetZoom.ts`. Other sizes are shared the same way: `--header-height`, `--message-space`, `--player-header-height`, `--player-block-height`, `--player-pill-height` (the closed player on tag pages) and `--track-player-height` and `--track-player-width` (the open one).
 
 ### Zoom
 
@@ -60,7 +60,8 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/App.tsx`              | Routes, favorites state, pitch pipe panel and app menu                            |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
-| `src/TagPlayer.tsx`        | Player bar on tag pages: track buttons, slider, speed, balance and the tabs       |
+| `src/TagPlayer.tsx`        | Player on tag pages: track buttons, slider, speed, balance and the tabs           |
+| `src/TagPlayerPill.tsx`    | The closed player: opens it, plays and pauses, and shows the progress             |
 | `src/TagVideos.tsx`        | A tag's YouTube videos, and the embedded one that plays                           |
 | `src/trackPlayback.ts`     | Loads, switches and plays a tag's tracks, without any UI                          |
 | `src/tracks.ts`            | Track names, order, URLs and which file types can be played (with tests)          |
@@ -71,9 +72,11 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/ZoomableSheet.tsx`    | Scroll area for the sheet music; pinching zooms the sheet and nothing else        |
 | `src/sheetZoom.ts`         | Zoom limits, anchoring and canvas size limits for the sheet music (with tests)    |
 | `src/PdfViewer.tsx`        | Draws PDF pages, and redraws those in or near view for the current zoom           |
+| `src/FloatingPill.tsx`     | Look and fading of the two floating pills, for the pitch pipe and the tag player  |
 | `src/PitchPipeButton.tsx`  | Floating button that opens the pitch pipe; a split pill on tags with a key        |
 | `src/StartingPitch.tsx`    | Left half of that pill, which sounds the key note while held                      |
-| `src/PitchPipePanel.tsx`   | The card around the tuner: its position, animation, focus and size                |
+| `src/PitchPipePanel.tsx`   | The card around the tuner: its position, focus and size                           |
+| `src/useGrowFromButton.ts` | Opens a card out of its button and closes it back; for pitch pipe and tag player  |
 | `src/panelOrigin.ts`       | Where the card's animation starts, given the button and the card (with tests)     |
 | `src/Tuner.tsx`            | Contents of the panel: title bar, note wheel, and tuning when the mic is on       |
 | `src/TagNumber.tsx`        | Tag number badge, used by the tag header and the tag lists                        |

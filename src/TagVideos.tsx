@@ -8,6 +8,8 @@ const KIND_LABELS: Record<VideoKind, string> = {
   performance: "Performance",
 }
 
+const FRAME = "w-full aspect-video min-h-[200px] border-0 rounded-md bg-black"
+
 function subscribeOnline(callback: () => void) {
   window.addEventListener("online", callback)
   window.addEventListener("offline", callback)
@@ -20,21 +22,24 @@ function subscribeOnline(callback: () => void) {
 interface Props {
   videos: TagVideo[]
   playing: TagVideo | null
+  // Shows an empty frame in place of the playing video
+  stopped: boolean
   onChoose: (video: TagVideo) => void
 }
 
 /** A tag's YouTube videos. Mounting this is what first contacts YouTube, for the thumbnails. */
-export default function TagVideos({ videos, playing, onChoose }: Props) {
+export default function TagVideos({ videos, playing, stopped, onChoose }: Props) {
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine)
 
   return (
     <div className="flex flex-col gap-2">
-      {playing && (
+      {playing && stopped && <div className={FRAME} />}
+      {playing && !stopped && (
         <iframe
           key={playing.code}
           src={`https://www.youtube-nocookie.com/embed/${playing.code}?autoplay=1&playsinline=1&rel=0`}
           title={describe(playing)}
-          className="w-full aspect-video min-h-[200px] border-0 rounded-md bg-black"
+          className={FRAME}
           allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
           // YouTube refuses to play without knowing where it's embedded
           referrerPolicy="strict-origin-when-cross-origin"

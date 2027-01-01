@@ -1,8 +1,8 @@
 export const MIN_ZOOM = 1
 export const MAX_ZOOM = 4
 
-// Space below the sheet, so its end can be scrolled clear of the pitch pipe button. The tag player's
-// height comes on top.
+// Space below the sheet, so its end can be scrolled clear of the pitch pipe and tag player buttons.
+// The safe area and the height of an open tag player come on top.
 export const SPACE_BELOW_SHEET = 80
 
 // iOS Safari draws nothing on a canvas above 16,777,216 pixels

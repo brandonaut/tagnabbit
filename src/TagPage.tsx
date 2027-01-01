@@ -53,7 +53,7 @@ export default function TagPage({
   const [error, setError] = useState<string | null>(null)
   const [uiVisible, setUiVisible] = useState(true)
   const [contentReady, setContentReady] = useState(false)
-  const [playerOpen, setPlayerOpen] = useState(false)
+  const [player, setPlayer] = useState<PanelState>("closed")
   // An object, so repeating the same message restarts its timer
   const [shareMessage, setShareMessage] = useState<{ text: string } | null>(null)
 
@@ -64,22 +64,22 @@ export default function TagPage({
   }, [shareMessage])
 
   // The player and the pitch pipe share the space, so opening one closes the other
-  useEffect(() => {
-    if (panel === "open") setPlayerOpen(false)
-  }, [panel])
+  const openPlayer = useCallback(() => {
+    onClosePanel()
+    setPlayer("open")
+  }, [onClosePanel])
+  const closePlayer = useCallback(() => setPlayer((p) => (p === "open" ? "closing" : p)), [])
+  const finishClosingPlayer = useCallback(() => setPlayer("closed"), [])
 
-  const changePlayerOpen = useCallback(
-    (open: boolean) => {
-      if (open) onClosePanel()
-      setPlayerOpen(open)
-    },
-    [onClosePanel],
-  )
+  function openPitchPipe() {
+    closePlayer()
+    onOpenPanel()
+  }
 
-  // Tapping the sheet clears everything off it, or brings the header and the bar back
+  // Tapping the sheet clears everything off it, or brings back the header and the two pills
   function handleSheetTap() {
-    const covered = playerOpen || panel === "open"
-    setPlayerOpen(false)
+    const covered = player === "open" || panel === "open"
+    closePlayer()
     onClosePanel()
     setUiVisible(covered ? false : !uiVisible)
   }
@@ -242,9 +242,8 @@ export default function TagPage({
 
       {/* Always mounted so screen readers announce the message when it appears */}
       <output
-        // Beside an open player in landscape, but above a closed one next to the pitch pipe, as there
-        // may be no space between those two
-        className={`fixed left-0 right-0 bottom-[calc(5rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px))+var(--panel-height,0px))] landscape:right-(--panel-width,0px) landscape:bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none ${panel === "open" ? "" : "landscape:left-(--track-player-width,0px)"}`}
+        // Above the two pills, and beside an open player or pitch pipe in landscape
+        className="fixed left-0 right-0 landscape:left-(--track-player-width,0px) bottom-[calc(5rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px))+var(--panel-height,0px))] landscape:right-(--panel-width,0px) landscape:bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none"
       >
         {shareMessage && (
           <span className="py-2 px-3 rounded border border-[var(--border)] bg-[var(--bg-surface)] text-[0.9rem] shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
@@ -266,15 +265,17 @@ export default function TagPage({
 
       <TagPlayer
         tag={tag}
-        open={playerOpen}
-        onOpenChange={changePlayerOpen}
+        panel={player}
+        onOpen={openPlayer}
+        onClose={closePlayer}
+        onClosed={finishClosingPlayer}
         // Stays within reach beside an open pitch pipe
-        hidden={!uiVisible && !playerOpen && panel !== "open"}
+        faded={!uiVisible && panel !== "open"}
       />
 
       <PitchPipeButton
         panel={panel}
-        onOpen={onOpenPanel}
+        onOpen={openPitchPipe}
         tagKey={tag.key}
         aboveTabBar={false}
         faded={!uiVisible}

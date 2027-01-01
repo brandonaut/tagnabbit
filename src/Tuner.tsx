@@ -590,7 +590,7 @@ export default function Tuner({ active, onClose, titleRef }: Props) {
 
   return (
     <div className="relative min-h-0 w-64 pb-3 low:pb-0 flex flex-col items-center touch-none select-none">
-      {/* Looks like the tag player's bar, which closes the same way. Phones held sideways need the
+      {/* Looks like the tag player's title bar, which closes the same way. Phones held sideways need the
           height for the wheel, so there the buttons move into the corners it leaves empty. */}
       <div className="shrink-0 self-stretch pr-1 flex items-center low:absolute low:inset-x-0 low:top-0 low:pr-0 low:justify-between low:pointer-events-none">
         <button
