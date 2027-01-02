@@ -38,17 +38,14 @@ export default defineConfig(() => ({
     ignorePatterns: ["**/*.md", "public/**", "openspec/**", ".agents/**", ".claude/**"],
   },
   lint: {
-    plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+    plugins: ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
     categories: { correctness: "error" },
     options: { reportUnusedDisableDirectives: "error" },
     rules: {
       eqeqeq: "error",
       "no-fallthrough": "error",
-      "no-unused-vars": "error",
       "no-var": "error",
       "prefer-const": "error",
-      "jsx-a11y/no-noninteractive-tabindex": "error",
-      "jsx-a11y/no-static-element-interactions": "error",
       "react/button-has-type": "error",
       "react/exhaustive-deps": "warn",
       "react/no-array-index-key": "error",

@@ -38,7 +38,6 @@ export default function App() {
 
   const [location] = useHashLocation()
   // Close the overlays on every screen change; `location` is the trigger, not a value read.
-  // Intentional trigger-only dependency
   useEffect(() => {
     setPanel("closed")
     setMenuOpen(false)
