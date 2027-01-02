@@ -77,7 +77,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
     let clickTimer: ReturnType<typeof setTimeout> | undefined
 
     function measure(): { layout: SheetLayout; view: SheetView } {
-      // biome-ignore-start lint/style/noNonNullAssertion: checked above
+      // oxlint-disable typescript/no-non-null-assertion -- checked above
       return {
         layout: {
           viewWidth: scroller!.clientWidth,
@@ -90,7 +90,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
         },
         view: { zoom, scrollLeft: scroller!.scrollLeft, scrollTop: scroller!.scrollTop },
       }
-      // biome-ignore-end lint/style/noNonNullAssertion: checked above
+      // oxlint-enable typescript/no-non-null-assertion
     }
 
     // Gives the sheet its real size, so the browser can scroll all of it
@@ -276,8 +276,7 @@ export default function ZoomableSheet({ header, sheet, fallback, ready, zoomable
           {header}
         </div>
         {hasSheet ? (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: tap-to-toggle UI overlay
-          // biome-ignore lint/a11y/noStaticElementInteractions: tap-to-toggle UI overlay
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- tap-to-toggle UI overlay
           <div
             ref={areaRef}
             className="min-h-dvh low:pr-(--panel-width) flex flex-col items-center"

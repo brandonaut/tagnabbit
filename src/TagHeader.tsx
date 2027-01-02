@@ -3,8 +3,8 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 
 import type { Tag } from "./api/tags"
 import { formatKeyWithMode } from "./formatKey"
 import { goBack } from "./hashLocation"
-import TagNumber from "./TagNumber"
 import { formatCollection, formatNotation, formatSungBy, formatTrackStyle } from "./tagDetails"
+import TagNumber from "./TagNumber"
 import { notationUrl } from "./tracks"
 
 // Hides the focus ring that the base styles also show after a tap
@@ -123,8 +123,7 @@ export default function TagHeader({
       {/* Outside the header, whose transform would confine the backdrop to it */}
       {menuOpen && (
         <>
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop overlay, the menu handles Escape */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay */}
+          {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop overlay, the menu handles Escape */}
           <div className="fixed inset-0 z-[100]" onClick={closeMenu} />
           <div
             ref={menuRef}
@@ -220,7 +219,7 @@ function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
   ].filter(([, value]) => value)
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: closes on a click outside, Escape is built in
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- closes on a click outside, Escape is built in
     <dialog
       ref={dialogRef}
       className="m-auto p-0 w-[min(360px,90vw)] max-h-[calc(100dvh-2rem)] overflow-hidden open:flex flex-col rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text)] shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop:bg-transparent"
@@ -248,7 +247,7 @@ function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
           </button>
         </div>
         {/* Focusable, so that the keyboard can scroll it in every browser */}
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll area */}
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scroll area */}
         <div className="min-h-0 px-5 pb-5 overflow-y-auto overscroll-contain" tabIndex={0}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-[0.4rem] m-0 text-[0.9rem]">
             {details.map(([label, value]) => (

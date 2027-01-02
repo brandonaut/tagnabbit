@@ -33,18 +33,15 @@ function sineBuffer(freq: number, sampleRate: number, size: number, amplitude = 
 }
 
 describe("detectPitch", () => {
-  it.each([
-    MIN_HZ + 5,
-    220,
-    440,
-    880,
-    MAX_HZ - 50,
-  ])("detects a clean %i Hz sine within 2%%", (freq) => {
-    const buf = sineBuffer(freq, SAMPLE_RATE, FFT_SIZE)
-    const result = detectPitch(buf, makeBuffers(), SAMPLE_RATE)
-    expect(result).toBeGreaterThan(freq * 0.98)
-    expect(result).toBeLessThan(freq * 1.02)
-  })
+  it.each([MIN_HZ + 5, 220, 440, 880, MAX_HZ - 50])(
+    "detects a clean %i Hz sine within 2%%",
+    (freq) => {
+      const buf = sineBuffer(freq, SAMPLE_RATE, FFT_SIZE)
+      const result = detectPitch(buf, makeBuffers(), SAMPLE_RATE)
+      expect(result).toBeGreaterThan(freq * 0.98)
+      expect(result).toBeLessThan(freq * 1.02)
+    },
+  )
 
   it("rejects silence", () => {
     const buf = new Float32Array(FFT_SIZE)

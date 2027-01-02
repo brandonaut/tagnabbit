@@ -128,7 +128,7 @@ function drawWaveform(
   if (!ctx || !peaks) return
   ctx.scale(dpr, dpr)
   const firstBar = Math.max(0, Math.floor(-offset / WAVEFORM_BAR_STEP_PX))
-  for (let start = firstBar * WAVEFORM_BAR_STEP_PX; start < peaks.bucketCount; ) {
+  for (let start = firstBar * WAVEFORM_BAR_STEP_PX; start < peaks.bucketCount;) {
     const x = offset + start
     if (x > width) break
     const end = Math.min(start + WAVEFORM_BAR_STEP_PX, peaks.bucketCount)
@@ -227,7 +227,7 @@ export default function PlayerPage({ panel, onOpenPanel }: Props) {
 
   // Measure whether the track name overflows its box, so it only scrolls when
   // it actually needs to — recheck on track change and when the box is resized.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM remeasure, not read directly in the effect body
+  // activeTrack drives a DOM remeasure, not read directly in the effect body
   useEffect(() => {
     function measure() {
       const box = fileNameBoxRef.current
@@ -251,7 +251,7 @@ export default function PlayerPage({ panel, onOpenPanel }: Props) {
   }, [activeTrack?.name])
 
   // For the pitch pipe to leave free, along with the header that PlaylistList publishes
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM (re)mount, not read directly in the effect body
+  // activeTrack drives a DOM (re)mount, not read directly in the effect body
   useEffect(() => {
     const block = playerBlockRef.current
     if (!block) return
@@ -516,7 +516,7 @@ export default function PlayerPage({ panel, onOpenPanel }: Props) {
   // Tracks the waveform viewport's width for the pan-offset math below, without
   // triggering a re-render on resize. Re-attaches on the active track since the
   // viewport only exists in the DOM once a track is loaded.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM (re)mount, not read directly in the effect body
+  // activeTrack drives a DOM (re)mount, not read directly in the effect body
   useEffect(() => {
     const el = waveformViewportRef.current
     if (!el) return
@@ -877,7 +877,7 @@ export default function PlayerPage({ panel, onOpenPanel }: Props) {
             </div>
 
             <div className="flex flex-col gap-0.5 low:col-start-1 low:row-start-2 low:row-span-2">
-              {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only tap/drag surface, no native role fits; aria-label still documents it for screen readers */}
+              {/* Pointer-only tap/drag surface, no native role fits; aria-label still documents it for screen readers */}
               <div
                 ref={waveformViewportRef}
                 className="relative h-14 overflow-hidden rounded-t-md bg-[var(--bg)] touch-none select-none"
@@ -906,7 +906,7 @@ export default function PlayerPage({ panel, onOpenPanel }: Props) {
               </div>
 
               {/* The times are inside the seek surface to make the slim strip easier to touch */}
-              {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: pointer-only seek surface, no native role fits; the visually-hidden range input below is the keyboard/AT equivalent */}
+              {/* Pointer-only seek surface, no native role fits; the visually-hidden range input below is the keyboard/AT equivalent */}
               <div
                 ref={minimapViewportRef}
                 className="relative cursor-pointer touch-none select-none"
@@ -1093,7 +1093,7 @@ export default function PlayerPage({ panel, onOpenPanel }: Props) {
         )}
       </div>
 
-      {/* biome-ignore lint/a11y/useMediaCaption: instrumental/vocal practice recording, no caption source exists */}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- instrumental/vocal practice recording, no caption source exists */}
       <audio
         ref={audioRef}
         onPlay={() => setIsPlaying(true)}

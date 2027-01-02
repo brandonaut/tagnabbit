@@ -4,6 +4,8 @@ default_stages = ["pre-commit"]
 [[repos]]
 repo = "local"
 hooks = [
-    { id = "lint", name = "lint", language = "system", entry = "pnpm run lint --fix", files = "\\.(ts|tsx|js|jsx|json|yaml|yml)$" },
-    { id = "commit-message", name = "commit message", language = "system", entry = "bash scripts/check-commit-msg.sh", stages = ["commit-msg"] },
+  { id = "lint", name = "lint", language = "system", entry = "pnpm exec vp check --fix --no-error-on-unmatched-pattern", require_serial = true, files = "\\.(ts|tsx|js|jsx|json|css|html|yaml|yml)$" },
+  { id = "commit-message", name = "commit message", language = "system", entry = "bash scripts/check-commit-msg.sh", stages = [
+    "commit-msg",
+  ] },
 ]

@@ -25,7 +25,7 @@ export default function InstallSteps({ hasFavorites, onClose }: Props) {
   }
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: closes on a click outside, Escape is built in
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- closes on a click outside, Escape is built in
     <dialog
       ref={dialogRef}
       className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto p-0 w-full max-w-[520px] rounded-t-[18px] bg-[var(--bg-surface)] text-[var(--text)] backdrop:bg-black/45"

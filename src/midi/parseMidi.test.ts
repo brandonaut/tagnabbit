@@ -12,7 +12,11 @@ const file = (format: number, tracks: number[][], division = [0, 96]) =>
   new Uint8Array([
     ...text("MThd"),
     ...u32(6),
-    ...[0, format, 0, tracks.length, ...division],
+    0,
+    format,
+    0,
+    tracks.length,
+    ...division,
     ...tracks.flat(),
   ]).buffer
 const tempo = (delta: number, us: number) => [delta, 0xff, 0x51, 3, ...u32(us).slice(1)]

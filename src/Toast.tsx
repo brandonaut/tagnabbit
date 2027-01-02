@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function Toast({ message, toastKey, onDismiss }: Props) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: toastKey restarts the timer
+  // toastKey restarts the timer
   useEffect(() => {
     const timer = setTimeout(onDismiss, DURATION_MS)
     return () => clearTimeout(timer)

@@ -112,7 +112,7 @@ export function searchTags(
     matches.set(
       r.item.id,
       Object.fromEntries(
-        // biome-ignore lint/style/noNonNullAssertion: m.key is checked truthy by filter above
+        // oxlint-disable-next-line typescript/no-non-null-assertion -- m.key is checked truthy by filter above
         (r.matches ?? []).filter((m) => m.key).map((m) => [m.key!, m.indices as MatchRanges]),
       ),
     )

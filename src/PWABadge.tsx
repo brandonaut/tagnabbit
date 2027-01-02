@@ -1,5 +1,5 @@
-import { useRegisterSW } from "virtual:pwa-register/react"
 import { type ReactNode, useEffect, useRef } from "react"
+import { useRegisterSW } from "virtual:pwa-register/react"
 import { useMessageSpace } from "./useMessageSpace"
 import { LATEST_RELEASE_URL } from "./version"
 

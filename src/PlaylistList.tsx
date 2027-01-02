@@ -157,7 +157,7 @@ export default function PlaylistList({
         )}
       </div>
 
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop zone; the header file picker covers keyboard/non-drag use */}
+      {/* Drag-and-drop zone; the header file picker covers keyboard/non-drag use */}
       <div
         // The pitch pipe or its button covers the end of the list, unless it's beside the controls.
         // The extra space leaves the height of a track, so the list can't be scrolled out of view.

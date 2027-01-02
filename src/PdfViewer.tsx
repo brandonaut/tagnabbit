@@ -36,7 +36,7 @@ function drawPage(page: pdfjsLib.PDFPageProxy, canvas: HTMLCanvasElement) {
   const viewport = page.getViewport({
     scale: canvas.width / page.getViewport({ scale: 1 }).width,
   })
-  // biome-ignore lint/style/noNonNullAssertion: 2d context is always available on a newly created canvas
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- 2d context is always available on a newly created canvas
   return page.render({ canvasContext: canvas.getContext("2d")!, viewport })
 }
 

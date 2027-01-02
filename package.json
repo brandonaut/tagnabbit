@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "tsc -b && vp build",
-    "lint": "biome check .",
+    "lint": "vp check",
     "preview": "vp preview",
     "test": "vp test run",
     "fetch-tags": "node scripts/fetch-tags.ts",
@@ -23,7 +23,6 @@
     "wouter": "^3.10.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.6",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.6.2",
     "@types/react": "^19.2.0",

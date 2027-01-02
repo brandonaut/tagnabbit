@@ -1,6 +1,6 @@
 # Development
 
-Tagnabbit is a PWA built with React, TypeScript and [Vite+](https://viteplus.dev), which bundles Vite and Vitest.
+Tagnabbit is a PWA built with React, TypeScript and [Vite+](https://viteplus.dev), which bundles Vite, Vitest, Oxlint and Oxfmt.
 
 ## Prerequisites
 
@@ -63,7 +63,7 @@ Once trusted, `https://<your-lan-ip>:5173/tagnabbit/` should load with a valid p
 ## Checks and builds
 
 ```sh
-pnpm run lint      # check with Biome
+pnpm run lint      # check formatting and lint with Oxfmt and Oxlint; add --fix to fix them
 pnpm run test      # run the unit tests once
 pnpm run build     # compile TypeScript and build to dist/
 pnpm run preview   # serve dist/ locally to verify the production build

@@ -167,7 +167,7 @@ export function parseMidi(file: ArrayBuffer): MidiNote[] {
 
   const raw: RawNote[] = []
   const tempos: TempoChange[] = []
-  for (let found = 0; found < trackCount; ) {
+  for (let found = 0; found < trackCount;) {
     const type = reader.text(4)
     const section = reader.section(reader.uint32())
     if (type !== "MTrk") continue

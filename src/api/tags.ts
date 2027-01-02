@@ -92,13 +92,11 @@ const VIDEO_KINDS: VideoKind[] = ["teaching", "multitrack", "performance"]
 function parseVideos(tag: Element): TagVideo[] {
   const all: TagVideo[] = [
     { code: getText(tag, "TeachVid"), kind: "teaching", by: getText(tag, "Teacher") },
-    ...Array.from(tag.getElementsByTagName("video")).map(
-      (el): TagVideo => ({
-        code: getText(el, "Code"),
-        kind: getText(el, "Multitrack").toLowerCase() === "yes" ? "multitrack" : "performance",
-        by: getText(el, "SungBy"),
-      }),
-    ),
+    ...Array.from(tag.getElementsByTagName("video")).map((el): TagVideo => ({
+      code: getText(el, "Code"),
+      kind: getText(el, "Multitrack").toLowerCase() === "yes" ? "multitrack" : "performance",
+      by: getText(el, "SungBy"),
+    })),
   ]
   const seen = new Set<string>()
   return VIDEO_KINDS.flatMap((kind) => all.filter((v) => v.kind === kind)).filter(({ code }) => {

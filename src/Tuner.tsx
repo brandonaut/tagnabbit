@@ -397,11 +397,12 @@ export default function Tuner({ active, onClose, titleRef }: Props) {
 
   useEffect(() => {
     if (!active) return
+    const gesturesAudio = gesturesAudioRef.current
     return () => {
-      for (const audio of gesturesAudioRef.current.values()) {
+      for (const audio of gesturesAudio.values()) {
         audio.stop()
       }
-      gesturesAudioRef.current.clear()
+      gesturesAudio.clear()
     }
   }, [active])
 

@@ -4,9 +4,8 @@ import githubLogo from "./assets/github.svg"
 import { importFavorites, importMessage, parseImport } from "./cache/favoritesTransfer"
 import { exportFavorites } from "./exportFavorites"
 import { formatDate } from "./formatDate"
-import InstallIcon from "./InstallIcon"
 import { hasHomeScreen } from "./install"
-import Toast from "./Toast"
+import InstallIcon from "./InstallIcon"
 import {
   applyTheme,
   getThemeChoice,
@@ -14,6 +13,7 @@ import {
   saveThemeChoice,
   type ThemeChoice,
 } from "./theme"
+import Toast from "./Toast"
 import { countsUsage } from "./usage"
 import type { TagCatalog } from "./useTagCatalog"
 import { APP_VERSION, RELEASE_DATE, RELEASE_URL } from "./version"
@@ -200,8 +200,7 @@ export default function MenuDrawer({
 
   return (
     <>
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop overlay, keyboard handled by Escape listener */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop overlay, keyboard handled by Escape listener */}
       <div
         className={`fixed inset-0 bg-black/45 z-[100] transition-opacity duration-[220ms] motion-reduce:transition-none ${
           isOpen ? "" : "opacity-0 pointer-events-none"

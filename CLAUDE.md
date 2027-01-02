@@ -11,14 +11,14 @@ pnpm install        # install dependencies
 pnpm run dev        # start dev server at http://localhost:5173/tagnabbit/
 pnpm run build      # tsc -b && vp build (output to dist/)
 pnpm run preview    # serve dist/ locally to verify production build
-pnpm run lint       # biome check
+pnpm run lint       # vp check: formatting (Oxfmt) and lint (Oxlint); add --fix to fix both
 pnpm run test       # vp test run (Vitest)
 pnpm run fetch-tags # refresh public/tags-snapshot.json
 pnpm run release    # show the notes, ask, then bump version, commit, tag and push (patch by default)
 pnpm run release-notes --unreleased # show the notes for the next release
 ```
 
-Vite+ (`vp`) bundles Vite and Vitest, configured together in `vite.config.ts`. Import test functions from `vite-plus/test`, and `defineConfig` from `vite-plus`. Its version is set in the catalog in `pnpm-workspace.yaml`, together with the matching `vite`.
+Vite+ (`vp`) bundles Vite, Vitest, Oxlint and Oxfmt, configured together in `vite.config.ts`. Import test functions from `vite-plus/test`, and `defineConfig` from `vite-plus`. Its version is set in the catalog in `pnpm-workspace.yaml`, together with the matching `vite`.
 
 CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.
 

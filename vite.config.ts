@@ -29,6 +29,43 @@ export default defineConfig(() => ({
     environment: "node",
     include: ["src/**/*.test.ts"],
   },
+  fmt: {
+    printWidth: 100,
+    semi: false,
+    // Imports are only sorted between blank lines, so a blank line keeps an order that matters
+    sortImports: { newlinesBetween: false, partitionByNewline: true },
+    sortPackageJson: false,
+    ignorePatterns: ["**/*.md", "public/**", "openspec/**", ".agents/**", ".claude/**"],
+  },
+  lint: {
+    plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+    categories: { correctness: "error" },
+    options: { reportUnusedDisableDirectives: "error" },
+    rules: {
+      eqeqeq: "error",
+      "no-fallthrough": "error",
+      "no-unused-vars": "error",
+      "no-var": "error",
+      "prefer-const": "error",
+      "jsx-a11y/no-noninteractive-tabindex": "error",
+      "jsx-a11y/no-static-element-interactions": "error",
+      "react/button-has-type": "error",
+      "react/exhaustive-deps": "warn",
+      "react/no-array-index-key": "error",
+      "react/rules-of-hooks": "error",
+      "typescript/consistent-type-imports": "error",
+      "typescript/no-explicit-any": "error",
+      "typescript/no-non-null-assertion": "error",
+      "unicorn/prefer-node-protocol": "error",
+      // React Compiler rules, which the app doesn't follow
+      "react/refs": "off",
+      "react/set-state-in-effect": "off",
+      // These reject the custom dialogs, tab lists and clickable list items
+      "jsx-a11y/interactive-supports-focus": "off",
+      "jsx-a11y/no-noninteractive-element-interactions": "off",
+      "jsx-a11y/prefer-tag-over-role": "off",
+    },
+  },
   plugins: lazyPlugins(() => [
     tailwindcss(),
     react(),

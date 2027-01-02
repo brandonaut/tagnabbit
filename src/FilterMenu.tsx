@@ -65,8 +65,7 @@ export default function FilterMenu({
 
       {open && (
         <>
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop overlay, the card handles Escape */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop overlay */}
+          {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop overlay, the card handles Escape */}
           <div className="fixed inset-0 z-[100]" onClick={close} />
           {/* A dialog element, as the pitch pipe looks for one before it closes on Escape */}
           <dialog

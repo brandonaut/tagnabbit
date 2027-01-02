@@ -5,9 +5,9 @@ import { getFavorites, toggleFavorite } from "./cache/favorites.ts"
 import { getInstallHintDismissed, saveInstallHintDismissed } from "./cache/installHint.ts"
 import type { TagsView } from "./cache/tagsView.ts"
 import { useHashLocation } from "./hashLocation.ts"
+import { promptInstall, useInstallKind } from "./install.ts"
 import InstallBanner from "./InstallBanner.tsx"
 import InstallSteps from "./InstallSteps.tsx"
-import { promptInstall, useInstallKind } from "./install.ts"
 import Layout from "./Layout.tsx"
 import MenuDrawer from "./MenuDrawer.tsx"
 import PitchPipeButton from "./PitchPipeButton.tsx"
@@ -38,7 +38,7 @@ export default function App() {
 
   const [location] = useHashLocation()
   // Close the overlays on every screen change; `location` is the trigger, not a value read.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger-only dependency
+  // Intentional trigger-only dependency
   useEffect(() => {
     setPanel("closed")
     setMenuOpen(false)
