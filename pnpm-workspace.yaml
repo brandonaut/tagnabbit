@@ -4,8 +4,10 @@ allowBuilds:
   sharp: false
 
 overrides:
-  sharp: ^0.33.5
+  sharp: ^0.35.5
   sharp-ico: ^0.1.5
+  # workbox-build asks for glob 11, which has no patched version
+  workbox-build>glob: ^15.0.14
   # Vite+ bundles its own build of Vite, which the plugins have to use too
   vite@*: "catalog:"
 
