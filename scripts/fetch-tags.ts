@@ -2,15 +2,15 @@
  * Fetches all tags from barbershoptags.com and writes them to
  * public/tags-snapshot.json for bundling with the app.
  *
- * Run with: bun run fetch-tags
+ * Run with: pnpm run fetch-tags
  *
  * Re-run before each deploy to keep the bundled snapshot reasonably fresh.
  * The in-app staleness check will still trigger a background refresh if the
  * snapshot is more than 7 days old when a user first opens the app.
  */
 
+import { mkdirSync, writeFileSync } from "node:fs"
 import { DOMParser } from "@xmldom/xmldom"
-import { mkdirSync, writeFileSync } from "fs"
 
 // Polyfill DOMParser so src/api/tags.ts can run outside a browser context.
 ;(globalThis as unknown as Record<string, unknown>).DOMParser = DOMParser

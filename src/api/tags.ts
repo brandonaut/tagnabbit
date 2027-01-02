@@ -1,5 +1,5 @@
-import { proxyUrl } from "../proxyUrl"
-import { TRACK_FIELDS } from "../tracks"
+import { proxyUrl } from "../proxyUrl.ts"
+import { TRACK_FIELDS } from "../tracks.ts"
 
 export type TrackField =
   | "AllParts"

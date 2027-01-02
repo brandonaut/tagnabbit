@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: bun run release [major|minor|patch]  (default: patch)
+# Usage: pnpm run release [major|minor|patch]  (default: patch)
 set -euo pipefail
 
 BUMP=${1:-patch}

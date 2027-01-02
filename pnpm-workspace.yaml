@@ -1,0 +1,8 @@
+# Both come with prebuilt binaries, so their install scripts aren't needed
+allowBuilds:
+  esbuild: false
+  sharp: false
+
+overrides:
+  sharp: ^0.33.5
+  sharp-ico: ^0.1.5

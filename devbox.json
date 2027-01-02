@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.23.0/.schema/devbox.schema.json",
-  "packages": ["bun@latest", "openspec@latest", "prek@latest", "stdenv.cc.cc.lib"],
+  "packages": ["openspec@latest", "prek@latest", "stdenv.cc.cc.lib", "nodejs@24", "pnpm@12"],
   "env": {
     "LD_LIBRARY_PATH": "$PWD/.devbox/nix/profile/default/lib"
   },

@@ -4,15 +4,15 @@ Tagnabbit is a PWA built with React, TypeScript and Vite.
 
 ## Prerequisites
 
-- [Devbox](https://www.jetify.com/devbox) (provides Bun, prek, and OpenSpec)
+- [Devbox](https://www.jetify.com/devbox) (provides Node, pnpm, prek, and OpenSpec)
 
-Alternatively, install [Bun](https://bun.sh/) and [prek](https://github.com/j178/prek) yourself.
+Alternatively, install [Node](https://nodejs.org/) 24, [pnpm](https://pnpm.io/) and [prek](https://github.com/j178/prek) yourself.
 
 ## Setup
 
 ```sh
 devbox shell   # installs the commit hooks via prek on startup
-bun install
+pnpm install
 ```
 
 Without Devbox, run `prek install` once to set up the commit hooks.
@@ -20,7 +20,7 @@ Without Devbox, run `prek install` once to set up the commit hooks.
 ## Dev server
 
 ```sh
-bun run dev
+pnpm run dev
 ```
 
 Opens the app at `http://localhost:5173/tagnabbit` with hot module replacement.
@@ -40,7 +40,7 @@ mkcert -key-file key.pem -cert-file cert.pem localhost 127.0.0.1 <your-lan-ip> :
 cp "$(mkcert -CAROOT)/rootCA.pem" .
 ```
 
-`vite.config.ts` picks up `.certs/cert.pem` and `.certs/key.pem` automatically when they exist, so `bun run dev -- --host` will serve over HTTPS on your LAN IP once they're present.
+`vite.config.ts` picks up `.certs/cert.pem` and `.certs/key.pem` automatically when they exist, so `pnpm run dev --host` will serve over HTTPS on your LAN IP once they're present.
 The `.certs/` directory is gitignored.
 
 Your phone also needs to trust the mkcert root CA, since it's a locally-generated CA it doesn't know about yet.
@@ -63,10 +63,10 @@ Once trusted, `https://<your-lan-ip>:5173/tagnabbit/` should load with a valid p
 ## Checks and builds
 
 ```sh
-bun run lint      # check with Biome
-bun run test      # run the unit tests once
-bun run build     # compile TypeScript and build to dist/
-bun run preview   # serve dist/ locally to verify the production build
+pnpm run lint      # check with Biome
+pnpm run test      # run the unit tests once
+pnpm run build     # compile TypeScript and build to dist/
+pnpm run preview   # serve dist/ locally to verify the production build
 ```
 
 CI runs lint, test and build on pull requests.
@@ -92,9 +92,9 @@ The workflow fetches a fresh tags snapshot, builds the app, and publishes it to 
 ### Releasing a new version
 
 ```sh
-bun run release          # bump patch (0.0.1 → 0.0.2)
-bun run release minor    # bump minor (0.0.1 → 0.1.0)
-bun run release major    # bump major (0.0.1 → 1.0.0)
+pnpm run release          # bump patch (0.0.1 → 0.0.2)
+pnpm run release minor    # bump minor (0.0.1 → 0.1.0)
+pnpm run release major    # bump major (0.0.1 → 1.0.0)
 ```
 
 This shows the release notes and asks for confirmation.
@@ -104,7 +104,7 @@ The workflow publishes the same notes as a GitHub Release, which the app links t
 To see the notes for the next release at any time:
 
 ```sh
-bun run release-notes --unreleased
+pnpm run release-notes --unreleased
 ```
 
 ### Setting up usage counts

@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.5.0",
   "type": "module",
+  "packageManager": "pnpm@12.9.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "biome check .",
     "preview": "vite preview",
     "test": "vitest run",
-    "fetch-tags": "bun run scripts/fetch-tags.ts",
+    "fetch-tags": "node scripts/fetch-tags.ts",
     "release": "bash scripts/release.sh",
     "release-notes": "git-cliff"
   },
@@ -38,9 +39,5 @@
     "vitest": "^4.1.10",
     "workbox-core": "^7.3.0",
     "workbox-window": "^7.4.0"
-  },
-  "resolutions": {
-    "sharp": "^0.33.5",
-    "sharp-ico": "^0.1.5"
   }
 }

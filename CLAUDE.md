@@ -4,18 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Tooling (Bun, prek, OpenSpec) is provided by Devbox. Entering `devbox shell` runs `prek install` to set up the commit hooks (configured in `prek.toml`).
+Tooling (Node, pnpm, prek, OpenSpec) is provided by Devbox. Entering `devbox shell` runs `prek install` to set up the commit hooks (configured in `prek.toml`).
 
 ```sh
-bun install        # install dependencies
-bun run dev        # start dev server at http://localhost:5173/tagnabbit/
-bun run build      # tsc -b && vite build (output to dist/)
-bun run preview    # serve dist/ locally to verify production build
-bun run lint       # biome check
-bun run test       # vitest run
-bun run fetch-tags # refresh public/tags-snapshot.json
-bun run release    # show the notes, ask, then bump version, commit, tag and push (patch by default)
-bun run release-notes --unreleased # show the notes for the next release
+pnpm install        # install dependencies
+pnpm run dev        # start dev server at http://localhost:5173/tagnabbit/
+pnpm run build      # tsc -b && vite build (output to dist/)
+pnpm run preview    # serve dist/ locally to verify production build
+pnpm run lint       # biome check
+pnpm run test       # vitest run
+pnpm run fetch-tags # refresh public/tags-snapshot.json
+pnpm run release    # show the notes, ask, then bump version, commit, tag and push (patch by default)
+pnpm run release-notes --unreleased # show the notes for the next release
 ```
 
 CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.
@@ -34,7 +34,7 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 - **Refresh:** a cache older than about 7 days is checked in the background against the live tag count and re-downloaded if it changed. The menu can also force a re-download.
 - **Downloading:** `fetchAllTags()` pages through `barbershoptags.com/api.php` in batches of 500 and parses the XML.
 - **Deep links:** `resolveTag()` looks up the cached catalog, then previously fetched individual tags, then the live API.
-- **Format:** the catalog metadata has a format version. A list saved in an older format is replaced from the snapshot, so raise `CATALOG_FORMAT` in `src/cache/tagDatabase.ts` and run `bun run fetch-tags` when `Tag` gains a field.
+- **Format:** the catalog metadata has a format version. A list saved in an older format is replaced from the snapshot, so raise `CATALOG_FORMAT` in `src/cache/tagDatabase.ts` and run `pnpm run fetch-tags` when `Tag` gains a field.
 - **Tracks and videos:** `Tag` stores each track's file type and the YouTube ids of its videos, not URLs. `src/tracks.ts` builds the URLs and decides which files are playable. Favorites saved by older versions lack `tracks` and take it from the catalog.
 - **Details:** `Tag` also stores the lyrics, notes, singers, track makers, collection and notation file type shown in Tag details. `notationUrl()` in `src/tracks.ts` builds the file's URL. Favorites are saved without these and without videos. A tag without `lyrics` was saved by an older version (`isFromOlderVersion()`): if it was fetched individually it is fetched again, and the tag page replaces it with the catalog's once that is loaded.
 
@@ -151,4 +151,4 @@ Don't start it for changes that don't need UI verification.
 
 - Check both a phone viewport (390x844) and a desktop viewport, and check the console for errors.
 - A fresh test browser seeds the tag database from the bundled snapshot; wait for "Loading tag database…" to disappear before searching.
-- The service worker is disabled in dev, so verify PWA behavior (e.g. the update prompt) with `bun run build && bun run preview`.
+- The service worker is disabled in dev, so verify PWA behavior (e.g. the update prompt) with `pnpm run build && pnpm run preview`.
