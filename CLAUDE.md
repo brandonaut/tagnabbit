@@ -87,6 +87,9 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/publishHeight.ts`     | Keeps a CSS variable at an element's height, for sizes that are shared            |
 | `src/InstallSteps.tsx`     | iPhone and iPad install steps, with a favorites export if there are any           |
 | `src/MenuDrawer.tsx`       | App menu: install, refresh tags, favorites transfer, theme, release notes, links  |
+| `src/FilterMenu.tsx`       | Filter button beside the search box, and the card with the filters it opens       |
+| `src/FilterChips.tsx`      | The active filters on the Tags screen, each removed by tapping it                 |
+| `src/activeFilters.ts`     | Which filters are set, and their short names (with tests)                         |
 | `src/searchTags.ts`        | Matching, ranking and filtering of a tag list (with tests)                        |
 | `src/theme.ts`             | Saves and applies the System / Light / Dark theme choice (with tests)             |
 | `src/exportFavorites.ts`   | Downloads the favorites file; shared by the menu and the install steps            |

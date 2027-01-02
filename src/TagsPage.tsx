@@ -1,10 +1,13 @@
 import { Dices, Search } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useSearchParams } from "wouter"
 import AppTitle from "./AppTitle"
+import { getActiveFilters, NO_FILTERS } from "./activeFilters"
 import type { Tag } from "./api/tags"
 import { getTagsView, isTagsView, saveTagsView, type TagsView } from "./cache/tagsView"
-import { buildTagIndexes, passesFilters, searchTags } from "./searchTags"
+import FilterChips from "./FilterChips"
+import FilterMenu from "./FilterMenu"
+import { buildTagIndexes, passesFilters, searchTags, type TagFilters } from "./searchTags"
 import { TagListItem } from "./TagListItem"
 import { fillInTracks } from "./tracks"
 import type { TagCatalog } from "./useTagCatalog"
@@ -62,7 +65,7 @@ export default function TagsPage({ favorites, catalog }: Props) {
   })
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "")
   const [debouncedQuery, setDebouncedQuery] = useState(query)
-  const [filters, setFilters] = useState(() => ({
+  const [filters, setFilters] = useState<TagFilters>(() => ({
     type: searchParams.get("type") ?? "",
     parts: searchParams.get("parts") ?? "",
     learningTracks: searchParams.get("tracks") === "1",
@@ -81,6 +84,9 @@ export default function TagsPage({ favorites, catalog }: Props) {
     }
     return null
   })
+
+  const filterButtonRef = useRef<HTMLButtonElement>(null)
+  const isFiltered = getActiveFilters(filters).length > 0
 
   const favoriteTags = useMemo(
     () => fillInTracks(Object.values(favorites), localTags),
@@ -171,23 +177,23 @@ export default function TagsPage({ favorites, catalog }: Props) {
 
   const result = sampled ?? searched
   // A plain list of all favorites isn't a set of "matches", so it gets no count
-  const isPlainList =
-    !sampled &&
-    !debouncedQuery.trim() &&
-    !filters.type &&
-    !filters.parts &&
-    !filters.learningTracks &&
-    view === "favorites"
+  const isPlainList = !sampled && !debouncedQuery.trim() && !isFiltered && view === "favorites"
 
   function handleQueryChange(value: string) {
     setQuery(value)
     setSample(null)
   }
 
-  function handleFilterChange(change: Partial<typeof filters>) {
+  function handleFilterChange(change: Partial<TagFilters>) {
     setFilters((f) => ({ ...f, ...change }))
     // With an empty search box the sample stays; otherwise results take over
     if (query.trim()) setSample(null)
+  }
+
+  // For controls that disappear along with the filter they remove, and the focus with them
+  function removeFilters(change: Partial<TagFilters>) {
+    handleFilterChange(change)
+    filterButtonRef.current?.focus({ preventScroll: true })
   }
 
   // Only deliberate choices are remembered, never the view named by a link
@@ -210,19 +216,46 @@ export default function TagsPage({ favorites, catalog }: Props) {
     setSample({ tagIds, available: pool.length })
   }
 
+  const canClearFilters = isFiltered && (view === "all" || favoriteTags.length > 0)
+
+  // Why nothing is listed. In the All view that only happens with a query.
+  function emptyMessage() {
+    const q = debouncedQuery.trim()
+    if (view === "favorites" && favoriteTags.length === 0) {
+      return "No favorites yet. Open a tag and tap the heart to save it here."
+    }
+    const tags = view === "favorites" ? "favorites" : "tags"
+    if (!q) return `No ${tags} match these filters.`
+    if (canClearFilters) return `No ${tags} match "${q}" with these filters.`
+    return view === "favorites" ? `No favorites match "${q}".` : `No tags found for "${q}".`
+  }
+
   return (
     <div className="max-w-2xl mx-auto py-4 px-4 flex flex-col gap-4">
-      <AppTitle />
+      {/* The button's margin keeps the title in the same place as on the Player screen */}
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+        <AppTitle />
+        <button
+          type="button"
+          className="-my-1 h-10 px-3.5 py-0 flex items-center gap-1 text-sm disabled:opacity-50 disabled:cursor-default"
+          style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
+          onClick={handleSurpriseMe}
+          disabled={source === null}
+        >
+          <Dices size={16} />
+          Surprise Me!
+        </button>
+      </div>
 
-      {/* Search runs as you type, so submitting only needs to dismiss the mobile keyboard */}
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          e.currentTarget.querySelector("input")?.blur()
-        }}
-      >
-        <div className="relative flex-1">
+      <div className="relative flex gap-2">
+        {/* Search runs as you type, so submitting only needs to dismiss the mobile keyboard */}
+        <form
+          className="relative flex-1"
+          onSubmit={(e) => {
+            e.preventDefault()
+            e.currentTarget.querySelector("input")?.blur()
+          }}
+        >
           <Search
             size={16}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
@@ -235,8 +268,16 @@ export default function TagsPage({ favorites, catalog }: Props) {
             className="w-full py-2 pl-9 pr-3 text-base border border-[var(--border)] rounded-md bg-inherit text-inherit focus:outline-2 focus:outline-[var(--accent)] focus:border-transparent"
             disabled={view === "all" && isDownloading}
           />
-        </div>
-      </form>
+        </form>
+        <FilterMenu
+          filters={filters}
+          typeOptions={typeOptions}
+          partsOptions={partsOptions}
+          onChange={handleFilterChange}
+          disabled={source === null}
+          buttonRef={filterButtonRef}
+        />
+      </div>
 
       <fieldset
         aria-label="View"
@@ -263,6 +304,8 @@ export default function TagsPage({ favorites, catalog }: Props) {
         })}
       </fieldset>
 
+      <FilterChips filters={filters} onChange={removeFilters} />
+
       {view === "all" && isSeeding && (
         <p className="text-sm text-[var(--text-muted)] m-0">Loading tag database…</p>
       )}
@@ -273,53 +316,6 @@ export default function TagsPage({ favorites, catalog }: Props) {
           {downloadProgress.total > 0 && ` / ${downloadProgress.total.toLocaleString()}`}
           {" tags"}
         </p>
-      )}
-
-      {source !== null && (
-        <div className="flex flex-wrap gap-2 items-center">
-          <select
-            className="font-sans text-sm py-[0.3rem] px-2 border border-[var(--border)] rounded-md bg-[var(--bg-surface)] text-[var(--text)] cursor-pointer"
-            value={filters.type}
-            onChange={(e) => handleFilterChange({ type: e.target.value })}
-          >
-            <option value="">All types</option>
-            {typeOptions.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-          <select
-            className="font-sans text-sm py-[0.3rem] px-2 border border-[var(--border)] rounded-md bg-[var(--bg-surface)] text-[var(--text)] cursor-pointer"
-            value={filters.parts}
-            onChange={(e) => handleFilterChange({ parts: e.target.value })}
-          >
-            <option value="">All parts</option>
-            {partsOptions.map((p) => (
-              <option key={p} value={p}>
-                {p} parts
-              </option>
-            ))}
-          </select>
-          <label className="flex items-center gap-1.5 min-h-8 text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              className="size-4 m-0 accent-[var(--accent)]"
-              checked={filters.learningTracks}
-              onChange={(e) => handleFilterChange({ learningTracks: e.target.checked })}
-            />
-            Learning tracks
-          </label>
-          <button
-            type="button"
-            className="ml-auto flex items-center gap-1 text-sm"
-            style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-            onClick={handleSurpriseMe}
-          >
-            <Dices size={16} />
-            Surprise Me!
-          </button>
-        </div>
       )}
 
       {result && result.tags.length > 0 && (
@@ -344,29 +340,30 @@ export default function TagsPage({ favorites, catalog }: Props) {
         </>
       )}
 
-      {view === "all" && result && result.tags.length === 0 && query.trim() && (
-        <p className="text-[var(--text-muted)] text-sm">No tags found for "{query.trim()}".</p>
-      )}
-
-      {view === "favorites" && result && result.tags.length === 0 && (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-[var(--text-muted)] text-sm m-0">
-            {favoriteTags.length === 0
-              ? "No favorites yet. Open a tag and tap the heart to save it here."
-              : debouncedQuery.trim()
-                ? `No favorites match "${debouncedQuery.trim()}".`
-                : "No favorites match these filters."}
-          </p>
-          {debouncedQuery.trim() && (
-            <button
-              type="button"
-              className="text-sm"
-              style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
-              onClick={() => chooseView("all")}
-            >
-              Search all tags
-            </button>
-          )}
+      {result && result.tags.length === 0 && (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-[var(--text-muted)] text-sm m-0">{emptyMessage()}</p>
+          <div className="flex flex-wrap gap-2">
+            {canClearFilters && (
+              <button
+                type="button"
+                className="text-sm"
+                style={{ backgroundColor: "var(--accent)", color: "var(--on-accent)" }}
+                onClick={() => removeFilters(NO_FILTERS)}
+              >
+                Clear filters
+              </button>
+            )}
+            {view === "favorites" && debouncedQuery.trim() && (
+              <button
+                type="button"
+                className="text-sm border-[var(--border)] bg-[var(--bg-surface)]"
+                onClick={() => chooseView("all")}
+              >
+                Search all tags
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>
