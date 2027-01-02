@@ -123,7 +123,7 @@ export default function App() {
                   <PitchPipeButton panel={panel} onOpen={openPanel} aboveTabBar />
                 </Route>
                 <Route path="/player">
-                  <PlayerPage panel={panel} onOpenPanel={openPanel} onClosePanel={closePanel} />
+                  <PlayerPage panel={panel} onOpenPanel={openPanel} />
                 </Route>
                 <Route path="/search">
                   <LegacyRedirect view="all" />

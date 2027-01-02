@@ -12,7 +12,6 @@ import {
 import { formatBalance } from "./formatBalance"
 import { formatTime } from "./formatTime"
 import PitchPipeButton from "./PitchPipeButton"
-import PitchPipeIcon from "./PitchPipeIcon"
 import type { PanelState } from "./PitchPipePanel"
 import PlaylistList from "./PlaylistList"
 import { publishHeight } from "./publishHeight"
@@ -154,10 +153,9 @@ function adjustmentButton(changed: boolean, open: boolean): string {
 interface Props {
   panel: PanelState
   onOpenPanel: () => void
-  onClosePanel: () => void
 }
 
-export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) {
+export default function PlayerPage({ panel, onOpenPanel }: Props) {
   const [playlist, setPlaylist] = useState<PlaylistTrack[]>([])
   const [activeTrackId, setActiveTrackId] = useState<string | null>(null)
   const [addTracksError, setAddTracksError] = useState<string | null>(null)
@@ -173,12 +171,16 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
   const [isAnalyzingWaveform, setIsAnalyzingWaveform] = useState(false)
   const [openAdjustment, setOpenAdjustment] = useState<"speed" | "balance" | null>(null)
 
+  // Shows the reorder handles and remove buttons
+  const [isEditing, setIsEditing] = useState(false)
+  if (isEditing && playlist.length === 0) setIsEditing(false)
+
   const activeTrack = playlist.find((t) => t.id === activeTrackId) ?? null
 
   const audioRef = useRef<HTMLAudioElement>(null)
   const fileNameBoxRef = useRef<HTMLDivElement>(null)
   const playerBlockRef = useRef<HTMLDivElement>(null)
-  const pitchPipeRef = useRef<HTMLButtonElement>(null)
+  const editButtonRef = useRef<HTMLButtonElement>(null)
   const fileNameTextRef = useRef<HTMLSpanElement>(null)
   const objectUrlRef = useRef<string | null>(null)
   const graphRef = useRef<StereoGraph | null>(null)
@@ -247,11 +249,6 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
     observer.observe(box)
     return () => observer.disconnect()
   }, [activeTrack?.name])
-
-  // The panel took the focus when it opened
-  useEffect(() => {
-    if (panel === "closing") pitchPipeRef.current?.focus({ preventScroll: true })
-  }, [panel])
 
   // For the pitch pipe to leave free, along with the header that PlaylistList publishes
   // biome-ignore lint/correctness/useExhaustiveDependencies: activeTrack drives a DOM (re)mount, not read directly in the effect body
@@ -824,6 +821,9 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
           tracks={playlist}
           activeTrackId={activeTrackId}
           isPlaying={isPlaying}
+          isEditing={isEditing}
+          onEditingChange={setIsEditing}
+          editButtonRef={editButtonRef}
           errorMessage={addTracksError}
           onDismissError={() => setAddTracksError(null)}
           onFilesAdded={handleFilesAdded}
@@ -840,7 +840,13 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
         {activeTrack && (
           <div
             ref={playerBlockRef}
-            className="relative shrink-0 px-4 pt-3.5 pb-4 flex flex-col gap-3.5 short:pt-2.5 short:pb-2.5 short:gap-2 low:py-2.5 low:grid low:grid-cols-[minmax(0,1fr)_min(20rem,60%)] low:grid-rows-[auto_1fr_auto_auto] low:gap-x-4 low:gap-y-1.5 rounded-t-[18px] bg-[var(--bg-surface)] shadow-[0_-4px_20px_rgba(7,15,32,0.12)]"
+            // Where the pitch pipe button is beside the controls, they leave space for it, unless
+            // the screen's margin is wide enough. An open panel hides it and takes space itself.
+            className={`relative shrink-0 px-4 pt-3.5 pb-4 flex flex-col gap-3.5 short:pt-2.5 short:pb-2.5 short:gap-2 low:py-2.5 low:grid low:grid-cols-[minmax(0,1fr)_min(20rem,60%)] low:grid-rows-[auto_1fr_auto_auto] low:gap-x-4 low:gap-y-1.5 rounded-t-[18px] bg-[var(--bg-surface)] shadow-[0_-4px_20px_rgba(7,15,32,0.12)] transition-[padding-right] duration-[280ms] ease-out motion-reduce:transition-none ${
+              panel === "open"
+                ? ""
+                : "cramped:pr-[max(1rem,calc(4.625rem+env(safe-area-inset-right)-max(0px,(100vw-42rem)/2)))]"
+            }`}
           >
             <div ref={fileNameBoxRef} className="overflow-hidden">
               <div
@@ -1082,22 +1088,6 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
               >
                 {mono ? "Mono on" : "Mono"}
               </button>
-              <button
-                ref={pitchPipeRef}
-                data-opens-pitch-pipe
-                type="button"
-                className={`shrink-0 w-12 min-h-11 p-0 flex items-center justify-center rounded-[10px] ${
-                  panel === "open"
-                    ? "bg-[var(--accent)]/10 text-[var(--accent)] border-[var(--accent)]"
-                    : "border-[var(--border)]"
-                } ${QUIET_FOCUS}`}
-                onClick={panel === "open" ? onClosePanel : onOpenPanel}
-                aria-expanded={panel === "open"}
-                aria-label="Pitch pipe"
-                title="Pitch pipe"
-              >
-                <PitchPipeIcon size={22} />
-              </button>
             </div>
           </div>
         )}
@@ -1113,7 +1103,14 @@ export default function PlayerPage({ panel, onOpenPanel, onClosePanel }: Props) 
         onEnded={handleTrackEnded}
       />
 
-      {!activeTrack && <PitchPipeButton panel={panel} onOpen={onOpenPanel} aboveTabBar />}
+      <PitchPipeButton
+        panel={panel}
+        onOpen={onOpenPanel}
+        aboveTabBar
+        // It would cover a remove button
+        hidden={isEditing}
+        focusWhenHidden={editButtonRef}
+      />
     </div>
   )
 }
