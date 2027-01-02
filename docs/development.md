@@ -71,7 +71,7 @@ pnpm run build     # compile TypeScript and build to dist/
 pnpm run preview   # serve dist/ locally to verify the production build
 ```
 
-CI runs lint, test and build on pull requests.
+CI runs the prek lint hook, test and build in Devbox, on pull requests and pushes to `main`.
 
 ## Commit messages
 

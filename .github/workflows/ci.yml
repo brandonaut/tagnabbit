@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -14,21 +17,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: jetify-com/devbox-install-action@05e954310554b6122a26b4880d69937f61b1eb2e # v0.16.0
         with:
-          node-version: 24
-          cache: pnpm
+          devbox-version: 0.23.1
+          enable-cache: true
 
       - name: Install dependencies
-        run: pnpm install
+        run: devbox run -- pnpm install
 
-      - name: Lint
-        run: pnpm run lint
+      - name: Run hooks
+        run: devbox run -- prek run --all-files --show-diff-on-failure
 
       - name: Test
-        run: pnpm run test
+        run: devbox run -- pnpm run test
 
       - name: Build
-        run: pnpm run build
+        run: devbox run -- pnpm run build

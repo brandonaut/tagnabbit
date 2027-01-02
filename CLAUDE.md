@@ -20,7 +20,7 @@ pnpm run release-notes --unreleased # show the notes for the next release
 
 Vite+ (`vp`) bundles Vite, Vitest, Oxlint and Oxfmt, configured together in `vite.config.ts`. Import test functions from `vite-plus/test`, and `defineConfig` from `vite-plus`. Its version is set in the catalog in `pnpm-workspace.yaml`, together with the matching `vite`.
 
-CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.
+CI runs the prek lint hook, test and build in Devbox, on pull requests and pushes to `main`. Pushing a `v*` tag deploys to GitHub Pages.
 
 ## Architecture
 
