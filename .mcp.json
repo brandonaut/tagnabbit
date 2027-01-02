@@ -3,7 +3,7 @@
     "playwright": {
       "type": "stdio",
       "command": "pnpm",
-      "args": ["dlx", "@playwright/mcp@latest", "--browser", "chromium"],
+      "args": ["dlx", "@playwright/mcp@0.0.88", "--browser", "chromium"],
       "env": {}
     }
   }

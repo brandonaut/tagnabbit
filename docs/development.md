@@ -17,6 +17,8 @@ pnpm install
 
 Without Devbox, run `prek install` once to set up the commit hooks.
 
+The lint hook runs `pnpm`, so it has to be on your `PATH` when you commit, also from an IDE or Git GUI. With Devbox, start those from inside `devbox shell`.
+
 ## Dev server
 
 ```sh
