@@ -5,7 +5,7 @@ import type { TagFilters } from "./searchTags"
 
 const FIELD = "flex flex-col gap-1 min-w-0 text-[13px] text-[var(--text-muted)]"
 const SELECT =
-  "w-full h-11 px-2 font-sans text-sm border border-[var(--border)] rounded-md bg-[var(--bg-surface)] text-[var(--text)] cursor-pointer"
+  "w-full h-11 px-2 text-sm border border-[var(--border)] rounded-md bg-[var(--bg-surface)] text-[var(--text)] cursor-pointer"
 
 interface Props {
   filters: TagFilters
