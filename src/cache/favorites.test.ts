@@ -15,9 +15,19 @@ const tag = (id: string) =>
     id,
     tracks: { Lead: "mp3" },
     videos: [{ code: "aaaaaaaaaaa", kind: "teaching", by: "" }],
+    lyrics: "Heart of my heart",
+    notes: "Slowly",
+    sungBy: "Quartet",
+    sungYear: "1978",
+    quartet: "Singer",
+    recording: "single part only",
+    arranged: "2011",
+    collection: "classic",
+    classic: "24",
+    notation: "mscz",
   }) as Tag
 
-it("saves favorites with their tracks but without videos", () => {
+it("saves favorites with their tracks but without videos and details", () => {
   addFavorite(tag("1"))
   addFavorites([tag("2")])
   expect(getFavorites()).toEqual({

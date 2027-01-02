@@ -14,9 +14,25 @@ export function isFavorite(id: string): boolean {
   return id in getFavorites()
 }
 
-// Only the tag page needs the videos, and it gets them from the catalog
-function toSaved({ videos: _, ...tag }: Tag): Tag {
-  return tag
+// Only the tag page needs these, and it gets them from the catalog
+const NOT_SAVED = [
+  "videos",
+  "lyrics",
+  "notes",
+  "sungBy",
+  "sungYear",
+  "quartet",
+  "recording",
+  "arranged",
+  "collection",
+  "classic",
+  "notation",
+] as const satisfies readonly (keyof Tag)[]
+
+function toSaved(tag: Tag): Tag {
+  const saved = { ...tag }
+  for (const field of NOT_SAVED) delete saved[field]
+  return saved
 }
 
 export function addFavorite(tag: Tag): void {

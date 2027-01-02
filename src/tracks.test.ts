@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Tag } from "./api/tags"
-import { fillInTracks, getTracks, trackTagId, trackUrl } from "./tracks"
+import { fillInTracks, getTracks, notationUrl, trackTagId, trackUrl } from "./tracks"
 
 const tag = (id: string, tracks?: Tag["tracks"]) => ({ id, tracks }) as Tag
 
@@ -20,6 +20,12 @@ describe("getTracks", () => {
 
 it("finds the tag of a track URL", () => {
   expect(trackTagId(trackUrl("2627", "Bass"))).toBe("2627")
+})
+
+it("links to a tag's notation file", () => {
+  expect(notationUrl("3687")).toBe(
+    "https://www.barbershoptags.com/dbaction.php?action=DownloadFile&dbase=tags&id=3687&fldname=Notation",
+  )
 })
 
 describe("fillInTracks", () => {

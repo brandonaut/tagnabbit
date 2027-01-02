@@ -5,7 +5,7 @@ const DB_VERSION = 1
 const STORE_NAME = "tagstore"
 
 // Raise this when tags gain fields that lists saved by older versions lack
-const CATALOG_FORMAT = 2
+const CATALOG_FORMAT = 3
 
 export interface TagCacheMeta {
   // Missing on lists saved before formats were counted

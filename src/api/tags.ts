@@ -41,6 +41,21 @@ export interface Tag {
   tracks?: Partial<Record<TrackField, string>>
   // Missing on tags saved before this was stored, and on favorites
   videos?: TagVideo[]
+  // The rest is missing on tags saved before it was stored, and on favorites.
+  // Empty when the site has nothing. Years are free text, such as "late 1950s".
+  lyrics?: string
+  notes?: string
+  sungBy?: string
+  sungYear?: string
+  // Who recorded the learning tracks, and how
+  quartet?: string
+  recording?: string
+  arranged?: string
+  // "classic", "100" or "easytags", and the tag's number in the collection
+  collection?: string
+  classic?: string
+  // File type of the notation file, e.g. "mscz"
+  notation?: string
 }
 
 export interface SearchResult {
@@ -53,13 +68,18 @@ function getText(el: Element, tag: string): string {
   return el.getElementsByTagName(tag)[0]?.textContent?.trim() ?? ""
 }
 
+// The lowercase type of the file a field links to, or an empty string without a file
+function getFileType(tag: Element, field: string): string {
+  const el = tag.getElementsByTagName(field)[0]
+  if (!el?.textContent?.trim()) return ""
+  return el.getAttribute("type")?.trim().toLowerCase() || "unknown"
+}
+
 function parseTracks(tag: Element): Tag["tracks"] {
   const tracks: Tag["tracks"] = {}
   for (const field of TRACK_FIELDS) {
-    const el = tag.getElementsByTagName(field)[0]
-    if (el?.textContent?.trim()) {
-      tracks[field] = el.getAttribute("type")?.trim().toLowerCase() || "unknown"
-    }
+    const type = getFileType(tag, field)
+    if (type) tracks[field] = type
   }
   return tracks
 }
@@ -117,6 +137,17 @@ export function parseTagsXml(xml: string): SearchResult {
     sheetMusicAltUrl: getText(el, "SheetMusicAlt"),
     tracks: parseTracks(el),
     videos: parseVideos(el),
+    lyrics: getText(el, "Lyrics"),
+    notes: getText(el, "Notes"),
+    // Videos have a SungBy too, but the tag's own is always there and comes first
+    sungBy: getText(el, "SungBy"),
+    sungYear: getText(el, "SungYear"),
+    quartet: getText(el, "Quartet"),
+    recording: getText(el, "Recording"),
+    arranged: getText(el, "Arranged"),
+    collection: getText(el, "Collection"),
+    classic: getText(el, "Classic"),
+    notation: getFileType(el, "Notation"),
   }))
 
   return { available, count, tags }

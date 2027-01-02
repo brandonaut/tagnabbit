@@ -43,10 +43,18 @@ export interface Track {
   url: string
 }
 
-const TRACK_URL = "https://www.barbershoptags.com/dbaction.php?action=DownloadFile&dbase=tags"
+const FILE_URL = "https://www.barbershoptags.com/dbaction.php?action=DownloadFile&dbase=tags"
+
+function fileUrl(tagId: string, field: TrackField | "Notation"): string {
+  return `${FILE_URL}&id=${encodeURIComponent(tagId)}&fldname=${field}`
+}
 
 export function trackUrl(tagId: string, field: TrackField): string {
-  return `${TRACK_URL}&id=${encodeURIComponent(tagId)}&fldname=${field}`
+  return fileUrl(tagId, field)
+}
+
+export function notationUrl(tagId: string): string {
+  return fileUrl(tagId, "Notation")
 }
 
 /** The id of the tag that a track URL belongs to. */

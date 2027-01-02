@@ -10,6 +10,7 @@ import { resolveTag } from "./resolveTag"
 import { shareTag } from "./shareTag"
 import TagHeader from "./TagHeader"
 import TagPlayer from "./TagPlayer"
+import { isFromOlderVersion } from "./tagDetails"
 import { countUse } from "./usage"
 import { useWakeLock } from "./useWakeLock"
 import ZoomableSheet from "./ZoomableSheet"
@@ -36,10 +37,10 @@ export default function TagPage({
 }: Props) {
   const [resolvedTag, setTag] = useState<Tag | null>(null)
   // On the first start after an update, the tag can be found before the catalog saved by the
-  // older version has been replaced by one with tracks and videos
+  // older version has been replaced by one with all its details
   const tag = useMemo(
     () =>
-      resolvedTag && !resolvedTag.tracks
+      resolvedTag && isFromOlderVersion(resolvedTag)
         ? (catalogTags?.find((t) => t.id === resolvedTag.id) ?? resolvedTag)
         : resolvedTag,
     [resolvedTag, catalogTags],

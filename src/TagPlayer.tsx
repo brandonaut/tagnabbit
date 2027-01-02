@@ -59,7 +59,9 @@ export default function TagPlayer({ tag, ...props }: Props) {
   const tracks = useMemo(() => getTracks(tag), [tag])
   const videos = tag.videos ?? []
   if (tracks.playable.length + tracks.unplayable.length + videos.length === 0) return null
-  return <Player {...tracks} videos={videos} {...props} />
+  // Playback keeps the tracks it starts with, and they can change when the catalog is replaced
+  const key = tracks.playable.map((t) => `${t.field}.${t.type}`).join()
+  return <Player key={key} {...tracks} videos={videos} {...props} />
 }
 
 interface Contents {

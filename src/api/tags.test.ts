@@ -84,3 +84,47 @@ describe("videos", () => {
     expect(tag.videos).toEqual([])
   })
 })
+
+describe("details", () => {
+  it("reads them, keeping line breaks and the notation file's type", () => {
+    const tag = parse(
+      `<Lyrics>Heart of my heart\nI love you</Lyrics><Notes>It&#039;s slow</Notes>
+       <SungBy>Quartet</SungBy><SungYear>1978</SungYear><Quartet>Singer</Quartet>
+       <Recording>single part only</Recording><Arranged>late 1950s</Arranged>
+       <Collection>classic</Collection><Classic>24</Classic>
+       <Notation type="MUS">https://x/y</Notation>`,
+    )
+    expect(tag).toMatchObject({
+      lyrics: "Heart of my heart\nI love you",
+      notes: "It's slow",
+      sungBy: "Quartet",
+      sungYear: "1978",
+      quartet: "Singer",
+      recording: "single part only",
+      arranged: "late 1950s",
+      collection: "classic",
+      classic: "24",
+      notation: "mus",
+    })
+  })
+
+  it("are empty, not missing, when the site has none", () => {
+    expect(parse("<Lyrics /><Notes /><Notation />")).toMatchObject({
+      lyrics: "",
+      notes: "",
+      sungBy: "",
+      sungYear: "",
+      quartet: "",
+      recording: "",
+      arranged: "",
+      collection: "",
+      classic: "",
+      notation: "",
+    })
+  })
+
+  it("doesn't take the singer of a video for the tag's", () => {
+    const tag = parse(`<SungBy /><videos>${video("aaaaaaaaaaa", "No", "Ann")}</videos>`)
+    expect(tag.sungBy).toBe("")
+  })
+})

@@ -6,8 +6,8 @@ import { resolveTag } from "./resolveTag"
 vi.mock("./api/tags")
 vi.mock("./cache/tagDatabase")
 
-const old = { id: "1" } as Tag
-const current = { id: "1", tracks: {} } as Tag
+const old = { id: "1", tracks: {} } as Tag
+const current = { id: "1", tracks: {}, lyrics: "" } as Tag
 
 beforeEach(() => {
   vi.resetAllMocks()
@@ -16,13 +16,13 @@ beforeEach(() => {
   vi.mocked(storeAdhocTag).mockResolvedValue()
 })
 
-it("uses a saved tag that has tracks without fetching", async () => {
+it("uses a saved tag that has its details without fetching", async () => {
   vi.mocked(getAdhocTag).mockResolvedValue(current)
   expect(await resolveTag("1")).toBe(current)
   expect(fetchTagById).not.toHaveBeenCalled()
 })
 
-it("fetches a tag saved without tracks again and saves it", async () => {
+it("fetches a tag saved without lyrics again and saves it", async () => {
   vi.mocked(getAdhocTag).mockResolvedValue(old)
   vi.mocked(fetchTagById).mockResolvedValue(current)
   expect(await resolveTag("1")).toBe(current)

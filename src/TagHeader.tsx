@@ -1,14 +1,17 @@
 import { ChevronLeft, EllipsisVertical, Heart, Info, Share2, X } from "lucide-react"
-import { type KeyboardEvent, useEffect, useRef, useState } from "react"
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react"
 import type { Tag } from "./api/tags"
 import { formatKeyWithMode } from "./formatKey"
 import { goBack } from "./hashLocation"
 import TagNumber from "./TagNumber"
+import { formatCollection, formatNotation, formatSungBy, formatTrackStyle } from "./tagDetails"
+import { notationUrl } from "./tracks"
 
 // Hides the focus ring that the base styles also show after a tap
 const QUIET_FOCUS = "[&:not(:focus-visible)]:outline-none"
 const ICON_BUTTON = `shrink-0 size-11 p-0 flex items-center justify-center text-[var(--text-muted)] ${QUIET_FOCUS}`
 const MENU_ITEM = `w-full min-h-11 px-3 py-0 flex items-center gap-3 text-left font-normal hover:bg-[var(--accent)]/10 focus-visible:bg-[var(--accent)]/10 ${QUIET_FOCUS}`
+const DETAIL_LABEL = "text-[var(--text-muted)] text-xs uppercase tracking-[0.05em]"
 
 interface Props {
   tag: Tag
@@ -183,22 +186,44 @@ function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
     dialogRef.current?.showModal()
   }, [])
 
-  const details = [
+  const notation = formatNotation(tag)
+  // The site describes the tracks of some tags that have none
+  const hasTracks = Object.keys(tag.tracks ?? {}).length > 0
+  const rows: [string, ReactNode][] = [
     ["Alt title", tag.altTitle],
     ["Version", tag.version],
     ["Arranger", tag.arranger],
+    ["Arranged", tag.arranged],
+    ["Sung by", formatSungBy(tag)],
     ["Key", formatKeyWithMode(tag.key)],
     ["Parts", tag.parts],
     ["Type", tag.type],
+    ["Tracks by", hasTracks && tag.quartet],
+    ["Track style", hasTracks && formatTrackStyle(tag)],
+    ["Collection", formatCollection(tag)],
     ["Downloads", tag.downloaded ? tag.downloaded.toLocaleString() : ""],
     ["Posted", tag.posted],
+    [
+      "Notation",
+      notation && (
+        <a href={notationUrl(tag.id)} target="_blank" rel="noopener noreferrer">
+          {notation}
+        </a>
+      ),
+    ],
+  ]
+  const details = rows.filter(([, value]) => value)
+  // Too long for the narrow column beside the labels
+  const texts = [
+    ["Lyrics", tag.lyrics],
+    ["Notes", tag.notes],
   ].filter(([, value]) => value)
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: closes on a click outside, Escape is built in
     <dialog
       ref={dialogRef}
-      className="m-auto p-0 w-[min(360px,90vw)] rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text)] shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop:bg-transparent"
+      className="m-auto p-0 w-[min(360px,90vw)] max-h-[calc(100dvh-2rem)] overflow-hidden open:flex flex-col rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text)] shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop:bg-transparent"
       aria-label="Tag information"
       onClose={onClose}
       // The content fills the dialog, so only the backdrop targets the dialog itself. Selecting
@@ -210,9 +235,9 @@ function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
         if (pressedOutside.current && e.target === e.currentTarget) e.currentTarget.close()
       }}
     >
-      <div className="p-5 flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <strong className="text-base leading-[1.3]">{tag.title}</strong>
+      <div className="min-h-0 flex flex-col">
+        <div className="shrink-0 p-5 pb-4 flex items-start justify-between gap-3">
+          <strong className="min-w-0 text-base leading-[1.3] wrap-anywhere">{tag.title}</strong>
           <button
             type="button"
             className={`py-[0.2em] px-[0.45em] leading-none shrink-0 ${QUIET_FOCUS}`}
@@ -222,16 +247,26 @@ function TagDetails({ tag, onClose }: { tag: Tag; onClose: () => void }) {
             <X size={16} />
           </button>
         </div>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-[0.4rem] m-0 text-[0.9rem]">
-          {details.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-[var(--text-muted)] text-xs uppercase tracking-[0.05em] self-center">
-                {label}
-              </dt>
-              <dd className="m-0">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* Focusable, so that the keyboard can scroll it in every browser */}
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll area */}
+        <div className="min-h-0 px-5 pb-5 overflow-y-auto overscroll-contain" tabIndex={0}>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-[0.4rem] m-0 text-[0.9rem]">
+            {details.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className={`${DETAIL_LABEL} self-center`}>{label}</dt>
+                <dd className="m-0 wrap-anywhere">{value}</dd>
+              </div>
+            ))}
+            {texts.map(([label, value]) => (
+              <div key={label} className="col-span-2 mt-2">
+                <dt className={DETAIL_LABEL}>{label}</dt>
+                <dd className="m-0 mt-1 leading-[1.45] whitespace-pre-line wrap-anywhere">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </dialog>
   )

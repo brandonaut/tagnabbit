@@ -35,7 +35,8 @@ The tag list and its cache state live in `useTagCatalog()`, called once in `App`
 - **Downloading:** `fetchAllTags()` pages through `barbershoptags.com/api.php` in batches of 500 and parses the XML.
 - **Deep links:** `resolveTag()` looks up the cached catalog, then previously fetched individual tags, then the live API.
 - **Format:** the catalog metadata has a format version. A list saved in an older format is replaced from the snapshot, so raise `CATALOG_FORMAT` in `src/cache/tagDatabase.ts` and run `bun run fetch-tags` when `Tag` gains a field.
-- **Tracks and videos:** `Tag` stores each track's file type and the YouTube ids of its videos, not URLs. `src/tracks.ts` builds the URLs and decides which files are playable. Tags saved by older versions lack `tracks`: favorites take it from the catalog, and individually fetched tags are fetched again.
+- **Tracks and videos:** `Tag` stores each track's file type and the YouTube ids of its videos, not URLs. `src/tracks.ts` builds the URLs and decides which files are playable. Favorites saved by older versions lack `tracks` and take it from the catalog.
+- **Details:** `Tag` also stores the lyrics, notes, singers, track makers, collection and notation file type shown in Tag details. `notationUrl()` in `src/tracks.ts` builds the file's URL. Favorites are saved without these and without videos. A tag without `lyrics` was saved by an older version (`isFromOlderVersion()`): if it was fetched individually it is fetched again, and the tag page replaces it with the catalog's once that is loaded.
 
 ### Tag player
 
@@ -60,6 +61,7 @@ Pinching never zooms the page, by touch or trackpad (`index.html`, `src/index.cs
 | `src/App.tsx`              | Routes, favorites state, pitch pipe panel and app menu                            |
 | `src/TagsPage.tsx`         | The Tags screen: All / Favorites views, search, filters and Surprise Me         |
 | `src/TagHeader.tsx`        | Tag page header: title, favorite, and the dots menu with Share and Tag details    |
+| `src/tagDetails.ts`        | Formats values for Tag details; recognizes tags from older versions (with tests)  |
 | `src/TagPlayer.tsx`        | Player on tag pages: track buttons, slider, speed, balance and the tabs           |
 | `src/TagPlayerPill.tsx`    | The closed player: opens it, plays and pauses, and shows the progress             |
 | `src/TagVideos.tsx`        | A tag's YouTube videos, and the embedded one that plays                           |
