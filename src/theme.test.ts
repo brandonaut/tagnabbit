@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import indexHtml from "../index.html?raw"
 import { applyTheme, getThemeChoice, saveThemeChoice } from "./theme"
 

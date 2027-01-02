@@ -1,5 +1,5 @@
 import { DOMParser } from "@xmldom/xmldom"
-import { beforeAll, describe, expect, it, vi } from "vitest"
+import { beforeAll, describe, expect, it, vi } from "vite-plus/test"
 import { hasPlayableTrack } from "../tracks"
 import { parseTagsXml } from "./tags"
 

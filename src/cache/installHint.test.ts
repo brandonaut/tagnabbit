@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { getInstallHintDismissed, saveInstallHintDismissed } from "./installHint"
 
 function stubStorage(initial: Record<string, string> = {}) {

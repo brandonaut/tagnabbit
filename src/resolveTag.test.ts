@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest"
+import { beforeEach, expect, it, vi } from "vite-plus/test"
 import { fetchTagById, type Tag } from "./api/tags"
 import { getAdhocTag, getCachedTagById, storeAdhocTag } from "./cache/tagDatabase"
 import { resolveTag } from "./resolveTag"

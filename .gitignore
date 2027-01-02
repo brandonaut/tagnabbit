@@ -28,3 +28,6 @@ dev-dist
 
 # Playwright MCP output
 .playwright-mcp/
+
+# Vitest output
+.vitest/

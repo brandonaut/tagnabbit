@@ -9,20 +9,22 @@ Tooling (Node, pnpm, prek, OpenSpec) is provided by Devbox. Entering `devbox she
 ```sh
 pnpm install        # install dependencies
 pnpm run dev        # start dev server at http://localhost:5173/tagnabbit/
-pnpm run build      # tsc -b && vite build (output to dist/)
+pnpm run build      # tsc -b && vp build (output to dist/)
 pnpm run preview    # serve dist/ locally to verify production build
 pnpm run lint       # biome check
-pnpm run test       # vitest run
+pnpm run test       # vp test run (Vitest)
 pnpm run fetch-tags # refresh public/tags-snapshot.json
 pnpm run release    # show the notes, ask, then bump version, commit, tag and push (patch by default)
 pnpm run release-notes --unreleased # show the notes for the next release
 ```
 
+Vite+ (`vp`) bundles Vite and Vitest, configured together in `vite.config.ts`. Import test functions from `vite-plus/test`, and `defineConfig` from `vite-plus`. Its version is set in the catalog in `pnpm-workspace.yaml`, together with the matching `vite`.
+
 CI runs lint, test and build on pull requests. Pushing a `v*` tag deploys to GitHub Pages.
 
 ## Architecture
 
-Tagnabbit is a PWA (React + TypeScript + Vite) for searching barbershop tags from [barbershoptags.com](https://www.barbershoptags.com).
+Tagnabbit is a PWA (React + TypeScript + Vite, through [Vite+](https://viteplus.dev)) for searching barbershop tags from [barbershoptags.com](https://www.barbershoptags.com).
 
 ### Data flow
 
@@ -151,4 +153,5 @@ Don't start it for changes that don't need UI verification.
 
 - Check both a phone viewport (390x844) and a desktop viewport, and check the console for errors.
 - A fresh test browser seeds the tag database from the bundled snapshot; wait for "Loading tag database…" to disappear before searching.
+- The dev and preview servers use HTTPS when `.certs/` exists, and plain `http://` then fails. A service worker left from an earlier check can hide that by showing an old build, so confirm which bundle loaded.
 - The service worker is disabled in dev, so verify PWA behavior (e.g. the update prompt) with `pnpm run build && pnpm run preview`.

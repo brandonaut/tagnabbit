@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { parseMidi } from "./parseMidi"
 
 const text = (s: string) => [...s].map((c) => c.charCodeAt(0))

@@ -6,3 +6,10 @@ allowBuilds:
 overrides:
   sharp: ^0.33.5
   sharp-ico: ^0.1.5
+  # Vite+ bundles its own build of Vite, which the plugins have to use too
+  vite@*: "catalog:"
+
+# Upgrade these two together: `vp toolchain vite-plus-core` shows the matching version
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0

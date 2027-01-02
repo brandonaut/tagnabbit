@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { shareTag, tagShareText, tagShareUrl } from "./shareTag"
 
 const tag = { id: "1234", title: "Lost", altTitle: "Alt Title", arranger: "Joe Smith" }

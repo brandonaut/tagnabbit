@@ -1,6 +1,6 @@
 # Development
 
-Tagnabbit is a PWA built with React, TypeScript and Vite.
+Tagnabbit is a PWA built with React, TypeScript and [Vite+](https://viteplus.dev), which bundles Vite and Vitest.
 
 ## Prerequisites
 

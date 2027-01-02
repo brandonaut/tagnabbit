@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
+import { defineConfig, lazyPlugins } from "vite-plus"
 
 const certFile = resolve(__dirname, ".certs/cert.pem")
 const keyFile = resolve(__dirname, ".certs/key.pem")
@@ -25,7 +25,11 @@ export default defineConfig(() => ({
     //   },
     // },
   },
-  plugins: [
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.ts"],
+  },
+  plugins: lazyPlugins(() => [
     tailwindcss(),
     react(),
     VitePWA({
@@ -77,5 +81,5 @@ export default defineConfig(() => ({
         type: "module",
       },
     }),
-  ],
+  ]),
 }))

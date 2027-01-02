@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import type { Tag } from "./api/tags"
 import { buildTagIndexes, searchTags, type TagFilters } from "./searchTags"
 

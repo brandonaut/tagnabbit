@@ -1,4 +1,4 @@
-import { expect, test } from "vitest"
+import { expect, test } from "vite-plus/test"
 import { ENHARMONIC, getKeyNote, NOTE_FREQUENCIES, NOTE_NAMES, primaryNoteName } from "./notes"
 
 // Every spelling that tag keys use

@@ -5,11 +5,11 @@
   "type": "module",
   "packageManager": "pnpm@12.9.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vp dev",
+    "build": "tsc -b && vp build",
     "lint": "biome check .",
-    "preview": "vite preview",
-    "test": "vitest run",
+    "preview": "vp preview",
+    "test": "vp test run",
     "fetch-tags": "node scripts/fetch-tags.ts",
     "release": "bash scripts/release.sh",
     "release-notes": "git-cliff"
@@ -24,20 +24,20 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.6",
-    "@tailwindcss/vite": "^4.2.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.6.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vite-pwa/assets-generator": "^1.0.2",
-    "@vitejs/plugin-react": "^5.0.4",
+    "@vitejs/plugin-react": "^6.4.0",
     "@xmldom/xmldom": "^0.8.11",
     "git-cliff": "^2.14.2",
-    "tailwindcss": "^4.2.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
-    "vite": "^7.1.9",
-    "vite-plugin-pwa": "^1.1.0",
-    "vitest": "^4.1.10",
-    "workbox-core": "^7.3.0",
-    "workbox-window": "^7.4.0"
+    "vite": "catalog:",
+    "vite-plugin-pwa": "^2.0.0",
+    "vite-plus": "catalog:",
+    "workbox-core": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

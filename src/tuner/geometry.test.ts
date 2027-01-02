@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { angleToNoteIdx, CX, CY, ringSegment, toXY } from "./geometry"
 
 describe("toXY", () => {

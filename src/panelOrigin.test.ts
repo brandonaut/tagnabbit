@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 import { panelOrigin } from "./panelOrigin"
 
 const panel = { left: 100, top: 200, right: 358, bottom: 497 }

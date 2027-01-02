@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 import { getTrackBalance, saveTrackBalance } from "./trackBalance"
 
 let store: Map<string, string>
