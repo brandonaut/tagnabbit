@@ -190,21 +190,6 @@ When the playlist is empty, the list region SHALL show the "playlist is empty" p
 - **WHEN** the user adds one or more files to a previously empty playlist
 - **THEN** the empty prompt is replaced by the track list and the player block appears with the first added track active and paused
 
-### Requirement: Pitch pipe button among the adjustments
-While the playlist has tracks, the player block SHALL offer the pitch pipe as a button with a pitch pipe icon at the end of the row with Speed, Balance and Mono, and no floating button SHALL be shown. The button SHALL have an accessible name, be at least 44 by 44 pixels, open and close the pitch pipe, and show whether it is open.
-
-#### Scenario: Opening and closing
-- **WHEN** a user activates the button twice
-- **THEN** the pitch pipe opens and the button looks pressed, and then the pitch pipe closes
-
-#### Scenario: Empty playlist
-- **WHEN** the playlist is empty, so there is no player block
-- **THEN** the pitch pipe is offered by the floating button (see `tuner/overlay`)
-
-#### Scenario: Install banner
-- **WHEN** a message or banner is shown above the tab bar in portrait
-- **THEN** the player block sits above it, so the adjustments and the pitch pipe button can be used
-
 ### Requirement: Compact player on short screens
 On screens too short for the full player block, the block SHALL be arranged more compactly, with all of its controls still available. On a phone held sideways, the waveform and the transport controls SHALL be side by side. Small portrait phones SHALL use tighter spacing.
 
@@ -255,3 +240,41 @@ In portrait, and on landscape screens at least 720 pixels high, the panel SHALL 
 #### Scenario: Closing the tuner
 - **WHEN** the user closes the tuner
 - **THEN** the whole track list is visible again
+
+### Requirement: Pitch pipe pill beside the controls
+The player screen SHALL offer the pitch pipe through the floating button (see `tuner/overlay`), with the same look and size in portrait and landscape. The button SHALL NOT cover the header or any control of the player block. Where it floats over the track list, the end of the list SHALL be scrollable clear of it.
+
+#### Scenario: Portrait
+- **WHEN** a track is active on a 390 by 844 or 320 by 568 pixel screen
+- **THEN** the button floats just above the player block at the right edge of the screen
+
+#### Scenario: Speed or balance control is opened
+- **WHEN** a user opens the speed or balance control in portrait
+- **THEN** the button moves up with the top of the player block and covers none of its controls
+
+#### Scenario: Phone held sideways
+- **WHEN** a track is active on a 568 by 320, 667 by 320 or 844 by 390 pixel screen, with or without the speed or balance control open
+- **THEN** the button is in the bottom right corner above the tab bar, looks as it does in portrait, and covers neither the header nor a control
+
+#### Scenario: End of the track list
+- **WHEN** a user scrolls to the end of a long track list in portrait
+- **THEN** the last track is fully visible above the button
+
+#### Scenario: Install banner
+- **WHEN** a message or banner is shown above the tab bar in portrait
+- **THEN** the player block sits above it and the button above the block, so the adjustments and the button can be used
+
+### Requirement: Pitch pipe pill is hidden while editing the playlist
+While the playlist is being edited, the floating button SHALL be hidden, so it covers no remove button. A pitch pipe that is already open SHALL stay open.
+
+#### Scenario: Entering and leaving editing
+- **WHEN** a user activates Edit, then Done
+- **THEN** the button disappears, and then returns to the same place
+
+#### Scenario: Removing every track while editing
+- **WHEN** a user removes the last track while editing
+- **THEN** editing ends and the button is shown above the tab bar
+
+#### Scenario: Pitch pipe is open
+- **WHEN** a user activates Edit while the pitch pipe is open
+- **THEN** the pitch pipe stays open, and the button does not appear when it is closed until editing ends

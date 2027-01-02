@@ -56,21 +56,21 @@ It SHALL stop capture, releasing the microphone, when the mic is turned off or t
 - **THEN** the overlay closes and microphone capture stops
 
 ### Requirement: Floating pitch pipe button
-The tags and tag detail screens, and the player screen while its playlist is empty, SHALL show a floating button with a pitch pipe icon in the bottom right corner that opens the pitch pipe without leaving the screen. It SHALL have an accessible name and a touch target of at least 44 by 44 pixels, and SHALL be hidden while the pitch pipe is open. On tag pages it is part of a split pill (see `tags/starting-pitch`). With tracks, the player has its own button (see `player/playback`).
+The tags, player and tag detail screens SHALL show a floating button with a pitch pipe icon in the bottom right corner that opens the pitch pipe without leaving the screen. It SHALL have an accessible name and a touch target of at least 44 by 44 pixels, and SHALL be hidden while the pitch pipe is open. On tag pages it is part of a split pill (see `tags/starting-pitch`). On the player screen it is also hidden while the playlist is being edited (see `player/playback`).
 
 #### Scenario: Opening from each screen
-- **WHEN** a user activates the button on the tags or tag detail screen, or on the player screen with an empty playlist
-- **THEN** the pitch pipe opens, the button disappears, and the screen and URL stay as they were
+- **WHEN** a user activates the button on the tags or tag detail screen, or on the player screen with or without tracks
+- **THEN** the pitch pipe opens, the button disappears, and the screen and URL stay as they were, apart from the player screen making room in landscape
 
 #### Scenario: Closing brings the button back
 - **WHEN** the user closes the pitch pipe
 - **THEN** the button is shown again in the same place
 
 ### Requirement: Floating button stays clear of other controls
-The floating button SHALL sit above the tab bar and above any message or banner shown there. The list on the Tags screen SHALL have enough space at the end for its last item to scroll clear of the button.
+The floating button SHALL sit above the tab bar and above any message or banner shown there. On the player screen with tracks it SHALL sit above the player block, or beside its controls where the card opens beside the screen. The list on the Tags screen SHALL have enough space at the end for its last item to scroll clear of the button.
 
 #### Scenario: Empty playlist
-- **WHEN** the playlist is empty
+- **WHEN** the playlist on the player screen is empty
 - **THEN** the button sits just above the tab bar, or above the message or banner shown there
 
 #### Scenario: Install banner
@@ -131,8 +131,8 @@ The floating button SHALL widen into the card when the pitch pipe opens, and the
 - **THEN** the button's shape widens into the card while the wheel appears in it
 
 #### Scenario: Button on the Player screen
-- **WHEN** a user opens the pitch pipe with the button next to Mono
-- **THEN** the card grows out of that button to its place
+- **WHEN** a user opens the pitch pipe on the player screen with a track active, in portrait or landscape
+- **THEN** the card widens out of the button in the corner where the button was, and closes back into it
 
 #### Scenario: Closing while still opening
 - **WHEN** the user closes the pitch pipe before it has finished opening
@@ -192,11 +192,15 @@ Tapping the sheet music while the pitch pipe is open SHALL close it, hide the he
 - **THEN** the pitch pipe stays open
 
 ### Requirement: Panel is usable with a keyboard and screen reader
-The panel SHALL be exposed as a region named "Pitch pipe" that does not block the rest of the screen, and its title bar SHALL have an accessible name saying that it closes the pitch pipe. Focus SHALL move into the panel when it opens and return to the button that opened it when the user closes it.
+The panel SHALL be exposed as a region named "Pitch pipe" that does not block the rest of the screen, and its title bar SHALL have an accessible name saying that it closes the pitch pipe. Focus SHALL move into the panel when it opens and return to the button that opened it when the user closes it, or to the Done button if that button is hidden because the playlist is being edited.
 
 #### Scenario: Keyboard focus
 - **WHEN** a keyboard user opens the pitch pipe and then presses Escape
 - **THEN** focus moves into the panel, and then back to the button that opened it
+
+#### Scenario: Closing while editing the playlist
+- **WHEN** a keyboard user presses Escape with the pitch pipe open while the playlist is being edited
+- **THEN** the pitch pipe closes and focus moves to the Done button
 
 ### Requirement: Covered content can be scrolled clear of the panel
 On the tags and tag detail screens the panel SHALL cover the content without resizing it. While it is open, the bottom of the search results SHALL be scrollable clear of it, except on phones held sideways, where the panel takes up most of the height. How the sheet music and the Player screen respond is defined in `tags/sheet-music` and `player/playback`.
