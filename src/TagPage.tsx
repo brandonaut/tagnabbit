@@ -55,13 +55,13 @@ export default function TagPage({
   const [contentReady, setContentReady] = useState(false)
   const [player, setPlayer] = useState<PanelState>("closed")
   // An object, so repeating the same message restarts its timer
-  const [shareMessage, setShareMessage] = useState<{ text: string } | null>(null)
+  const [message, setMessage] = useState<{ text: string } | null>(null)
 
   useEffect(() => {
-    if (!shareMessage) return
-    const timer = setTimeout(() => setShareMessage(null), 2000)
+    if (!message) return
+    const timer = setTimeout(() => setMessage(null), 2000)
     return () => clearTimeout(timer)
-  }, [shareMessage])
+  }, [message])
 
   // The player and the pitch pipe share the space, so opening one closes the other
   const openPlayer = useCallback(() => {
@@ -84,10 +84,15 @@ export default function TagPage({
     setUiVisible(covered ? false : !uiVisible)
   }
 
+  function handleToggleFavorite(toggled: Tag) {
+    onToggleFavorite(toggled)
+    setMessage({ text: favorited ? "Removed from favorites" : "Added to favorites" })
+  }
+
   async function handleShare(shared: Tag) {
     const outcome = await shareTag(shared)
-    if (outcome === "copied") setShareMessage({ text: "Link copied" })
-    if (outcome === "failed") setShareMessage({ text: "Couldn't copy link" })
+    if (outcome === "copied") setMessage({ text: "Link copied" })
+    if (outcome === "failed") setMessage({ text: "Couldn't copy link" })
   }
 
   useEffect(() => {
@@ -192,7 +197,7 @@ export default function TagPage({
           <TagHeader
             tag={tag}
             favorited={favorited}
-            onToggleFavorite={() => onToggleFavorite(tag)}
+            onToggleFavorite={() => handleToggleFavorite(tag)}
             onShare={() => handleShare(tag)}
             overlay={!!objectUrl}
             hidden={!uiVisible}
@@ -245,9 +250,9 @@ export default function TagPage({
         // Above the two pills, and beside an open player or pitch pipe in landscape
         className="fixed left-0 right-0 landscape:left-(--track-player-width,0px) bottom-[calc(5rem+max(env(safe-area-inset-bottom),var(--track-player-height,0px))+var(--panel-height,0px))] landscape:right-(--panel-width,0px) landscape:bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center pointer-events-none"
       >
-        {shareMessage && (
+        {message && (
           <span className="py-2 px-3 rounded border border-[var(--border)] bg-[var(--bg-surface)] text-[0.9rem] shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
-            {shareMessage.text}
+            {message.text}
           </span>
         )}
       </output>

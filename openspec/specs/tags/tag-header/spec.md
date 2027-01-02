@@ -62,11 +62,15 @@ The header SHALL offer a Back button shown as a muted icon without a filled back
 - **THEN** the Back button is less prominent than the title, and is announced as "Back" by a screen reader
 
 ### Requirement: Favorite control in the header
-The header SHALL offer the favorite control directly, outside the actions menu, and SHALL show whether the tag is a favorite.
+The header SHALL offer the favorite control directly, outside the actions menu, and SHALL show whether the tag is a favorite. Each change SHALL be confirmed with a brief message that disappears on its own.
 
 #### Scenario: Toggling a favorite
 - **WHEN** the user activates the favorite control
 - **THEN** the tag is added to or removed from favorites in one tap and the control shows the new state
+
+#### Scenario: Confirming the change
+- **WHEN** the user adds the tag to or removes it from favorites
+- **THEN** a brief message reads "Added to favorites" or "Removed from favorites"
 
 ### Requirement: Actions menu
 The header SHALL offer a dots button that opens a menu next to it containing "Share" and "Tag details". The menu SHALL close when an action is chosen, when the user taps outside it, or when Escape is pressed.
